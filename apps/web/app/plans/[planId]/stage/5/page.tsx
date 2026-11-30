@@ -13,7 +13,9 @@ import { getBudgetForPlan } from "../1/actions";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { StageTabs } from "../../_components/StageTabs";
 import { favoriteComplexIds } from "../4/actions";
-import { changesForPlan, compareForPlan, parseIds } from "./actions";
+import { changesForPlan, compareForPlan, debateInputForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
+import { DebatePanel } from "./_components/debate/DebatePanel";
+import { ERROR_COPY } from "./_components/debate/copy";
 import { commuteForPlan } from "../../commute-target";
 import { nearestPois } from "../../nearest-pois";
 import { CompareTable, type CompareData } from "./_components/CompareTable";
@@ -49,12 +51,16 @@ export default async function Stage5({
     favoriteComplexIds(planId).catch((e): { complex_id: number; name: string }[] => (logError(e), [])),
   ]);
   const ids = parseIds(rawIds, favorites.map((f) => f.complex_id));
-  const [compare, changes, budget, commute, nearest] = await Promise.all([
+  const two = ids.length >= 2;
+  const [compare, changes, budget, commute, nearest, debateInput, savedDebate, used] = await Promise.all([
     ids.length >= 2 ? compareForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve<ToolResult | null | undefined>(undefined),
     changesForPlan(planId).catch((e): null => (logError(e), null)),
     getBudgetForPlan(planId).catch((e): null => (logError(e), null)),
     ids.length >= 2 ? commuteForPlan(planId).catch((e): null => (logError(e), null)) : Promise.resolve(null),
     ids.length >= 2 ? nearestPois(ids).catch((e) => (logError(e), undefined)) : Promise.resolve(undefined),
+    two ? debateInputForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve(null),
+    two ? savedDebateForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve(null),
+    debateUsedToday().catch((e): number => (logError(e), 0)),
   ]);
   const budgetData = budget?.data as { products?: ProductPayment[]; loan?: { amount: number } } | undefined;
   const products = byMonthly(budgetData?.products ?? []);
@@ -79,7 +85,11 @@ export default async function Stage5({
           )}
 
           {favorites.length < 2 ? (
-            <p className={box}>비교하려면 {stage(4)}에서 관심 단지(☆)를 2개 이상 저장하세요.</p>
+            <div className={box}>
+              <p className="font-display text-2xl font-black text-chb-ink">{ERROR_COPY.need_two_or_more.title}</p>
+              <p className="mt-2">{ERROR_COPY.need_two_or_more.body}</p>
+              <Link href={`/plans/${planId}/stage/4`} className="mt-4 inline-block rounded-full bg-chb-accent px-6 py-3 font-bold text-white hover:bg-chb-accent/90">{ERROR_COPY.need_two_or_more.cta}</Link>
+            </div>
           ) : (
             <form method="get" className="rounded-3xl border border-chb-line bg-white p-6" aria-label="비교할 관심 단지 선택">
               <p className="font-semibold text-chb-ink">비교할 관심 단지 <span className="font-normal text-chb-muted">· 최대 4개, 더 고르면 앞의 4개만 비교합니다</span></p>
@@ -107,6 +117,10 @@ export default async function Stage5({
               </p>
             ) : (
               <>
+                {debateInput && !("error" in debateInput) && (
+                  <DebatePanel key={ids.join(",")} planId={planId} input={debateInput} saved={savedDebate} used={used} />
+                )}
+                <h2 className="pt-4 font-display text-2xl font-black tracking-tight text-chb-ink">항목별 비교</h2>
                 {compare?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {compare.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
                 <CompareTable planId={planId} data={data} tips={tips ?? []} commute={commute} nearest={nearest} />
                 {!!compare?.notices?.filter((n) => COMPARE_NOTICES[n]).length && (

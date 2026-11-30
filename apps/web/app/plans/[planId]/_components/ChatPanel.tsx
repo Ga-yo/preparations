@@ -48,6 +48,13 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // 5단계 토론의 "더 궁금한 점" 칩이 질문을 넘긴다: 상담 창을 열고 입력란에 채운다(보내기는 사용자가 누른다)
+  useEffect(() => {
+    const ask = (e: Event) => { setMessage((e as CustomEvent<string>).detail); setOpen(true); };
+    window.addEventListener("chb:ask", ask);
+    return () => window.removeEventListener("chb:ask", ask);
+  }, []);
+
   function close() {
     setOpen(false);
     toggleRef.current?.focus();

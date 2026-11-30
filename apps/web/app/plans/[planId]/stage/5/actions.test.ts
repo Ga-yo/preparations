@@ -21,7 +21,10 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-const { parseIds, enterStage5 } = await import("./actions");
+const debateKey = vi.fn();
+vi.mock("@/lib/agent/debate/key", () => ({ debateKey: (...a: unknown[]) => debateKey(...a) }));
+
+const { parseIds, enterStage5, savedDebateForPlan } = await import("./actions");
 
 beforeEach(() => { calls = []; });
 
@@ -54,5 +57,19 @@ describe("enterStage5", () => {
   test("enterStage5 rejects invalid plan id", async () => {
     await expect(enterStage5("x")).rejects.toThrow();
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("savedDebateForPlan", () => {
+  test("관심 단지 2곳 미만이면 DB를 읽지 않고 null", async () => {
+    debateKey.mockResolvedValue({ ids: [1], hash: "h" });
+    expect(await savedDebateForPlan(PLAN, [1, 9])).toBeNull();
+    expect(calls.find((c) => c.table === "debates")).toBeUndefined();
+  });
+  test("같은 해시의 저장 결과를 찾는다(없으면 null)", async () => {
+    debateKey.mockResolvedValue({ ids: [1, 2], hash: "h1" });
+    expect(await savedDebateForPlan(PLAN, [1, 2])).toBeNull();
+    const q = calls.find((c) => c.table === "debates")!;
+    expect(q.chain).toContainEqual(["eq", ["input_hash", "h1"]]);
   });
 });
