@@ -31,8 +31,9 @@ export async function compareForPlan(planId: string, ids: number[]): Promise<Too
   if ("error" in l) return { data: { error: l.error }, as_of: {} };
   const cmp = await compareWith(l, ids, ctx);
   if (typeof cmp.data !== "object" || cmp.data === null || "error" in cmp.data) return cmp;
-  const debate = await loadDebateInput(ctx, ids, { l, cmp });
-  if ("error" in debate) return cmp;
+  // 토론 지표가 실패해도 비교표는 보여 준다(새 열·RPC가 원격에 반영되기 전에도)
+  const debate = await loadDebateInput(ctx, ids, { l, cmp }).catch((e): null => (console.error("debate input failed", e instanceof Error ? e.message : e), null));
+  if (!debate || "error" in debate) return cmp;
   return { ...cmp, data: { ...cmp.data, debate }, as_of: { ...cmp.as_of, ...debate.asOf } };
 }
 

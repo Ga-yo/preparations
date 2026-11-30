@@ -96,3 +96,11 @@ describe("compareForPlan", () => {
     expect((await compareForPlan(PLAN, [5])).data).toEqual({ error: "need_two_or_more" });
   });
 });
+
+test("토론 지표 조회가 실패해도(원격에 새 열이 아직 없을 때) 비교표는 그대로 준다", async () => {
+  compareRun.mockResolvedValue({ data: { items: [] }, as_of: {} });
+  loadDebateInput.mockRejectedValue(new Error('column complexes.shop_counts does not exist'));
+  const err = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect((await compareForPlan(PLAN, [5, 6])).data).toEqual({ items: [] });
+  err.mockRestore();
+});
