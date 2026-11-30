@@ -9,10 +9,11 @@ import { stageTipPicks } from "../../_components/assistant";
 import { TipPicks } from "../../_components/TipPanel";
 import { StageTabs } from "../../_components/StageTabs";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
-import { favoriteComplexIds, searchForPlan, setFavorite } from "./actions";
+import { favoriteComplexIds, investMapForPlan, searchForPlan, setFavorite } from "./actions";
 import { enterStage5 } from "../5/actions";
 import { CandidateList, candidateItems } from "./_components/CandidateList";
 import { CompareBar, FavoriteError, FavoritesProvider, type Fav } from "./_components/Favorites";
+import { Stage4Views } from "./_components/ViewToggle";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
@@ -45,6 +46,22 @@ export default async function Stage4Layout({ children, params }: { children: Rea
     return "error" in d ? [] : candidateItems(planId, d.candidates, offset);
   }
 
+  // 투자지표로 보기: 처음 열 때 지도 점과 묶음 머리를 한 번에 받는다. 관심 단지는 묶음 맨 앞에 싣는다
+  async function loadInvest() {
+    "use server";
+    const favs = await favoriteComplexIds(planId).catch((e): Fav[] => (logError(e), []));
+    const r = await investMapForPlan(planId, favs.map((f) => f.complex_id)).catch((e): null => (logError(e), null));
+    return r && !("error" in r) ? r : null;
+  }
+
+  // 묶음의 "n곳 더 보기": 투자 순서로 offset부터 20곳
+  async function loadInvestRows(offset: number) {
+    "use server";
+    if (!z.number().int().min(0).max(3000).safeParse(offset).success) return [];
+    const d = (await searchForPlan(planId, offset, "invest")).data as SearchData;
+    return "error" in d ? [] : d.candidates;
+  }
+
   async function toStage5(): Promise<void> {
     "use server";
     await enterStage5(planId).catch(logError); // 단계 기록 실패해도 비교 화면은 연다
@@ -63,17 +80,8 @@ export default async function Stage4Layout({ children, params }: { children: Rea
       <div className="flex-1 bg-chb-soft2 pb-28">
         <StageTabs planId={planId} current={4} />
         <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_440px]">
-          <section className="space-y-4" aria-label="후보 단지">
+          <section className="min-w-0 space-y-4" aria-label="후보 단지">
             <h1 className="font-display text-3xl font-black tracking-tight text-chb-ink">4단계. 후보 단지</h1>
-            {data && !("error" in data) && data.candidates.length > 0 && (
-              <p className="-mt-2 text-lg text-chb-muted">
-                필수 조건을 통과한 <b className="text-chb-ink">{data.total.toLocaleString("ko-KR")}곳</b> 중 적합도 순으로 보여 드려요. 아래로 내리면 더 불러와요. 마음에 드는 단지는 ☆를 눌러 관심 단지로 모아 두세요.
-              </p>
-            )}
-            {/* 목록이 무한 스크롤이라 아래에 두면 닿지 않는다 */}
-            {data && !("error" in data) && data.candidates.length > 0 && (
-              <p className="-mt-2 text-xs text-chb-muted">중위가는 최근 {data.criteria.months}개월 이 단지 아파트 매매 실거래가(희망 면적, 해제 신고·직거래 제외) 기준입니다.</p>
-            )}
             <FavoriteError />
             {!data ? (
               <p role="alert" className={box}>후보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>
@@ -90,7 +98,8 @@ export default async function Stage4Layout({ children, params }: { children: Rea
             ) : (
               <>
                 {search?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {search.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
-                <CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />
+                <Stage4Views planId={planId} total={data.total} months={data.criteria.months} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
+                  list={<CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />} />
                 {!!search?.notices?.filter((n) => NOTICES[n]).length && (
                   <ul className="list-disc space-y-1 pl-5 text-xs text-chb-muted">
                     {search.notices.filter((n) => NOTICES[n]).map((n) => <li key={n}>{NOTICES[n]}</li>)}

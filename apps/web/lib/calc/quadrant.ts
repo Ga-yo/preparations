@@ -46,3 +46,12 @@ export function investPoints(rows: ComplexRow[], todayYear: number): { points: I
   points.sort((a, b) => Number(a.semi) - Number(b.semi));
   return { points, excluded: rows.length - points.length };
 }
+
+export type GroupKey = Quadrant | "semi" | "none";
+const GROUP_ORDER: GroupKey[] = [...INVEST_ORDER, "semi", "none"];
+export const groupKey = (x: { quadrant: Quadrant | null; semi: boolean }): GroupKey => x.quadrant ?? (x.semi ? "semi" : "none");
+
+// 투자성 순서(2 → 3 → 1 → 4 → 준공업 → 데이터 없음)로 묶는다. 빈 묶음은 뺀다
+export function groupByQuadrant<T extends { quadrant: Quadrant | null; semi: boolean }>(items: T[]): { key: GroupKey; items: T[] }[] {
+  return GROUP_ORDER.map((key) => ({ key, items: items.filter((x) => groupKey(x) === key) })).filter((g) => g.items.length);
+}

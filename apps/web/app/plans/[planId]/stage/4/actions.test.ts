@@ -130,3 +130,15 @@ describe("investMapForPlan", () => {
     expect(await investMapForPlan(PLAN)).toEqual({ error: "conditions_required" });
   });
 });
+
+describe("investMapForPlan groups", () => {
+  test("묶음마다 처음 2곳과 관심 단지, 전체 수, 다음 offset을 준다", async () => {
+    const rows = [1, 2, 3, 4].map((id) => ({ ...row, complex_id: id, approval_year: 1990, floor_area_ratio: 100 + id }))
+      .concat([{ ...row, complex_id: 9, approval_year: 2020, floor_area_ratio: 300 }]);
+    loadConditionContext.mockResolvedValue(ctx(rows));
+    const r = await investMapForPlan(PLAN, [4]);
+    if ("error" in r) throw new Error();
+    expect(r.groups.map((g) => [g.key, g.count, g.start, g.next, g.items.map((x) => x.complex_id)]))
+      .toEqual([[2, 4, 0, 2, [4, 1, 2]], [4, 1, 4, 5, [9]]]);
+  });
+});
