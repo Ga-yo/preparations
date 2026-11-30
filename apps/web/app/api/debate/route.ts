@@ -48,8 +48,13 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = (run: (send: (l: Line) => void) => Promise<void>) => new Response(new ReadableStream({
     async start(c) {
-      await run((l) => c.enqueue(encoder.encode(`${JSON.stringify(l)}\n`)));
-      c.close();
+      // 사용자가 멈추거나 떠나 연결이 끊겨도 보내기만 건너뛰고 끝까지 돌아 저장한다(이미 센 횟수·AI 호출을 버리지 않게)
+      let open = true;
+      await run((l) => {
+        if (!open) return;
+        try { c.enqueue(encoder.encode(`${JSON.stringify(l)}\n`)); } catch { open = false; }
+      });
+      if (open) try { c.close(); } catch { /* 이미 끊김 */ }
     },
   }), { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
 

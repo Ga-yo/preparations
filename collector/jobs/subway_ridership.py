@@ -27,7 +27,15 @@ def fetch_day(key: str, ymd: str, get=requests.get) -> list[dict]:
             raise RuntimeError(f"{ymd}: {type(e).__name__}") from None
         if r.status_code != 200:
             raise RuntimeError(f"{ymd}: HTTP {r.status_code}")
-        rows = (r.json().get("CardSubwayStatsNew") or {}).get("row") or []  # 자료 없음은 RESULT만 온다
+        try:
+            body = r.json()
+        except ValueError:
+            raise RuntimeError(f"{ymd}: not json") from None
+        # 키 오류 등도 200 + RESULT만 온다. 정상(INFO-000)·자료 없음(INFO-200) 말고는 실패
+        code = ((body.get("CardSubwayStatsNew") or {}).get("RESULT") or body.get("RESULT") or {}).get("CODE", "INFO-000")
+        if code not in ("INFO-000", "INFO-200"):
+            raise RuntimeError(f"{ymd}: {code}")
+        rows = (body.get("CardSubwayStatsNew") or {}).get("row") or []
         out += rows
         if len(rows) < PAGE:
             return out
@@ -57,6 +65,8 @@ def run() -> None:
     if len(failed) > DAYS // 10:
         raise RuntimeError(f"subway_ridership failed {len(failed)} days: {', '.join(failed[:5])}")
     avg = daily_average(rows)
+    if not avg:
+        raise RuntimeError("subway_ridership: no rows in 365 days")  # 빈 결과로 기준일을 올리지 않는다
     items = list(avg.items())
     matched = 0
     for i in range(0, len(items), 500):

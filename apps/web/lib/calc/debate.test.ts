@@ -95,6 +95,11 @@ it("hasNumber·cleanSentence", () => {
   expect(hasNumber("일상 시설이 많아요")).toBe(false);
   expect(hasNumber("삼백 미터")).toBe(true);
   expect(hasNumber("２곳")).toBe(true);
+  expect(hasNumber("세 곳이 가까워요")).toBe(true);
+  expect(hasNumber("두 노선이 지나요")).toBe(true);
+  expect(hasNumber("한 정거장 거리예요")).toBe(true);
+  expect(hasNumber("세대당 주차가 가장 많아요")).toBe(false);
+  expect(hasNumber("한눈에 보면 가장 가까워요")).toBe(false);
   expect(cleanSentence("역이 가장 가까워요")).toBe("역이 가장 가까워요");
   expect(cleanSentence("앞으로 오를 거예요")).toBe("");
 });

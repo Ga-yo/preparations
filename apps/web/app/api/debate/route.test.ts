@@ -104,3 +104,18 @@ test("GEMINI_API_KEY가 없으면 502이고 횟수를 쓰지 않는다", async (
   expect(res.status).toBe(502);
   expect(rpc).not.toHaveBeenCalled();
 });
+
+test("토론 멈추기로 연결이 끊겨도 끝까지 돌고 done으로 저장한다", async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  runDebate.mockImplementation(async ({ onEvent }) => {
+    await gate;
+    onEvent({ type: "pick", expert: "transit", outcome: {} }); // 끊긴 뒤라 보낼 수 없다
+    return { input: INPUT, experts: {}, rebuttals: {}, summary: "요약" };
+  });
+  const res = await call({});
+  await res.body!.cancel();
+  release();
+  await new Promise((r) => setTimeout(r, 20));
+  expect(upserts[0]).toMatchObject({ status: "done" });
+});

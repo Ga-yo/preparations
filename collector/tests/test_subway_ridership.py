@@ -45,3 +45,19 @@ def test_fetch_day_pages_and_hides_key_on_http_error():
     with pytest.raises(RuntimeError) as e:
         sr.fetch_day("SECRETKEY", "20261101", get=lambda url, **kw: _Resp(500, {}))
     assert "SECRETKEY" not in str(e.value) and "500" in str(e.value)
+
+
+def test_fetch_day_raises_on_api_error_result():
+    # 키가 틀리면 200 + RESULT만 온다: 자료 없음(INFO-200)과 구분해 실패로 본다
+    bad = lambda url, **kw: _Resp(200, {"RESULT": {"CODE": "INFO-100", "MESSAGE": "인증키가 유효하지 않습니다."}})
+    with pytest.raises(RuntimeError, match="INFO-100"):
+        sr.fetch_day("K", "20261101", get=bad)
+    assert sr.fetch_day("K", "20261101", get=lambda url, **kw: _Resp(200, {"RESULT": {"CODE": "INFO-200"}})) == []
+
+
+def test_fetch_day_hides_non_json():
+    class _Html(_Resp):
+        def json(self):
+            raise ValueError("<html>")
+    with pytest.raises(RuntimeError, match="20261101"):
+        sr.fetch_day("SECRETKEY", "20261101", get=lambda url, **kw: _Html(200, None))

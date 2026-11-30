@@ -72,8 +72,10 @@ export function rankSlice(values: DebateValues, labels: Label[], metric: MetricK
 
 export const BANNED = ["학군", "호재", "전망", "오를", "상승할", "떨어질", "수익률", "투자 수익"];
 const DIGIT = /[0-9０-９]/;
-const KOREAN_NUMBER = /(?:[일이삼사오육칠팔구십백천만억]+)\s*(?:원|명|곳|분|년|퍼센트|미터|평|층|세대|개)/;
-export const hasNumber = (text: string): boolean => DIGIT.test(text) || KOREAN_NUMBER.test(text);
+const KOREAN_NUMBER = /(?:[일이삼사오육칠팔구십백천만억]+)\s*(?:원|명|곳|분|년|퍼센트|미터|평|층|세대|개|노선|정거장)/;
+// 고유어 수("세 곳", "두 노선"). 앞에 띄어쓰기를 요구해 "세대당"·"한눈에" 같은 낱말은 거르지 않는다
+const NATIVE_NUMBER = /(?:^|\s)(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:곳|개|명|노선|정거장|분|층|번|가지)/;
+export const hasNumber = (text: string): boolean => DIGIT.test(text) || KOREAN_NUMBER.test(text) || NATIVE_NUMBER.test(text);
 const hasBanned = (text: string) => BANNED.some((w) => text.includes(w));
 export const cleanSentence = (text: string): string => (hasNumber(text) || hasBanned(text) ? "" : text);
 
