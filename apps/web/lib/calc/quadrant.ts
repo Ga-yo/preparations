@@ -1,3 +1,5 @@
+import type { ComplexRow } from "./conditions";
+
 // 투자 관점 지도: 용적률 × 연식 사분면 판정과 투자성 순서. 순수 함수 (스펙 9장).
 // 200%: 이보다 낮으면 재건축 때 더 지을 여유가 크다고 본다.
 // 30년: 재건축을 검토할 수 있는 최소 연한.
@@ -30,3 +32,17 @@ export function compareInvest(a: InvestKey, b: InvestKey): number {
 }
 
 export const yAxisMax = (ages: number[]): number => Math.ceil((Math.max(...ages, AGE_LINE) + 4) / 5) * 5;
+
+export interface InvestPoint { complex_id: number; name: string; far: number; age: number; quadrant: Quadrant | null; semi: boolean }
+
+// 축 값이 없는 단지는 지도에서 빼고 센다. 준공업 점은 맨 위에 그리도록 배열 끝에 둔다
+export function investPoints(rows: ComplexRow[], todayYear: number): { points: InvestPoint[]; excluded: number } {
+  const points: InvestPoint[] = [];
+  for (const x of rows) {
+    const age = ageYears(x.approval_year, todayYear), far = x.floor_area_ratio;
+    if (far === null || age === null) continue;
+    points.push({ complex_id: x.complex_id, name: x.name, far, age, quadrant: classifyQuadrant(far, age, x.semi_industrial), semi: x.semi_industrial === true });
+  }
+  points.sort((a, b) => Number(a.semi) - Number(b.semi));
+  return { points, excluded: rows.length - points.length };
+}

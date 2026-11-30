@@ -44,3 +44,13 @@ test("지역 미저장 → region_required", async () => {
   const { ctx } = mk({ sets: [saved({ region_codes: [] })] });
   expect((await searchComplexes.run({ limit: 20 }, ctx)).data).toEqual({ error: "region_required" });
 });
+
+test("sort invest orders by quadrant, default keeps fit order", async () => {
+  const rows = [
+    { ...complex(1, 3000), floor_area_ratio: 280, approval_year: 2018 },
+    { ...complex(2), floor_area_ratio: 180, approval_year: 1990 },
+  ];
+  const ids = (r: Awaited<ReturnType<typeof searchComplexes.run>>) => (r.data as Data).candidates.map((c) => c.complex_id);
+  expect(ids(await searchComplexes.run({ limit: 20, sort: "invest" }, mk({ rows }).ctx))).toEqual([2, 1]);
+  expect(ids(await searchComplexes.run({ limit: 20 }, mk({ rows }).ctx))).toEqual([1, 2]);
+});

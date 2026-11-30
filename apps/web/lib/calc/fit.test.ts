@@ -124,3 +124,20 @@ describe("M6 weights and ties", () => {
     expect(r.map((x) => x.complex_id)).toEqual([2, 1]);
   });
 });
+
+describe("rankComplexes invest order", () => {
+  // 1: 4사분면이지만 fit 100, 2: 2사분면(fit 0), 3: 3사분면, 4: 1사분면
+  const c = { ...C, household_count_min: 1000 };
+  const rows = [
+    X(1, { household_count: 2000, floor_area_ratio: 280, approval_year: 2018 }),
+    X(2, { floor_area_ratio: 180, approval_year: 1990 }),
+    X(3, { floor_area_ratio: 190, approval_year: 2010 }),
+    X(4, { floor_area_ratio: 250, approval_year: 1985 }),
+  ];
+  it("2사분면을 fit 점수와 무관하게 먼저 준다", () => {
+    expect(rankComplexes(c, rows, B(null), 2).map((x) => x.complex_id)[0]).toBe(1);
+    expect(rankComplexes(c, rows, B(null), 2, 0, { by: "invest", todayYear: 2026 }).map((x) => x.complex_id)).toEqual([2, 3]);
+  });
+  it("offset은 다음 순서를 준다", () =>
+    expect(rankComplexes(c, rows, B(null), 2, 2, { by: "invest", todayYear: 2026 }).map((x) => x.complex_id)).toEqual([4, 1]));
+});

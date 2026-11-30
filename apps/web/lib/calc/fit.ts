@@ -1,6 +1,7 @@
 // 4단계 후보 단지 적합도·순위·같은 동 가격 비교. 순수 함수 (M4a-D2, D3).
 import { activeKeys, meets, priorityOf } from "./conditions";
 import type { ComplexRow, ConditionKey, Conditions, RegionBudget } from "./conditions";
+import { ageYears, classifyQuadrant, compareInvest } from "./quadrant";
 
 export interface Fit {
   score: number; met: ConditionKey[]; unmet: ConditionKey[]; missing: ConditionKey[];
@@ -42,7 +43,15 @@ const budgetOrder = (b: boolean | null) => (b === true ? 0 : b === null ? 1 : 2)
 export const maxBudgetFor = (budgets: RegionBudget[], x: ComplexRow) =>
   budgets.find((b) => b.sigungu_code === x.region_code.slice(0, 5))?.max_budget ?? null;
 
-export function rankComplexes(c: Conditions, rows: ComplexRow[], budgets: RegionBudget[], limit: number, offset = 0): RankedComplex[] {
+export type RankOrder = { by: "fit" } | { by: "invest"; todayYear: number };
+
+const investKey = (x: ComplexRow, todayYear: number) => {
+  const age = ageYears(x.approval_year, todayYear);
+  return { quadrant: classifyQuadrant(x.floor_area_ratio, age, x.semi_industrial), semi: x.semi_industrial === true, far: x.floor_area_ratio, age };
+};
+
+export function rankComplexes(c: Conditions, rows: ComplexRow[], budgets: RegionBudget[], limit: number, offset = 0,
+  order: RankOrder = { by: "fit" }): RankedComplex[] {
   const active = activeKeys(c, rows);
   const musts = active.filter((k) => priorityOf(c, k) === "must");
   return rows
@@ -53,6 +62,8 @@ export function rankComplexes(c: Conditions, rows: ComplexRow[], budgets: Region
       || budgetOrder(a.fit.within_budget) - budgetOrder(b.fit.within_budget)
       || (a.median_price ?? Infinity) - (b.median_price ?? Infinity)
       || a.complex_id - b.complex_id)
+    // invest: 안정 정렬이라 같은 투자 순서 안에서는 위 fit 순서가 남는다
+    .sort((a, b) => order.by === "invest" ? compareInvest(investKey(a, order.todayYear), investKey(b, order.todayYear)) : 0)
     .slice(offset, offset + limit);
 }
 

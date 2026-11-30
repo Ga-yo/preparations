@@ -7,7 +7,8 @@ import { searchComplexes } from "@/lib/agent/tools/search-complexes";
 import { activeKeys } from "@/lib/calc/conditions";
 import { nearestPois } from "../../nearest-pois";
 import { commuteForPlan } from "../../commute-target";
-import { fitScore, maxBudgetFor } from "@/lib/calc/fit";
+import { fitScore, maxBudgetFor, rankComplexes } from "@/lib/calc/fit";
+import { investPoints, type InvestPoint } from "@/lib/calc/quadrant";
 
 type Result = { ok: true } | { ok: false; error: "invalid" | "not_found" | "conditions_required" };
 
@@ -60,8 +61,17 @@ export async function favoriteComplexIds(planId: string): Promise<{ complex_id: 
   return [...byId].map(([complex_id, name]) => ({ complex_id, name }));
 }
 
-export async function searchForPlan(planId: string, offset = 0): Promise<ToolResult> {
-  return searchComplexes.run({ offset }, await ctxOf(planId));
+export async function searchForPlan(planId: string, offset = 0, sort: "fit" | "invest" = "fit"): Promise<ToolResult> {
+  return searchComplexes.run({ offset, sort }, await ctxOf(planId));
+}
+
+// 투자 관점 지도: 필수 조건을 통과한 후보 전체를 찍는다
+export async function investMapForPlan(planId: string): Promise<{ points: InvestPoint[]; excluded: number; total: number } | { error: string }> {
+  const ctx = await ctxOf(planId);
+  const l = await loadConditionContext(ctx);
+  if ("error" in l) return { error: l.error };
+  const passed = rankComplexes(l.conditions, l.rows, l.budgets, Infinity);
+  return { ...investPoints(passed, Number(ctx.today.slice(0, 4))), total: passed.length };
 }
 
 export async function detailForPlan(planId: string, complexId: number): Promise<ToolResult> {
