@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { RankedComplex } from "@/lib/calc/fit";
 import type { InvestMap } from "../actions";
+import { useFavorites } from "./Favorites";
 import { InvestView } from "./InvestView";
 
 type View = "list" | "invest";
@@ -33,17 +34,23 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
 
 export function Stage4Views({ planId, total, months, list, loadInvest, loadInvestRows }: {
   planId: string; total: number; months: number; list: ReactNode;
-  loadInvest: () => Promise<InvestMap | null>; loadInvestRows: (offset: number) => Promise<RankedComplex[]>;
+  loadInvest: (favoriteIds: number[]) => Promise<InvestMap | null>; loadInvestRows: (offset: number) => Promise<RankedComplex[]>;
 }) {
   // 서버 렌더는 list, 브라우저에서는 기억한 보기
   const view = useSyncExternalStore(subscribe, readView, () => "list" as const);
-  const [invest, setInvest] = useState<InvestMap | null | "error">(null);
+  const [invest, setInvest] = useState<{ key: string; data: InvestMap } | null | "error">(null);
   const pending = useRef(false);
+  // 관심 단지가 바뀌면 묶음 맨 앞 순서가 달라지므로 다시 받는다(저장 응답을 기다리지 않게 화면의 관심 단지 id를 보낸다)
+  const { favs } = useFavorites();
+  const favKey = favs.map((f) => f.complex_id).join(",");
   useEffect(() => {
-    if (view !== "invest" || invest !== null || pending.current) return;
+    const stale = invest === null || (invest !== "error" && invest.key !== favKey);
+    if (view !== "invest" || !stale || pending.current) return;
     pending.current = true;
-    loadInvest().then((d) => setInvest(d ?? "error"), () => setInvest("error")).finally(() => { pending.current = false; });
-  }, [view, invest, loadInvest]);
+    const ids = favs.map((f) => f.complex_id);
+    loadInvest(ids).then((d) => setInvest(d ? { key: favKey, data: d } : "error"), () => setInvest("error"))
+      .finally(() => { pending.current = false; });
+  }, [view, invest, favKey, favs, loadInvest]);
   const change = (v: View) => { writeView(v); if (invest === "error") setInvest(null); };
   const n = <b className="text-chb-ink">{total.toLocaleString("ko-KR")}곳</b>;
   return (
@@ -59,7 +66,7 @@ export function Stage4Views({ planId, total, months, list, loadInvest, loadInves
       {view === "list" ? list
         : invest === null ? <p className="rounded-3xl border border-chb-line bg-white p-6 text-chb-muted" aria-live="polite">투자 관점 지도를 그리는 중이에요…</p>
         : invest === "error" ? <p role="alert" className="rounded-3xl border border-chb-line bg-white p-6 text-chb-muted">투자 관점 지도를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>
-        : <InvestView planId={planId} data={invest} loadRows={loadInvestRows} />}
+        : <InvestView key={invest.key} planId={planId} data={invest.data} loadRows={loadInvestRows} />}
     </>
   );
 }

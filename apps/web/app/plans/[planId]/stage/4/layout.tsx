@@ -47,10 +47,11 @@ export default async function Stage4Layout({ children, params }: { children: Rea
   }
 
   // 투자지표로 보기: 처음 열 때 지도 점과 묶음 머리를 한 번에 받는다. 관심 단지는 묶음 맨 앞에 싣는다
-  async function loadInvest() {
+  async function loadInvest(favoriteIds: number[]) {
     "use server";
-    const favs = await favoriteComplexIds(planId).catch((e): Fav[] => (logError(e), []));
-    const r = await investMapForPlan(planId, favs.map((f) => f.complex_id)).catch((e): null => (logError(e), null));
+    // 순서만 바꾸는 값이라 남의 단지 id가 와도 노출되는 것은 없다
+    if (!z.array(z.number().int().positive()).max(50).safeParse(favoriteIds).success) return null;
+    const r = await investMapForPlan(planId, favoriteIds).catch((e): null => (logError(e), null));
     return r && !("error" in r) ? r : null;
   }
 
