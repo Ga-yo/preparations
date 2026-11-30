@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+	<header>
+		<resultCode>00</resultCode>
+		<resultMsg>NORMAL SERVICE</resultMsg>
+	</header>
+	<body>
+		<items>
+			<item>
+				<rnum>2</rnum>
+				<platPlc>서울특별시 구로구 신도림동 271-25번지</platPlc>
+				<sigunguCd>11530</sigunguCd>
+				<bjdongCd>10100</bjdongCd>
+				<platGbCd>0</platGbCd>
+				<bun>0271</bun>
+				<ji>0025</ji>
+				<mgmBldrgstPk>10181100189144</mgmBldrgstPk>
+				<newPlatPlc>서울특별시 구로구 신도림로19길 144 (신도림동)</newPlatPlc>
+				<splotNm></splotNm>
+				<block></block>
+				<lot></lot>
+				<jijiguGbCd>1</jijiguGbCd>
+				<jijiguGbCdNm>용도지역코드</jijiguGbCdNm>
+				<jijiguCd>1230</jijiguCd>
+				<jijiguCdNm>준공업지역</jijiguCdNm>
+				<reprYn>1</reprYn>
+				<etcJijigu>준공업지역</etcJijigu>
+				<crtnDay>20220813</crtnDay>
+			</item>
+			<item>
+				<rnum>8</rnum>
+				<platPlc>서울특별시 구로구 신도림동 276-20번지</platPlc>
+				<sigunguCd>11530</sigunguCd>
+				<bjdongCd>10100</bjdongCd>
+				<platGbCd>0</platGbCd>
+				<bun>0276</bun>
+				<ji>0020</ji>
+				<mgmBldrgstPk>1018118463</mgmBldrgstPk>
+				<newPlatPlc>서울특별시 구로구 구로중앙로42길 152 (신도림동)</newPlatPlc>
+				<splotNm></splotNm>
+				<block></block>
+				<lot></lot>
+				<jijiguGbCd>1</jijiguGbCd>
+				<jijiguGbCdNm>용도지역코드</jijiguGbCdNm>
+				<jijiguCd>1230</jijiguCd>
+				<jijiguCdNm>준공업지역</jijiguCdNm>
+				<reprYn>1</reprYn>
+				<etcJijigu>준공업지역</etcJijigu>
+				<crtnDay>20220813</crtnDay>
+			</item>
+			<item>
+				<rnum>21</rnum>
+				<platPlc>서울특별시 구로구 신도림동 281-72번지</platPlc>
+				<sigunguCd>11530</sigunguCd>
+				<bjdongCd>10100</bjdongCd>
+				<platGbCd>0</platGbCd>
+				<bun>0281</bun>
+				<ji>0072</ji>
+				<mgmBldrgstPk>1018122749</mgmBldrgstPk>
+				<newPlatPlc>서울특별시 구로구 신도림로15길 87-8 (신도림동)</newPlatPlc>
+				<splotNm></splotNm>
+				<block></block>
+				<lot></lot>
+				<jijiguGbCd>1</jijiguGbCd>
+				<jijiguGbCdNm>용도지역코드</jijiguGbCdNm>
+				<jijiguCd>1020</jijiguCd>
+				<jijiguCdNm>일반주거지역</jijiguCdNm>
+				<reprYn>1</reprYn>
+				<etcJijigu>주거지역</etcJijigu>
+				<crtnDay>20220813</crtnDay>
+			</item>
+			<item>
+				<rnum>36</rnum>
+				<platPlc>서울특별시 구로구 신도림동 291-37번지</platPlc>
+				<sigunguCd>11530</sigunguCd>
+				<bjdongCd>10100</bjdongCd>
+				<platGbCd>0</platGbCd>
+				<bun>0291</bun>
+				<ji>0037</ji>
+				<mgmBldrgstPk>101819530</mgmBldrgstPk>
+				<newPlatPlc>서울특별시 구로구 신도림로11다길 13 (신도림동)</newPlatPlc>
+				<splotNm></splotNm>
+				<block></block>
+				<lot></lot>
+				<jijiguGbCd>1</jijiguGbCd>
+				<jijiguGbCdNm>용도지역코드</jijiguGbCdNm>
+				<jijiguCd>1020</jijiguCd>
+				<jijiguCdNm>일반주거지역</jijiguCdNm>
+				<reprYn>1</reprYn>
+				<etcJijigu>주거지역</etcJijigu>
+				<crtnDay>20220813</crtnDay>
+			</item>
+			<item>
+				<rnum>5</rnum>
+				<platPlc>서울특별시 구로구 신도림동 276-5번지</platPlc>
+				<sigunguCd>11530</sigunguCd>
+				<bjdongCd>10100</bjdongCd>
+				<platGbCd>1</platGbCd>
+				<bun>0999</bun>
+				<ji>0000</ji>
+				<mgmBldrgstPk>10181100229813</mgmBldrgstPk>
+				<newPlatPlc>서울특별시 구로구 신도림로19길 116 (신도림동)</newPlatPlc>
+				<splotNm></splotNm>
+				<block></block>
+				<lot></lot>
+				<jijiguGbCd>1</jijiguGbCd>
+				<jijiguGbCdNm>용도지역코드</jijiguGbCdNm>
+				<jijiguCd>UQA330</jijiguCd>
+				<jijiguCdNm>준공업지역</jijiguCdNm>
+				<reprYn>1</reprYn>
+				<etcJijigu>준공업지역</etcJijigu>
+				<crtnDay>20220813</crtnDay>
+			</item>
+		</items>
+		<numOfRows>100</numOfRows>
+		<pageNo>1</pageNo>
+		<totalCount>5</totalCount>
+	</body>
+</response>
