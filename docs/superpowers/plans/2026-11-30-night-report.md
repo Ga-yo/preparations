@@ -34,3 +34,33 @@
 1. 서울 열린데이터광장 인증키를 받아 `SEOUL_OPENAPI_KEY`로 수집기 환경(로컬 `.env`, Actions secret)에 넣기.
 2. data.go.kr 15067528 CSV를 받아 README 규칙대로 `collector/data/bus_stops_capital.csv` 만들기.
 3. PR 머지 후 원격 `db push`(마이그레이션 `20261201000000`~`20261201000300`) → `shops`·`pois`·`subway_ridership`·`bus_stops`·`zoning` 수집 실행.
+
+## Part C. 토론 계산 엔진 (브랜치 feat/debate-calc, LLM 없음)
+
+**Failed or skipped**
+- 없음.
+
+**Unverified**
+- `area_price_per_m2` RPC는 로컬 빈 DB에 임시 거래 4건을 넣고 롤백하는 방식으로만 확인했다(㎡당 1,000만·1,500만·2,000만 → 1,500만, 100㎡ 제외). 원격 실데이터로는 안 돌렸다.
+- 새 수집 열(상가 유형·버스·승하차·준공업)이 원격에 비어 있으면 그 지표는 모두 "데이터 없음"이 되고 전문가는 그 지표로 주장할 수 없다(의도한 동작). 실데이터로 슬라이스 모양을 보지 않았다.
+
+**Also changed**
+- `compareComplexesTool` 본문을 `compareWith(l, ids, ctx)`로 꺼냈다(토론 입력이 조건을 한 번만 읽도록). 기존 비교 테스트 21개 그대로 통과.
+- `ConditionContext`에 `prefs`(2단계 생활 선호) 추가, 테스트용 `fakeDb`에 `gte()`, `mk()`에 `tables` 옵션 추가.
+- 스펙 11장에 대중교통 발언권 결정값(예 4 · 아니오 1 · 입력 없음 3)을 적고 12장 "아직 정할 것"에서 뺐다.
+- `DebateInput`에 시세 흐름(`trend`, 참고용)을 더했다(계획 인터페이스에는 없음).
+- 준공업지역 단지는 용적률·사분면을 "데이터 없음"으로 둔다(스펙 4장 "준공업에는 용적률 여유 주장 금지").
+
+| Task | 커밋 | 내용 |
+|---|---|---|
+| 9a 시세·월 상환액 | b980548 | `lib/calc/market.ts`, RPC `area_price_per_m2` |
+| 9b 발언권·검증·집계 | 40d08f7 | `lib/calc/debate.ts`(METRICS·weightsFor·rankSlice·verifyClaim·tally·alternatives·tradeoffs), 스펙 11장 |
+| 9c 토론 입력 | c406509 | `lib/agent/debate/input.ts`(`loadDebateInput`·`sliceFor`), 타입 재생성 |
+
+테스트
+- RED: 9a·9b·9c 모두 모듈 없음 → GREEN. 9b는 스펙 예시(A 7 · C 6 · B 3, 예산 빼면 C, 투자 5면 C)와 검증 이유 6종·동점·hasNumber를 담은 22개.
+- `cd apps/web && pnpm test` → 483 passed, `pnpm typecheck` 통과, `pnpm lint` 오류 0(기존 경고 1)
+- `cd collector && uv run pytest -q` → 138 passed
+
+깨어서 할 일
+- 없음(원격 반영은 Part B와 함께: db push에 `20261201000400_area_price.sql` 포함).
