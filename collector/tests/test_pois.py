@@ -15,7 +15,7 @@ def test_station_rows():
     (r,) = pois.station_rows([st()])
     assert r["category"] == "subway_station" and r["source_id"] == "서울 도시철도 2호선:강남"
     assert r["location"] == "SRID=4326;POINT(127.0276 37.4979)"  # lon lat 순서
-    assert r["attrs"] == {"line": "서울 도시철도 2호선", "operator": "서울교통공사"} and r["data_as_of"] == "2021-04-09"
+    assert r["attrs"] == {"line": "서울 도시철도 2호선", "operator": "서울교통공사", "line_count": 1} and r["data_as_of"] == "2021-04-09"
 
 
 def test_school_levels_mapped():
@@ -63,3 +63,8 @@ def test_invalid_date_falls_back_to_max_valid():
     rows = pois.station_rows([st(station_id="a", data_date=""), st(station_id="b", name="x", data_date="2025-01-02"),
                               st(station_id="c", name="y", data_date="2024-01-02")])
     assert [r["data_as_of"] for r in rows] == ["2025-01-02"] * 2 + ["2024-01-02"]
+
+
+def test_line_count_for_transfer_station():
+    rows = pois.station_rows([st(station_id="a"), st(station_id="b", line="신분당선"), st(station_id="c", name="역삼역")])
+    assert {r["name"]: r["attrs"]["line_count"] for r in rows} == {"강남": 2, "역삼": 1}
