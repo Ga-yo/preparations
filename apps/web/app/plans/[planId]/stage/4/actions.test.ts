@@ -33,7 +33,7 @@ vi.mock("../../nearest-pois", () => ({ nearestPois: (...a: unknown[]) => nearest
 
 const { setFavorite, favoriteComplexIds, detailForPlan, investMapForPlan } = await import("./actions");
 
-const row = { complex_id: 7, name: "a", region_code: "11680", approval_year: 2000, household_count: 500,
+const row: { floor_area_ratio: number | null; [k: string]: unknown } = { complex_id: 7, name: "a", region_code: "11680", approval_year: 2000, household_count: 500,
   parking_per_household: 1, floor_area_ratio: 200, building_coverage_ratio: 20, land_share_m2: 30, median_price: 5e8, deal_count: 3 };
 const ctx = (rows = [row]) => ({
   conditions: { housing_types: [], price_min: null, price_max: 6e8, area_min: null, area_max: null,
