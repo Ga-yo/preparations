@@ -5,7 +5,7 @@ import { activeKeys, type ComplexRow } from "@/lib/calc/conditions";
 import { fitScore, maxBudgetFor } from "@/lib/calc/fit";
 import { loadRedevelopment } from "../redevelopment";
 import { defineTool, type ToolContext, type ToolResult } from "../tool";
-import { loadConditionContext, MONTHS } from "./condition-context";
+import { loadConditionContext, MONTHS, type ConditionContext } from "./condition-context";
 import { budgetInput, DEFAULT_AREA_M2, loadBudgetData } from "./get-budget";
 
 export const compareComplexesTool = defineTool({
@@ -14,9 +14,15 @@ export const compareComplexesTool = defineTool({
     "관심 단지 2~4개를 결정론적으로 비교한다. 단지별 적합도(fit), 중위가에 살 때 부대비용(costs: 취득세·중개보수, 1단계 미저장이면 null), 위험 요소 코드(risks), 최저가 대비 가격 차이(price_gap_from_min), 예산 대비 비율(budget_ratio), 지표별 유리한 단지(best), 정비사업 정보(redevelopment)를 돌려준다. 현재 조건 밖 단지는 fit이 null이다.",
   schema: z.object({ complex_ids: z.array(z.number().int().positive()).min(1).max(4) }),
   async run(args, ctx: ToolContext): Promise<ToolResult> {
-    const ids = [...new Set(args.complex_ids)];
     const l = await loadConditionContext(ctx);
     if ("error" in l) return { data: { error: l.error }, as_of: {} };
+    return compareWith(l, args.complex_ids, ctx);
+  },
+});
+
+// 토론 입력(lib/agent/debate/input.ts)이 같은 조건 컨텍스트로 다시 쓴다
+export async function compareWith(l: ConditionContext, complexIds: number[], ctx: ToolContext): Promise<ToolResult> {
+    const ids = [...new Set(complexIds)];
     const { area_min, area_max } = l.conditions;
     const active = activeKeys(l.conditions, l.rows);
 
@@ -72,5 +78,4 @@ export const compareComplexesTool = defineTool({
       ...(l.stale && { stale: l.stale }),
       notices: [...notices, ...(items.some((i) => i.redevelopment.status === "not_covered") ? ["redevelopment_not_covered"] : [])],
     };
-  },
-});
+}

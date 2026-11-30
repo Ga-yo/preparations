@@ -405,7 +405,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "bump_chat_usage":
+            "area_price_per_m2":
+{ Args: { "area_max"?: number,"area_min"?: number,"months"?: number,"p_region_code": string }; Returns: number
+                           },
+"bump_chat_usage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "commute_point_of":

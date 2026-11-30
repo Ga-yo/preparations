@@ -36,7 +36,7 @@ export const complex = (complex_id: number, household_count = 1500) => ({
   semi_industrial: null, jibun_address: null,
 });
 
-export function mk(o: { rows?: unknown[]; sets?: unknown[]; ledgerAsOf?: string | null; complexes?: unknown[]; redevelopment?: unknown[]; rowsFor?: (args: Record<string, unknown>) => unknown[] | undefined } = {}) {
+export function mk(o: { rows?: unknown[]; sets?: unknown[]; ledgerAsOf?: string | null; complexes?: unknown[]; redevelopment?: unknown[]; tables?: Record<string, unknown[]>; rowsFor?: (args: Record<string, unknown>) => unknown[] | undefined } = {}) {
   const calls: Record<string, unknown>[] = [];
   const ctx: ToolContext = {
     planId: "p1", today: "2026-11-08",
@@ -49,6 +49,7 @@ export function mk(o: { rows?: unknown[]; sets?: unknown[]; ledgerAsOf?: string 
         condition_sets: (o.sets ?? [saved()]) as Record<string, unknown>[],
         complexes: (o.complexes ?? []) as Record<string, unknown>[],
         redevelopment_projects: (o.redevelopment ?? []) as Record<string, unknown>[],
+        ...(o.tables as Record<string, Record<string, unknown>[]> | undefined),
         data_freshness: [
           { dataset: "transactions:apartment", as_of: "2026-11-07", source: "MOLIT" },
           { dataset: "redevelopment:seoul", as_of: "2026-06-30", source: "Seoul" },
