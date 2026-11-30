@@ -4,7 +4,7 @@ import sys
 JOBS = {"regions": "jobs.regions", "regulated_areas": "jobs.regulated_areas", "loan_products_fss": "jobs.loan_products_fss",
         "transactions": "jobs.transactions", "complexes": "jobs.complexes", "geocode": "jobs.geocode", "pois": "jobs.pois",
         "redevelopment": "jobs.redevelopment", "parks": "jobs.parks", "shops": "jobs.shops",
-        "subway_ridership": "jobs.subway_ridership"}
+        "subway_ridership": "jobs.subway_ridership", "bus_stops": "jobs.bus_stops"}
 
 
 def main() -> None:
