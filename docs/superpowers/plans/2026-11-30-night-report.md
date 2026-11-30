@@ -104,3 +104,40 @@ Review Focus 5개 상황과 덮는 테스트
 
 깨어서 할 일
 - 원격 db push에 `20261201000500_debates.sql` 포함.
+
+## Part F·G. 5단계 화면 · 실검증 (브랜치 feat/debate-ui)
+
+**Failed or skipped**
+- Task 14(Gemini 실검증): `apps/web/.env.local`에 `GEMINI_API_KEY`가 없어 건너뛰었다(동시 5개 호출 실측, 끝까지 돌리기, 소요 시간 모두 안 함). `apps/web/scripts/gemini-parallel.mjs`도 만들지 않았다.
+- `docs/screenshots/stage5-debate/` 스크린샷: 원격 DB에 새 마이그레이션(열·RPC·debates)이 없어 실데이터로는 토론 패널이 그려지지 않아 만들지 않았다. 로컬 DB는 비어 있다.
+
+**Unverified**
+- 토론 패널·결과 카드·반박 스레드·확장 비교표의 실제 화면 모습(Figma 대조 포함). 타입·린트·단위 테스트만 통과.
+- 스트림을 실제 브라우저에서 받는 동작, "토론 멈추기", "남은 전문가만 다시 부르기".
+
+**Also changed**
+- 원격 DB에 새 열이 없을 때도 5단계가 깨지지 않게 `compareForPlan`이 토론 지표 실패를 삼키고 비교표만 준다. Playwright로 새 익명 계획(8604f5b4…)을 만들어 원격 데이터로 5단계를 열어 확인: 비교표 표시, 토론 패널 숨김, 390px 가로 넘침 없음.
+- `ChatPanel`에 `chb:ask` 이벤트 수신 추가("더 궁금한 점" 칩이 질문을 입력란에 채움, 보내기는 사용자가).
+- 리포트도 `compareForPlan` 결과를 저장하므로 새로 만드는 리포트의 비교표에도 전문가 다섯 묶음이 보인다(이전 리포트는 그대로).
+- 최종 리뷰 수정 3건: 토론 중 멈춰도 서버가 끝까지 돌고 `done` 저장, 승하차 API의 `RESULT` 오류·비 JSON 감지와 빈 결과 실패 처리, `hasNumber`가 "세 곳"·"두 노선" 같은 고유어 수도 거름.
+- 스펙 10장: Gemini 429는 HTTP 503이 아니라 스트림 마지막 줄로 알린다고 적음.
+- 3000 포트 dev 서버는 원래 떠 있던 것(pid 79605)이라 끄지 않았다. 내가 띄운 서버는 없다.
+
+| Task | 커밋 | 내용 |
+|---|---|---|
+| 12 토론 패널 | 60888c4, 5c95fd0 | `stream.ts`·`copy.ts`(+테스트), `lib/agent/debate/key.ts`, `DebatePanel`·`ExpertRow`·`VerdictCard`, `savedDebateForPlan`·`debateUsedToday` |
+| 13 비교표 확장 | 2302e3f, 9dc154d | `compareForPlan`이 토론 지표(debate) 함께 반환, 비교표 다섯 묶음, 실패 시 비교표만 |
+| 14 Gemini 실검증 | — | 건너뜀(키 없음) |
+| 최종 리뷰 수정 | 1645e34 | 위 3건 |
+
+테스트
+- RED: stream·copy·savedDebateForPlan·compareForPlan(debate)·실패 시 비교표·리뷰 3건 모두 실패 확인 후 GREEN.
+- `cd apps/web && pnpm test` → 509 passed, `pnpm typecheck` 통과, `pnpm lint` 오류 0(기존 경고 1)
+- `cd collector && uv run pytest -q` → 140 passed, `supabase test db` → PASS
+
+깨어서 할 일
+1. `apps/web/.env.local`에 `GEMINI_API_KEY`를 넣고 Task 14 진행(동시 5개 호출 실측 → 429면 `runDebate`에 동시 호출 수 제한).
+2. 브랜치 4개(feat/debate-data → feat/debate-calc → feat/debate-api → feat/debate-ui) 검토 후 push·PR(쌓인 브랜치라 앞에서부터 머지).
+3. 머지 후 원격 `supabase db push`(마이그레이션 `20261201000000`~`20261201000500`) → 수집(`shops`·`pois`·`zoning`, 키·CSV 준비되면 `subway_ridership`·`bus_stops`).
+4. 그다음 5단계 토론 화면 스크린샷(1280·390)을 `docs/screenshots/stage5-debate/`에 저장하고 Figma와 대조.
+5. 남겨 둔 작은 문제 7건은 `.superpowers/sdd/…/progress.md`의 `minor (deferred)` 줄 참고.
