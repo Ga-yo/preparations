@@ -64,3 +64,43 @@
 
 깨어서 할 일
 - 없음(원격 반영은 Part B와 함께: db push에 `20261201000400_area_price.sql` 포함).
+
+## Part D·E. AI 라운드 · 저장·한도·API (브랜치 feat/debate-api)
+
+**Failed or skipped**
+- 없음. 실제 Gemini는 부르지 않았다(fake client·vi.mock만).
+
+**Unverified**
+- 실제 모델이 스펙 6장 프롬프트에 맞는 JSON을 내는지, 동시 5개 호출이 무료 분당 한도에 걸리는지(Task 14).
+- `/api/debate` 스트림을 실제 브라우저·Vercel에서 받아 본 적 없음(단위 테스트에서 NDJSON 줄만 확인).
+
+**Also changed**
+- `/api/debate`는 요청한 ids 중 **지금 관심 단지인 것만** 받는다(조건 변경으로 빠진 단지는 토론하지 않음).
+- 저장된 `done` 결과는 단지 비교 조회도 하지 않고 바로 흘린다. `GEMINI_API_KEY`가 없으면 횟수를 쓰기 전에 502로 막는다.
+- 스트림을 시작한 뒤라 Gemini 429는 항상 마지막 줄 `{"type":"error","error":"llm_quota"}`로 온다(HTTP 503 JSON이 아님).
+- 요약 단계의 실패·429는 토론 전체를 끊지 않고 템플릿 문장으로 바꾼다(집계는 이미 끝났으므로).
+- pgTAP `supabase/tests/database/debates.test.sql` 추가(RLS, 상태 값, 채팅과 별도 횟수).
+
+| Task | 커밋 | 내용 |
+|---|---|---|
+| 10 패널·프롬프트·라운드 | 98a3dd3 | `lib/agent/debate/panel.ts`(스펙 4장 표·6장 원문), `run-debate.ts`(1라운드·반박·집계·요약, `DebateQuotaError`, resume) |
+| 11 저장·한도·API | 64322db | `debates`·`debate_usage`·`bump_debate_usage`, `/api/debate` NDJSON, `DAILY_DEBATE_LIMIT = 3` |
+
+Review Focus 5개 상황과 덮는 테스트
+
+| 상황 | 테스트 | 결과 |
+|---|---|---|
+| 관심 단지 2곳 미만이면 AI 없이 400 `need_two_or_more` | `app/api/debate/route.test.ts` "관심 단지가 2곳 미만이면…"(ids `[1]`, 관심 단지가 아닌 9가 섞인 `[1, 9]`) | 통과, `runDebate`·횟수 0회 |
+| 용적률·연식 null, 준공업 null 후보 | `lib/calc/quadrant.test.ts`(Task 1·3: null 축은 빠지고 excluded 수, 준공업 null은 일반 점), `lib/agent/debate/input.test.ts`(준공업은 용적률·사분면 데이터 없음) | 통과 |
+| 깨진 JSON·없는 라벨 "E"·허용 안 된 지표·근거 없는 1순위 → 그 전문가만 0점 | `lib/agent/debate/run-debate.test.ts` "깨진 JSON…", "비교 대상에 없는 단지…", `lib/calc/debate.test.ts` countedPick | 통과 |
+| 같은 입력 재요청: 저장된 done이면 AI 0회·횟수 안 셈 | `route.test.ts` "저장된 done 결과는 바로 흘리고…" | 통과 |
+| 1라운드 429 → partial 저장, 이어 하기는 서버 partial로·횟수 안 셈·body 결과 무시 | `run-debate.test.ts` "1라운드 중 429면…"(resume 시 남은 전문가 1명만 호출), `route.test.ts` "Gemini 429면 partial…", "resume이면…"(body의 `result`는 무시) | 통과 |
+
+테스트
+- RED: Task 10·11 모두 모듈 없음 → GREEN(route 테스트는 가짜 DB 재귀 오류를 고친 뒤 7/7).
+- `cd apps/web && pnpm test` → 496 passed, `pnpm typecheck` 통과, `pnpm lint` 오류 0(기존 경고 1)
+- `supabase test db` → PASS(새 debates 포함 전체)
+- `cd collector && uv run pytest -q` → 138 passed
+
+깨어서 할 일
+- 원격 db push에 `20261201000500_debates.sql` 포함.
