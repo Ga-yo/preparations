@@ -11,7 +11,8 @@ import { ageYears, classifyQuadrant } from "@/lib/calc/quadrant";
 import { buyerTypeOf } from "@/lib/calc/rules";
 import type { ToolContext } from "../tool";
 import { compareWith } from "../tools/compare-complexes";
-import { loadConditionContext, MONTHS } from "../tools/condition-context";
+import { loadConditionContext, MONTHS, type ConditionContext } from "../tools/condition-context";
+import type { ToolResult } from "../tool";
 import { budgetInput, DEFAULT_AREA_M2, loadBudgetData } from "../tools/get-budget";
 
 const LABELS: Label[] = ["A", "B", "C", "D"];
@@ -48,12 +49,13 @@ const monthsAgo = (today: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-export async function loadDebateInput(ctx: ToolContext, ids: number[]): Promise<DebateInput | { error: "need_two_or_more" | "conditions_required" }> {
+// pre: 5단계 비교표가 이미 읽은 조건·비교 결과(같은 조회를 두 번 하지 않게)
+export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l: ConditionContext; cmp: ToolResult }): Promise<DebateInput | { error: "need_two_or_more" | "conditions_required" }> {
   const uniq = [...new Set(ids)].slice(0, 4);
   if (uniq.length < 2) return { error: "need_two_or_more" };
-  const l = await loadConditionContext(ctx);
+  const l = pre?.l ?? await loadConditionContext(ctx);
   if ("error" in l) return { error: "conditions_required" };
-  const cmp = await compareWith(l, uniq, ctx);
+  const cmp = pre?.cmp ?? await compareWith(l, uniq, ctx);
   const d = cmp.data as CompareData;
   if (d.error) return { error: d.error === "need_two_or_more" ? "need_two_or_more" : "conditions_required" };
   const rowById = new Map(d.rows.map((r) => [r.complex_id, r]));

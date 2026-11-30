@@ -13,7 +13,7 @@ import { getBudgetForPlan } from "../1/actions";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { StageTabs } from "../../_components/StageTabs";
 import { favoriteComplexIds } from "../4/actions";
-import { changesForPlan, compareForPlan, debateInputForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
+import { changesForPlan, compareForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
 import { DebatePanel } from "./_components/debate/DebatePanel";
 import { ERROR_COPY } from "./_components/debate/copy";
 import { commuteForPlan } from "../../commute-target";
@@ -52,13 +52,12 @@ export default async function Stage5({
   ]);
   const ids = parseIds(rawIds, favorites.map((f) => f.complex_id));
   const two = ids.length >= 2;
-  const [compare, changes, budget, commute, nearest, debateInput, savedDebate, used] = await Promise.all([
+  const [compare, changes, budget, commute, nearest, savedDebate, used] = await Promise.all([
     ids.length >= 2 ? compareForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve<ToolResult | null | undefined>(undefined),
     changesForPlan(planId).catch((e): null => (logError(e), null)),
     getBudgetForPlan(planId).catch((e): null => (logError(e), null)),
     ids.length >= 2 ? commuteForPlan(planId).catch((e): null => (logError(e), null)) : Promise.resolve(null),
     ids.length >= 2 ? nearestPois(ids).catch((e) => (logError(e), undefined)) : Promise.resolve(undefined),
-    two ? debateInputForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve(null),
     two ? savedDebateForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve(null),
     debateUsedToday().catch((e): number => (logError(e), 0)),
   ]);
@@ -117,9 +116,7 @@ export default async function Stage5({
               </p>
             ) : (
               <>
-                {debateInput && !("error" in debateInput) && (
-                  <DebatePanel key={ids.join(",")} planId={planId} input={debateInput} saved={savedDebate} used={used} />
-                )}
+                {data.debate && <DebatePanel key={ids.join(",")} planId={planId} input={data.debate} saved={savedDebate} used={used} />}
                 <h2 className="pt-4 font-display text-2xl font-black tracking-tight text-chb-ink">항목별 비교</h2>
                 {compare?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {compare.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
                 <CompareTable planId={planId} data={data} tips={tips ?? []} commute={commute} nearest={nearest} />

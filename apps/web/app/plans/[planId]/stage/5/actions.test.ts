@@ -24,7 +24,13 @@ vi.mock("@/lib/supabase/server", () => ({
 const debateKey = vi.fn();
 vi.mock("@/lib/agent/debate/key", () => ({ debateKey: (...a: unknown[]) => debateKey(...a) }));
 
-const { parseIds, enterStage5, savedDebateForPlan } = await import("./actions");
+const compareRun = vi.fn();
+vi.mock("@/lib/agent/tools/compare-complexes", () => ({ compareWith: (...a: unknown[]) => compareRun(...a) }));
+vi.mock("@/lib/agent/tools/condition-context", () => ({ loadConditionContext: async () => ({ conditions: {} }) }));
+const loadDebateInput = vi.fn();
+vi.mock("@/lib/agent/debate/input", () => ({ loadDebateInput: (...a: unknown[]) => loadDebateInput(...a) }));
+
+const { parseIds, enterStage5, savedDebateForPlan, compareForPlan } = await import("./actions");
 
 beforeEach(() => { calls = []; });
 
@@ -71,5 +77,22 @@ describe("savedDebateForPlan", () => {
     expect(await savedDebateForPlan(PLAN, [1, 2])).toBeNull();
     const q = calls.find((c) => c.table === "debates")!;
     expect(q.chain).toContainEqual(["eq", ["input_hash", "h1"]]);
+  });
+});
+
+describe("compareForPlan", () => {
+  test("비교 결과에 토론 지표(debate)를 함께 싣고 3곳이면 A·B·C", async () => {
+    compareRun.mockResolvedValue({ data: { items: [] }, as_of: { a: "2026-11-01" } });
+    loadDebateInput.mockImplementation(async (_ctx: unknown, ids: number[]) => ({ labels: ["A", "B", "C"].slice(0, ids.length), values: { A: {} }, asOf: { b: "2026-11-02" } }));
+    const r = await compareForPlan(PLAN, [5, 6, 7]);
+    const d = r.data as { debate: { labels: string[]; values: unknown } };
+    expect(d.debate.labels).toEqual(["A", "B", "C"]);
+    expect(d.debate.values).toBeDefined();
+    expect(r.as_of).toEqual({ a: "2026-11-01", b: "2026-11-02" });
+  });
+  test("비교가 오류면 토론 지표를 붙이지 않는다", async () => {
+    compareRun.mockResolvedValue({ data: { error: "need_two_or_more" }, as_of: {} });
+    loadDebateInput.mockResolvedValue({ error: "need_two_or_more" });
+    expect((await compareForPlan(PLAN, [5])).data).toEqual({ error: "need_two_or_more" });
   });
 });

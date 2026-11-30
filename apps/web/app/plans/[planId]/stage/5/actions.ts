@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { kstToday } from "@/lib/agent/orchestrator";
 import type { ToolResult } from "@/lib/agent/tool";
-import { compareComplexesTool } from "@/lib/agent/tools/compare-complexes";
+import { compareWith } from "@/lib/agent/tools/compare-complexes";
+import { loadConditionContext } from "@/lib/agent/tools/condition-context";
 import { compareConditionChanges } from "@/lib/agent/tools/compare-condition-changes";
-import { loadDebateInput, type DebateInput } from "@/lib/agent/debate/input";
+import { loadDebateInput } from "@/lib/agent/debate/input";
 import { debateKey } from "@/lib/agent/debate/key";
 import type { DebateResult } from "@/lib/agent/debate/run-debate";
 
@@ -23,8 +24,16 @@ export function parseIds(raw: string | string[] | undefined, favorites: number[]
   return [...new Set(ids)].slice(0, MAX_COMPARE);
 }
 
+// 비교표 + 토론 지표(debate: 라벨 A~D·값). 조건과 비교는 한 번만 읽어 둘이 같이 쓴다
 export async function compareForPlan(planId: string, ids: number[]): Promise<ToolResult> {
-  return compareComplexesTool.run({ complex_ids: ids }, await ctxOf(planId));
+  const ctx = await ctxOf(planId);
+  const l = await loadConditionContext(ctx);
+  if ("error" in l) return { data: { error: l.error }, as_of: {} };
+  const cmp = await compareWith(l, ids, ctx);
+  if (typeof cmp.data !== "object" || cmp.data === null || "error" in cmp.data) return cmp;
+  const debate = await loadDebateInput(ctx, ids, { l, cmp });
+  if ("error" in debate) return cmp;
+  return { ...cmp, data: { ...cmp.data, debate }, as_of: { ...cmp.as_of, ...debate.asOf } };
 }
 
 // 같은 입력(관심 단지·1~3단계·오늘)의 저장된 토론. 다시 열면 AI를 부르지 않고 이 결과를 그린다
@@ -35,11 +44,6 @@ export async function savedDebateForPlan(planId: string, ids: number[]): Promise
   const { data, error } = await ctx.supabase.from("debates").select("status, result").eq("plan_id", planId).eq("input_hash", key.hash).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? { status: data.status as "partial" | "done", result: data.result as unknown as DebateResult } : null;
-}
-
-// 토론 전 화면(발언권·단지 이름)과 비교표에 쓰는 지표 값. 순서는 ids = A~D
-export async function debateInputForPlan(planId: string, ids: number[]): Promise<DebateInput | { error: string }> {
-  return loadDebateInput(await ctxOf(planId), ids);
 }
 
 // 오늘 토론을 몇 번 했는지(채팅과 별도 카운터, RLS로 본인 것만 보인다)
