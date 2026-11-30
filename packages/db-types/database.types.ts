@@ -163,6 +163,40 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"debate_usage": {
+                  Row: {
+                    "count": number,"day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"day": string,"user_id"?: string
+                  }
+                  Update: {
+                    "count"?: number,"day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"debates": {
+                  Row: {
+                    "created_at": string,"id": string,"input_hash": string,"plan_id": string,"result": NonNullable<Json>,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"input_hash": string,"plan_id": string,"result": NonNullable<Json>,"status": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"input_hash"?: string,"plan_id"?: string,"result"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "debates_plan_id_user_id_fkey"
+      columns: ["plan_id","user_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"financial_profiles": {
                   Row: {
                     "annual_income": number | null,"cash_assets": number | null,"child_count": number | null,"existing_debt": number | null,"existing_debt_annual_payment": number | null,"extra_funds": number | null,"has_newborn": boolean | null,"income_is_combined": boolean,"is_first_time": boolean | null,"is_newlywed": boolean | null,"owned_house_count": number,"plan_id": string,"purpose": string | null,"timeline": string | null,"updated_at": string,"user_id": string
@@ -409,6 +443,9 @@ isOneToOne: false
 { Args: { "area_max"?: number,"area_min"?: number,"months"?: number,"p_region_code": string }; Returns: number
                            },
 "bump_chat_usage":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"bump_debate_usage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "commute_point_of":
