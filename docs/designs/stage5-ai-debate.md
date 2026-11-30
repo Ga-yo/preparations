@@ -117,7 +117,7 @@ graph TD
 ### 투자 (2026-11-30 장기가치 전문가를 바꿈)
 | 지표 | 계산 | 데이터 | 상태 |
 |---|---|---|---|
-| 연식 | 기준 연도 − 사용승인 연도(연 단위, `ageYears`) | `complexes.approval_year` | 있음 |
+| 연식 | 기준 연도 − 사용승인 연도(연 단위, `ageYears`) | `complexes.approval_date`의 연도 | 있음 |
 | 용적률 | 기존 `floor_area_ratio` | 건축물대장 | 있음(오래된 단지는 빈 값) |
 | 투자 사분면 | `classifyQuadrant(용적률, 연식, 준공업 여부)`(9장) | 코드 계산 | 새 순수 함수 |
 | 준공업지역 여부 | 건축물대장 지역지구구역에 `jijiguCdNm = "준공업지역"` 항목이 있는 지번 → `complexes.semi_industrial boolean` | 건축HUB `BldRgstHubService/getBrJijiguInfo`(지역지구구역 조회). 법정동 단위 조회 가능, 기존 `DATA_GO_KR_SERVICE_KEY`로 동작(2026-11-30 실호출: 신도림동 484건, 필드 `jijiguGbCdNm`·`jijiguCdNm`·`bun`·`ji` 등) | 가능. 새 활용신청 필요 없음 |
