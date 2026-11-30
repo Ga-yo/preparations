@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { z } from "zod";
-import { inputHash } from "@/lib/agent/check";
 import { loadDebateInput } from "@/lib/agent/debate/input";
+import { debateKey } from "@/lib/agent/debate/key";
 import { DebateQuotaError, runDebate, type DebateEvent, type DebateResult } from "@/lib/agent/debate/run-debate";
 import { kstToday, LLM_BASE_URL } from "@/lib/agent/orchestrator";
 import { EXPERTS } from "@/lib/calc/debate";
@@ -36,21 +36,12 @@ export async function POST(req: Request) {
   const { data: plan } = await supabase.from("plans").select("id").eq("id", plan_id).maybeSingle();
   if (!plan) return Response.json({ error: "plan_not_found" }, { status: 404 });
 
-  // 지금 관심 단지인 것만 받는다(조건 변경 등으로 빠진 단지는 토론하지 않는다). 순서는 요청 순서 = A~D
-  const [profile, cond, favs] = await Promise.all([
-    supabase.from("financial_profiles").select("*").eq("plan_id", plan_id).maybeSingle(),
-    supabase.from("condition_sets").select("*").eq("plan_id", plan_id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("candidates").select("complex_id, condition_sets!inner(plan_id)").eq("condition_sets.plan_id", plan_id).eq("is_favorite", true),
-  ]);
-  if (profile.error || cond.error || favs.error) return Response.json({ error: "db_error" }, { status: 500 });
-  const favIds = new Set((favs.data ?? []).map((f) => f.complex_id));
-  const ids = [...new Set(body.data.ids)].filter((id) => favIds.has(id));
-  if (ids.length < 2) return Response.json({ error: "need_two_or_more" }, { status: 400 });
-
   const today = kstToday();
   const ctx = { supabase, planId: plan_id, today };
-  // 라벨 A~D가 요청 순서를 따르므로 순서도 해시에 넣는다
-  const hash = inputHash({ profile: profile.data, cond: { ...cond.data, debate_order: ids }, favoriteIds: ids, today });
+  let key;
+  try { key = await debateKey(supabase, plan_id, body.data.ids, today); } catch { return Response.json({ error: "db_error" }, { status: 500 }); }
+  const { ids, hash } = key;
+  if (ids.length < 2) return Response.json({ error: "need_two_or_more" }, { status: 400 });
   const { data: saved, error: savedErr } = await supabase.from("debates").select("status, result").eq("plan_id", plan_id).eq("input_hash", hash).maybeSingle();
   if (savedErr) return Response.json({ error: "db_error" }, { status: 500 });
 
