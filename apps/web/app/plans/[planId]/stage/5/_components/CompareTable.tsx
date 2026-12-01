@@ -11,9 +11,9 @@ import { NearestPlaces, type NearestPoi } from "../../../_components/Nearest";
 import { redevelopmentText } from "../../../_components/redevelopment";
 import { TipPanel, type Tip } from "../../../_components/TipPanel";
 import type { DebateInput } from "@/lib/agent/debate/input";
-import { rankSlice, type Label, type MetricKey } from "@/lib/calc/debate";
+import type { Label, MetricKey } from "@/lib/calc/debate";
 import { COMPLEX_COLOR } from "../../../_components/InvestMap";
-import { formatMetric } from "./debate/copy";
+import { formatMetric, isBest } from "./debate/copy";
 
 type Costs = { acquisitionTax: number; brokerage: number; total: number; heavy_tax: boolean };
 type Item = CompareItem & { redevelopment?: RedevelopmentInfo; costs?: Costs | null };
@@ -65,7 +65,7 @@ export function CompareTable({ planId, data, tips, commute, nearest }: { planId:
   const labelOf = new Map(d ? d.labels.map((l) => [d.ids[l], l] as const) : []);
   const dm = (key: MetricKey, title: string, group?: string): Line => ({
     key, group, title,
-    best: (id) => { const l = labelOf.get(id); return !!d && !!l && rankSlice(d.values, d.labels, key)?.rank[l] === 1; },
+    best: (id) => { const l = labelOf.get(id); return !!d && !!l && isBest(d.values, d.labels, key, l); },
     cell: (r) => { const l = labelOf.get(r.complex_id); return l ? formatMetric(key, d!.values[l]?.[key]) : "-"; },
   });
   const pick = (k: string, o: Partial<Line> = {}) => ({ ...lines.find((x) => x.key === k)!, group: undefined, ...o });

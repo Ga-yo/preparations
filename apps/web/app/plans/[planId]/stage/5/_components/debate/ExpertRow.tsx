@@ -2,11 +2,11 @@
 // 전문가 한 줄 + 펼친 내용(한마디 → 상세 표 → (투자) 지도 → 근거 → 반박 스레드 → 아쉬운 점). 스펙 8장, Figma 90:374·117:981
 import type { DebateInput } from "@/lib/agent/debate/input";
 import type { ExpertResult, RebuttalResult } from "@/lib/agent/debate/run-debate";
-import { cleanSentence, METRICS, METRIC_KEYS, rankSlice, type ExpertId, type Label } from "@/lib/calc/debate";
+import { cleanSentence, METRICS, METRIC_KEYS, type ExpertId, type Label } from "@/lib/calc/debate";
 import { classifyQuadrant, type InvestPoint } from "@/lib/calc/quadrant";
 import { COMPLEX_COLOR, InvestMap } from "../../../../_components/InvestMap";
 import { PANEL } from "@/lib/agent/debate/panel";
-import { allWrongCopy, claimChip, formatMetric, rebuttalHeadline } from "./copy";
+import { allWrongCopy, claimChip, formatMetric, isBest, rebuttalHeadline } from "./copy";
 
 export const shortName = (name: string) => name.replace(/아파트$/, "");
 
@@ -37,12 +37,11 @@ function DetailTable({ expert, input }: { expert: ExpertId; input: DebateInput }
         </tr></thead>
         <tbody>
           {metrics.map((m) => {
-            const r = rankSlice(input.values, input.labels, m);
             return (
               <tr key={m} className="border-t border-chb-line">
                 <th scope="row" className="p-3 text-left font-semibold text-chb-ink">{METRICS[m].label}</th>
                 {input.labels.map((l) => (
-                  <td key={l} className={`p-3 ${r?.rank[l] === 1 ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}</td>
+                  <td key={l} className={`p-3 ${isBest(input.values, input.labels, m, l) ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}</td>
                 ))}
               </tr>
             );

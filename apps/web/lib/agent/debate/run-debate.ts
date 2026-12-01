@@ -127,7 +127,8 @@ export async function runDebate(p: {
   // ⑧ 요약 1회. 숫자·금지어가 있거나 실패(429 포함)하면 템플릿 문장
   const winner = t.ranking[0];
   const weak = tallyResult.tradeoffs.map((m) => METRICS[m].label).join("·");
-  const template = `내 우선순위로 보면 ${winner}가 앞서요. 다만 ${weak ? `${weak}은 비교한 단지 중 가장 아쉬워요` : "데이터로 보이지 않는 부분은 직접 확인해 보세요"}.`;
+  // 지표 이름 받침과 상관없게 "~에서는"으로 쓴다
+  const template = `내 우선순위로 보면 ${winner}가 앞서요. 다만 ${weak ? `${weak}에서는 비교한 단지 중 가장 아쉬워요` : "데이터로 보이지 않는 부분은 직접 확인해 보세요"}.`;
   const facts = [
     `점수 순위: ${t.ranking.join(" > ")}`,
     ...input.labels.map((l) => `${l}를 1순위로 고르고 근거가 확인된 전문가: ${t.breakdown[l].map((e) => PANEL[e].name).join(", ") || "없음"}`),

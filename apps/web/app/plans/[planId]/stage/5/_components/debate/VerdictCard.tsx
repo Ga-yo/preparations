@@ -65,7 +65,7 @@ export function VerdictCard({ planId, input, result, running, remaining }: {
           <p className="font-bold text-chb-ink">대신 아쉬운 점</p>
           {t.tradeoffs.map((m) => (
             <p key={m} className="flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              <span>{METRICS[m].label}이 비교한 단지 중 가장 아쉬워요</span>
+              <span>{METRICS[m].label}에서는 비교한 단지 중 가장 아쉬워요</span>
               <b className="shrink-0">{formatMetric(m, input.values[winner]?.[m])}</b>
             </p>
           ))}

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { claimChip, formatMetric } from "./copy";
+import { claimChip, formatMetric, isBest } from "./copy";
 
 it("formatMetric: 지표마다 사람이 읽는 값", () => {
   expect(formatMetric("nearest_station_m", 350)).toBe("350m");
@@ -25,4 +25,11 @@ it("claimChip: ✓면 그 단지 값, ✗면 실제 1위와 값", () => {
   expect(claimChip({ complex: "B", metric: "total_needed", direction: "best", says: "", check: { ok: false, reason: "rank_mismatch" } }, values, ["A", "B"]))
     .toBe("✗ 가장 나은 곳은 A예요(5억원)");
   expect(claimChip({ complex: "B", metric: "food", direction: "best", says: "", check: { ok: false, reason: "no_data" } }, values, ["A", "B"])).toBe("✗ 데이터가 없어요");
+});
+
+it("isBest: 값이 모두 같으면 아무도 가장 유리가 아니다", () => {
+  const v = { A: { station_lines: 1, total_needed: 5e8 }, B: { station_lines: 1, total_needed: 6e8 } };
+  expect(isBest(v, ["A", "B"], "station_lines", "A")).toBe(false);
+  expect(isBest(v, ["A", "B"], "total_needed", "A")).toBe(true);
+  expect(isBest(v, ["A", "B"], "total_needed", "B")).toBe(false);
 });

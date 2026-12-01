@@ -46,6 +46,12 @@ const REASON: Partial<Record<Exclude<ClaimCheck, { ok: true }>["reason"], string
   has_number: "문장 규칙을 어겼어요", banned_word: "문장 규칙을 어겼어요",
 };
 
+// 가장 나은 값(동점은 모두). 모든 단지 값이 같으면 아무도 표시하지 않는다
+export function isBest(values: DebateValues, labels: Label[], m: MetricKey, l: Label): boolean {
+  const r = rankSlice(values, labels, m);
+  return !!r && r.rank[l] === 1 && Object.values(r.rank).some((v) => v !== 1);
+}
+
 // 근거 옆 값 칩: ✓면 그 단지 실제 값, 순위가 틀리면 실제로 가장 나은 단지와 값
 export function claimChip(c: Claim & { check: ClaimCheck }, values: DebateValues, labels: Label[]): string {
   const m = c.metric as MetricKey;

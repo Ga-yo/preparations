@@ -8,8 +8,8 @@ import { DebateQuotaError, runDebate, type DebateEvent } from "./run-debate";
 const INPUT: DebateInput = {
   labels: ["A", "B", "C"], ids: { A: 11, B: 12, C: 13 } as DebateInput["ids"], names: { A: "한빛", B: "푸른", C: "새솔" } as DebateInput["names"],
   values: {
-    A: { nearest_station_m: 300, total_needed: 5e8, nearest_elementary_m: 400, food: 10, floor_area_ratio: 200 },
-    B: { nearest_station_m: 500, total_needed: 6e8, nearest_elementary_m: 200, food: 5, floor_area_ratio: 250 },
+    A: { nearest_station_m: 300, total_needed: 5e8, nearest_elementary_m: 400, food: 10, floor_area_ratio: 200, nearest_park_m: 900 },
+    B: { nearest_station_m: 500, total_needed: 6e8, nearest_elementary_m: 200, food: 5, floor_area_ratio: 250, nearest_park_m: 100 },
     C: { nearest_station_m: 900, total_needed: 7e8, nearest_elementary_m: 600, food: 30, floor_area_ratio: 150 },
   },
   weights: { transit: 4, budget: 3, school: 3, living: 3, invest: 3 }, fitScore: { A: 80, B: 70, C: 90 }, trend: {},
@@ -68,7 +68,7 @@ describe("runDebate", () => {
   it("숫자가 든 문장은 지우고, 요약에 숫자가 있으면 템플릿으로", async () => {
     const r = await runDebate({ client: fake({ r1: { transit: JSON.stringify({ pick: "A", say: "역까지 300m예요", claims: [{ complex: "A", metric: "nearest_station_m", direction: "best", says: "가장 가까워요" }], concede: "" }) }, summary: "A가 7점으로 1위예요" }).client, input: INPUT, onEvent: () => {} });
     expect(r.experts.transit?.say).toBe("");
-    expect(r.summary).toMatch(/^내 우선순위로 보면 A가 앞서요\. 다만 /);
+    expect(r.summary).toBe("내 우선순위로 보면 A가 앞서요. 다만 공원 거리에서는 비교한 단지 중 가장 아쉬워요.");
     expect(r.summary).not.toMatch(/[0-9]/);
   });
   it("반박 프롬프트에는 실제 전문가 이름 대신 P/Q만 있다", async () => {
