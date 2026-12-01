@@ -105,14 +105,14 @@ isOneToOne: false
                   ]
                 },"complexes": {
                   Row: {
-                    "approval_date": string | null,"bldrgst_pk": string | null,"builder": string | null,"building_count": number | null,"building_coverage_ratio": number | null,"data_as_of": string,"floor_area_ratio": number | null,"geocode_missed_on": string | null,"heating_type": string | null,"household_count": number | null,"housing_type": string,"id": number,"jibun": string | null,"jibun_address": string | null,"kapt_code": string | null,"location": unknown,"max_floor": number | null,"mgmt_fee_per_m2": number | null,"name": string,"parking_count": number | null,"region_code": string,"road_address": string | null,"shop_count_500m": number | null,"site_area_m2": number | null,"source": string,"total_floor_area_m2": number | null
+                    "approval_date": string | null,"bldrgst_pk": string | null,"builder": string | null,"building_count": number | null,"building_coverage_ratio": number | null,"bus_stop_count_500m": number | null,"data_as_of": string,"floor_area_ratio": number | null,"geocode_missed_on": string | null,"heating_type": string | null,"household_count": number | null,"housing_type": string,"id": number,"jibun": string | null,"jibun_address": string | null,"kapt_code": string | null,"location": unknown,"max_floor": number | null,"mgmt_fee_per_m2": number | null,"name": string,"parking_count": number | null,"region_code": string,"road_address": string | null,"semi_industrial": boolean | null,"shop_count_500m": number | null,"shop_counts": Json | null,"site_area_m2": number | null,"source": string,"total_floor_area_m2": number | null,"zoning_checked_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_date"?: string | null,"bldrgst_pk"?: string | null,"builder"?: string | null,"building_count"?: number | null,"building_coverage_ratio"?: number | null,"data_as_of": string,"floor_area_ratio"?: number | null,"geocode_missed_on"?: string | null,"heating_type"?: string | null,"household_count"?: number | null,"housing_type"?: string,"id"?: never,"jibun"?: string | null,"jibun_address"?: string | null,"kapt_code"?: string | null,"location"?: unknown,"max_floor"?: number | null,"mgmt_fee_per_m2"?: number | null,"name": string,"parking_count"?: number | null,"region_code": string,"road_address"?: string | null,"shop_count_500m"?: number | null,"site_area_m2"?: number | null,"source": string,"total_floor_area_m2"?: number | null
+                    "approval_date"?: string | null,"bldrgst_pk"?: string | null,"builder"?: string | null,"building_count"?: number | null,"building_coverage_ratio"?: number | null,"bus_stop_count_500m"?: number | null,"data_as_of": string,"floor_area_ratio"?: number | null,"geocode_missed_on"?: string | null,"heating_type"?: string | null,"household_count"?: number | null,"housing_type"?: string,"id"?: never,"jibun"?: string | null,"jibun_address"?: string | null,"kapt_code"?: string | null,"location"?: unknown,"max_floor"?: number | null,"mgmt_fee_per_m2"?: number | null,"name": string,"parking_count"?: number | null,"region_code": string,"road_address"?: string | null,"semi_industrial"?: boolean | null,"shop_count_500m"?: number | null,"shop_counts"?: Json | null,"site_area_m2"?: number | null,"source": string,"total_floor_area_m2"?: number | null,"zoning_checked_on"?: string | null
                   }
                   Update: {
-                    "approval_date"?: string | null,"bldrgst_pk"?: string | null,"builder"?: string | null,"building_count"?: number | null,"building_coverage_ratio"?: number | null,"data_as_of"?: string,"floor_area_ratio"?: number | null,"geocode_missed_on"?: string | null,"heating_type"?: string | null,"household_count"?: number | null,"housing_type"?: string,"id"?: never,"jibun"?: string | null,"jibun_address"?: string | null,"kapt_code"?: string | null,"location"?: unknown,"max_floor"?: number | null,"mgmt_fee_per_m2"?: number | null,"name"?: string,"parking_count"?: number | null,"region_code"?: string,"road_address"?: string | null,"shop_count_500m"?: number | null,"site_area_m2"?: number | null,"source"?: string,"total_floor_area_m2"?: number | null
+                    "approval_date"?: string | null,"bldrgst_pk"?: string | null,"builder"?: string | null,"building_count"?: number | null,"building_coverage_ratio"?: number | null,"bus_stop_count_500m"?: number | null,"data_as_of"?: string,"floor_area_ratio"?: number | null,"geocode_missed_on"?: string | null,"heating_type"?: string | null,"household_count"?: number | null,"housing_type"?: string,"id"?: never,"jibun"?: string | null,"jibun_address"?: string | null,"kapt_code"?: string | null,"location"?: unknown,"max_floor"?: number | null,"mgmt_fee_per_m2"?: number | null,"name"?: string,"parking_count"?: number | null,"region_code"?: string,"road_address"?: string | null,"semi_industrial"?: boolean | null,"shop_count_500m"?: number | null,"shop_counts"?: Json | null,"site_area_m2"?: number | null,"source"?: string,"total_floor_area_m2"?: number | null,"zoning_checked_on"?: string | null
                   }
                   Relationships: [
                     {
@@ -162,6 +162,40 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"debate_usage": {
+                  Row: {
+                    "count": number,"day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"day": string,"user_id"?: string
+                  }
+                  Update: {
+                    "count"?: number,"day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"debates": {
+                  Row: {
+                    "created_at": string,"id": string,"input_hash": string,"plan_id": string,"result": NonNullable<Json>,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"input_hash": string,"plan_id": string,"result": NonNullable<Json>,"status": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"input_hash"?: string,"plan_id"?: string,"result"?: NonNullable<Json>,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "debates_plan_id_user_id_fkey"
+      columns: ["plan_id","user_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 },"financial_profiles": {
                   Row: {
@@ -327,16 +361,24 @@ isOneToOne: false
                   ]
                 },"tip_picks": {
                   Row: {
-                    "created_at": string,"input_hash": string,"plan_id": string,"stage": number,"tips": Json,"user_id": string
+                    "created_at": string,"input_hash": string,"plan_id": string,"stage": number,"tips": NonNullable<Json>,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"input_hash": string,"plan_id": string,"stage": number,"tips"?: Json,"user_id"?: string
+                    "created_at"?: string,"input_hash": string,"plan_id": string,"stage": number,"tips"?: NonNullable<Json>,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"input_hash"?: string,"plan_id"?: string,"stage"?: number,"tips"?: Json,"user_id"?: string
+                    "created_at"?: string,"input_hash"?: string,"plan_id"?: string,"stage"?: number,"tips"?: NonNullable<Json>,"user_id"?: string
                   }
-                  Relationships: []
+                  Relationships: [
+                    {
+      foreignKeyName: "tip_picks_plan_id_user_id_fkey"
+      columns: ["plan_id","user_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"tips": {
                   Row: {
                     "body": string,"caution": string | null,"field_key": string | null,"id": number,"slug": string,"sort_order": number,"source": string | null,"stage": number,"title": string,"updated_at": string
@@ -397,7 +439,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "bump_chat_usage":
+            "area_price_per_m2":
+{ Args: { "area_max"?: number,"area_min"?: number,"months"?: number,"p_region_code": string }; Returns: number
+                           },
+"bump_chat_usage":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"bump_debate_usage":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "commute_point_of":
@@ -440,7 +488,7 @@ isOneToOne: false
                            },
 "complexes_for_conditions":
 { Args: { "area_max"?: number,"area_min"?: number,"commute_code"?: string,"commute_station"?: string,"months"?: number,"region_codes": (string)[] }; Returns: {
-              "approval_year": number,"building_coverage_ratio": number,"commute_m": number,"complex_id": number,"deal_count": number,"floor_area_ratio": number,"household_count": number,"land_share_m2": number,"median_price": number,"name": string,"nearest_elementary_m": number,"nearest_park_m": number,"nearest_park_name": string,"nearest_station_m": number,"nearest_station_name": string,"parking_per_household": number,"region_code": string,"shop_count_500m": number
+              "approval_year": number,"building_coverage_ratio": number,"commute_m": number,"complex_id": number,"deal_count": number,"floor_area_ratio": number,"household_count": number,"jibun_address": string,"land_share_m2": number,"median_price": number,"name": string,"nearest_elementary_m": number,"nearest_park_m": number,"nearest_park_name": string,"nearest_station_m": number,"nearest_station_name": string,"parking_per_household": number,"region_code": string,"semi_industrial": boolean,"shop_count_500m": number
             }[]
                            },
 "complexes_missing_location":
@@ -466,11 +514,20 @@ isOneToOne: false
               "from_lat": number,"from_lon": number,"to_lat": number,"to_lon": number
             }[]
                            },
+"set_bus_stop_counts":
+{ Args: { "counts": (number)[],"ids": (number)[] }; Returns: number
+                           },
 "set_complex_locations":
 { Args: { "ids": (number)[],"lats": (number)[],"lons": (number)[] }; Returns: number
                            },
 "set_shop_counts":
 { Args: { "counts": (number)[],"ids": (number)[] }; Returns: number
+                           },
+"set_shop_type_counts":
+{ Args: { "counts": (Json)[],"ids": (number)[] }; Returns: number
+                           },
+"set_station_riders":
+{ Args: { "names": (string)[],"riders": (number)[] }; Returns: number
                            },
 "subway_station_match":
 { Args: { "p_names": (string)[] }; Returns: {

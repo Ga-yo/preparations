@@ -13,7 +13,7 @@ const X = (id: number, o: Partial<ComplexRow> = {}): ComplexRow => ({
   complex_id: id, name: `c${id}`, region_code: "1168010100", approval_year: 2000, household_count: 500,
   parking_per_household: 1, floor_area_ratio: 200, building_coverage_ratio: 20, land_share_m2: 30,
   median_price: 500_000_000, deal_count: 3,
-  nearest_station_name: null, nearest_station_m: null, nearest_elementary_m: null, nearest_park_m: null, nearest_park_name: null, shop_count_500m: null, commute_m: null, ...o,
+  nearest_station_name: null, nearest_station_m: null, nearest_elementary_m: null, nearest_park_m: null, nearest_park_name: null, shop_count_500m: null, commute_m: null, semi_industrial: null, jibun_address: null, ...o,
 });
 const B = (max: number | null): RegionBudget[] => [{ sigungu_code: "11680", max_budget: max, median_price: 0 }];
 
@@ -123,4 +123,21 @@ describe("M6 weights and ties", () => {
     const r = rankComplexes(c, [X(1, { shop_count_500m: 5 }), X(2, { shop_count_500m: 50 })], B(null), 10);
     expect(r.map((x) => x.complex_id)).toEqual([2, 1]);
   });
+});
+
+describe("rankComplexes invest order", () => {
+  // 1: 4사분면이지만 fit 100, 2: 2사분면(fit 0), 3: 3사분면, 4: 1사분면
+  const c = { ...C, household_count_min: 1000 };
+  const rows = [
+    X(1, { household_count: 2000, floor_area_ratio: 280, approval_year: 2018 }),
+    X(2, { floor_area_ratio: 180, approval_year: 1990 }),
+    X(3, { floor_area_ratio: 190, approval_year: 2010 }),
+    X(4, { floor_area_ratio: 250, approval_year: 1985 }),
+  ];
+  it("2사분면을 fit 점수와 무관하게 먼저 준다", () => {
+    expect(rankComplexes(c, rows, B(null), 2).map((x) => x.complex_id)[0]).toBe(1);
+    expect(rankComplexes(c, rows, B(null), 2, 0, { by: "invest", todayYear: 2026 }).map((x) => x.complex_id)).toEqual([2, 3]);
+  });
+  it("offset은 다음 순서를 준다", () =>
+    expect(rankComplexes(c, rows, B(null), 2, 2, { by: "invest", todayYear: 2026 }).map((x) => x.complex_id)).toEqual([4, 1]));
 });

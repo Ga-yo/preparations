@@ -64,6 +64,12 @@ def station_rows(rows: list[dict]) -> list[dict]:
                     "attrs": {"line": line, "operator": squash(r["operator"]).removeprefix("서울특별시 ")},
                     "data_as_of": r["data_date"] if valid_date(r["data_date"]) else fallback,
                     "source": STATION_SRC, "source_id": r["station_id"]})
+    # 환승 노선 수: 정규화한 같은 역 이름의 서로 다른 노선 수(토론 교통 지표)
+    lines: dict[str, set[str]] = {}
+    for r in out:
+        lines.setdefault(r["name"], set()).add(r["attrs"]["line"])
+    for r in out:
+        r["attrs"]["line_count"] = len(lines[r["name"]])
     return out
 
 

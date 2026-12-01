@@ -39,3 +39,11 @@
 - 필요한 것: data.go.kr에서 15012005 활용신청(현재 키로 403), 단지 좌표(`geocode` 먼저).
 - 알려진 한계: 업종 코드표를 확인하지 못해 업종을 거르지 않는다. 그 시군구 상가만 받으므로 경계 근처 단지는 적게 나온다. API가 한 번에 1,000건까지만 주므로 페이지를 나눠 받는다(2026-11-24 실측: 강남구 66,722건). 300페이지를 넘으면 비정상으로 보고 실패시킨다.
 - 실행: `SHOPS_SGG=11680 uv run python main.py shops`(비우면 수도권 전체) 또는 Actions `run_shops`. 일부 시군구가 실패하면 기준일(`complexes:shops`)을 올리지 않는다.
+
+## bus_stops_capital.csv (버스 정류장)
+
+- 원본: data.go.kr 15067528 "국토교통부_전국 버스정류장 위치정보" CSV(CP949, 위도·경도 WGS84, 연 1회 갱신). 원본은 커밋하지 않는다(22MB, `bus_stops_national_raw.csv`로 두면 git이 무시한다).
+- 추린 규칙: `도시명`이 서울·인천·경기로 시작하는 행의 `경도,위도`만 소수 6자리로 남기고 같은 좌표는 하나만 둔다. 열 이름 `lon,lat`(UTF-8). 정류장 이름·ID는 저장하지 않는다.
+- 받은 날·행 수: 원본 정보수집일 2026-11-09, 227,102행 → 서울·인천·경기 65,262개 → 같은 좌표를 합쳐 65,250개(1.4MB). 2026-12-01 만듦.
+- 다시 만들기: 원본을 `collector/data/bus_stops_national_raw.csv`로 두고 `jobs/bus_stops.load_points`로 읽어(원본 형식도 읽는다) 같은 좌표를 합쳐 `lon,lat`로 쓴다.
+- job: 단지별 반경 500m 정류장 수만 `complexes.bus_stop_count_500m`에 넣는다(`shops.count_within` 재사용). `BUS_STOPS_SGG`로 시군구를 좁힐 수 있다. 갱신: `uv run python main.py bus_stops`.

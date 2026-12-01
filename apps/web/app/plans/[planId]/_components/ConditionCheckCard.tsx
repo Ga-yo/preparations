@@ -30,6 +30,7 @@ export const DATASETS: Record<string, string> = {
   "complexes:building_ledger": "건축물대장 단지", "transactions:apartment": "아파트 실거래가",
   "loan_products:bank": "시중은행 상품", regulated_areas: "규제지역", loan_rules: "대출 규제", tax_rates: "세율", policy_loans: "정책대출",
   "complexes:location": "단지 좌표", "pois:subway_station": "지하철역 위치", "pois:school": "학교 위치", "redevelopment:seoul": "서울 정비사업", "pois:park": "공원 위치", "complexes:shops": "생활 상가",
+  "complexes:shop_types": "상가 유형별 수", "complexes:bus_stops": "버스 정류장", "complexes:zoning": "준공업지역", "pois:subway_riders": "역 승하차",
 };
 const names = (keys: string[]) => keys.map((k) => CONDITION_LABELS[k] ?? k).join(", ");
 

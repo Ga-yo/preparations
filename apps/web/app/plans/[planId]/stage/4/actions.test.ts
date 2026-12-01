@@ -31,9 +31,9 @@ vi.mock("@/lib/agent/tools/get-complex-detail", () => ({ loadComplexDetail: (...
 const nearestPois = vi.fn();
 vi.mock("../../nearest-pois", () => ({ nearestPois: (...a: unknown[]) => nearestPois(...a) }));
 
-const { setFavorite, favoriteComplexIds, detailForPlan } = await import("./actions");
+const { setFavorite, favoriteComplexIds, detailForPlan, investMapForPlan } = await import("./actions");
 
-const row = { complex_id: 7, name: "a", region_code: "11680", approval_year: 2000, household_count: 500,
+const row: { floor_area_ratio: number | null; [k: string]: unknown } = { complex_id: 7, name: "a", region_code: "11680", approval_year: 2000, household_count: 500,
   parking_per_household: 1, floor_area_ratio: 200, building_coverage_ratio: 20, land_share_m2: 30, median_price: 5e8, deal_count: 3 };
 const ctx = (rows = [row]) => ({
   conditions: { housing_types: [], price_min: null, price_max: 6e8, area_min: null, area_max: null,
@@ -113,5 +113,32 @@ describe("detailForPlan", () => {
     const r = await detailForPlan(PLAN, 7);
     expect(r.data).toMatchObject({ complex: { id: 7 }, commute: { mode: "transit", key: "station:강남" }, nearest: [school] });
     expect(nearestPois).toHaveBeenCalledWith([7]);
+  });
+});
+
+describe("investMapForPlan", () => {
+  test("필수 조건을 통과한 후보만 찍고 축 값 없는 단지는 excluded로 센다", async () => {
+    const must = { ...ctx([{ ...row, complex_id: 1, approval_year: 2015 }, { ...row, complex_id: 2, approval_year: 2005 }, { ...row, complex_id: 3, approval_year: 2020, floor_area_ratio: null }]) };
+    must.conditions = { ...must.conditions, priorities: { approval_year_min: "must" } } as typeof must.conditions;
+    loadConditionContext.mockResolvedValue(must);
+    const r = await investMapForPlan(PLAN);
+    expect(r).toMatchObject({ total: 2, excluded: 1 });
+    expect("points" in r && r.points.map((p) => p.complex_id)).toEqual([1]);
+  });
+  test("조건이 없으면 error", async () => {
+    loadConditionContext.mockResolvedValue({ error: "conditions_required" });
+    expect(await investMapForPlan(PLAN)).toEqual({ error: "conditions_required" });
+  });
+});
+
+describe("investMapForPlan groups", () => {
+  test("묶음마다 처음 2곳과 관심 단지, 전체 수, 다음 offset을 준다", async () => {
+    const rows = [1, 2, 3, 4].map((id) => ({ ...row, complex_id: id, approval_year: 1990, floor_area_ratio: 100 + id }))
+      .concat([{ ...row, complex_id: 9, approval_year: 2020, floor_area_ratio: 300 }]);
+    loadConditionContext.mockResolvedValue(ctx(rows));
+    const r = await investMapForPlan(PLAN, [4]);
+    if ("error" in r) throw new Error();
+    expect(r.groups.map((g) => [g.key, g.count, g.start, g.next, g.items.map((x) => x.complex_id)]))
+      .toEqual([[2, 4, 0, 2, [4, 1, 2]], [4, 1, 4, 5, [9]]]);
   });
 });

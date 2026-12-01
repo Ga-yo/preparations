@@ -89,7 +89,7 @@ export async function stageTipPicks(planId: string, stage: number): Promise<TipP
     console.error("tip picks llm failed", e instanceof OpenAI.APIError ? e.status : e);
     return null;
   }
-  const { error } = await supabase.from("tip_picks").upsert({ plan_id: planId, stage, input_hash: hash, tips: tips as Json });
+  const { error } = await supabase.from("tip_picks").upsert({ plan_id: planId, stage, input_hash: hash, tips: tips as NonNullable<Json> });
   if (error) throw new Error(error.message);
   return orNull(tips);
 }

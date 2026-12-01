@@ -68,3 +68,58 @@ class _Translating:
 
 def test_fetch_keeps_original_column_names():
     assert shops.shop_points(shops.fetch(_Translating(), "11680")) == [(127.0, 37.5)]
+
+
+def _row(l, m, s):
+    return {"indsLclsCd": l, "indsMclsCd": m, "indsSclsCd": s}
+
+
+@pytest.mark.parametrize("row, kind", [
+    (_row("G2", "G204", "G20405"), "daily"),     # 편의점
+    (_row("G2", "G204", "G20404"), "grocery"),   # 슈퍼마켓
+    (_row("G2", "G205", "G20501"), "grocery"),   # 식료품 소매
+    (_row("G2", "G215", "G21501"), "medical"),   # 약국
+    (_row("G2", "G215", "G21503"), None),        # 화장품
+    (_row("Q1", "Q101", "Q10101"), "medical"),
+    (_row("I2", "I212", "I21201"), "food"),      # 카페
+    (_row("P1", "P105", "P10501"), "academy"),   # 입시·교과학원
+    (_row("R1", "R103", "R10307"), "service"),   # 헬스장
+    (_row("S2", "S209", "S20901"), "daily"),     # 세탁소
+])
+def test_shop_type(row, kind):
+    assert shops.shop_type(row) == kind
+
+
+def test_typed_points_drops_bad_rows():
+    df = pd.DataFrame({"lon": ["127.0", "", "127.1"], "lat": ["37.5", "37.5", "37.6"],
+                       "indsLclsCd": ["I2", "I2", "G2"], "indsMclsCd": ["I212", "I212", "G215"], "indsSclsCd": ["I21201", "I21201", "G21503"]})
+    assert shops.typed_points(df) == {"food": [(127.0, 37.5)]}
+
+
+class _Rpc:
+    def __init__(self, calls, name, args):
+        self.calls, self.name, self.args = calls, name, args
+
+    def range(self, *a):
+        return self
+
+    def execute(self):
+        self.calls.append((self.name, self.args))
+        data = [{"id": 1, "lon": 127.0, "lat": 37.5}] if self.name == "complex_points" else 1
+        return type("R", (), {"data": data})()
+
+
+def test_run_writes_type_counts(monkeypatch):
+    calls, fresh = [], []
+    client = type("C", (), {"rpc": lambda self, name, args: _Rpc(calls, name, args)})()
+    monkeypatch.setattr(shops.db, "client", lambda: client)
+    monkeypatch.setattr(shops.db, "mark_freshness", lambda *a: fresh.append(a[0]))
+    monkeypatch.setenv("DATA_GO_KR_SERVICE_KEY", "k")
+    monkeypatch.setenv("SHOPS_SGG", "11680")
+    df = pd.DataFrame({"lon": ["127.0", "127.0005"], "lat": ["37.5", "37.5"],
+                       "indsLclsCd": ["I2", "P1"], "indsMclsCd": ["I212", "P105"], "indsSclsCd": ["I21201", "P10501"]})
+    monkeypatch.setattr(shops, "fetch", lambda api, sgg: df)
+    shops.run()
+    typed = [a for n, a in calls if n == "set_shop_type_counts"]
+    assert typed == [{"ids": [1], "counts": [{"grocery": 0, "daily": 0, "medical": 0, "food": 1, "service": 0, "academy": 1}]}]
+    assert fresh == ["complexes:shops", "complexes:shop_types"]

@@ -10,10 +10,14 @@ import { formatWon, placeText } from "../../../_components/format";
 import { NearestPlaces, type NearestPoi } from "../../../_components/Nearest";
 import { redevelopmentText } from "../../../_components/redevelopment";
 import { TipPanel, type Tip } from "../../../_components/TipPanel";
+import type { DebateInput } from "@/lib/agent/debate/input";
+import type { Label, MetricKey } from "@/lib/calc/debate";
+import { COMPLEX_COLOR } from "../../../_components/InvestMap";
+import { formatMetric, isBest } from "./debate/copy";
 
 type Costs = { acquisitionTax: number; brokerage: number; total: number; heavy_tax: boolean };
 type Item = CompareItem & { redevelopment?: RedevelopmentInfo; costs?: Costs | null };
-export type CompareData = Omit<CompareResult, "items"> & { items: Item[]; rows: ComplexRow[]; criteria: { months: number; area_min: number | null; area_max: number | null } };
+export type CompareData = Omit<CompareResult, "items"> & { items: Item[]; rows: ComplexRow[]; criteria: { months: number; area_min: number | null; area_max: number | null }; debate?: DebateInput };
 
 export const RISK_LABELS: Record<string, string> = {
   over_budget: "예산 초과", budget_unknown: "예산 판단 불가(1단계 미저장)", few_trades: "거래 적음(1~2건)",
@@ -23,7 +27,7 @@ export const RISK_LABELS: Record<string, string> = {
 const label = (k: string) => CONDITION_LABELS[k] ?? k;
 const num = (v: number | null, unit = "") => (v === null ? "-" : `${v.toLocaleString("ko-KR")}${unit}`);
 
-type Line = { key: string; group?: string; title: string; metric?: Metric; cell: (r: ComplexRow, i: Item) => React.ReactNode };
+type Line = { key: string; group?: string; title: string; metric?: Metric; best?: (id: number) => boolean; cell: (r: ComplexRow, i: Item) => React.ReactNode };
 
 // commute: 5단계 화면만 넘긴다(저장된 리포트는 실시간 길찾기를 부르지 않도록 안 넘김)
 // nearest: 5단계 화면이 단지별 최근접 역·학교를 넘긴다. 저장된 리포트에는 없어 역·초등학교 거리만 보인다
@@ -56,6 +60,31 @@ export function CompareTable({ planId, data, tips, commute, nearest }: { planId:
       </ul>
     ) : "없음") },
   ];
+  // 5단계: 토론 전문가와 같은 다섯 묶음(스펙 8장). 저장된 리포트(debate 없음)는 위 표 그대로
+  const d = data.debate;
+  const labelOf = new Map(d ? d.labels.map((l) => [d.ids[l], l] as const) : []);
+  const dm = (key: MetricKey, title: string, group?: string): Line => ({
+    key, group, title,
+    best: (id) => { const l = labelOf.get(id); return !!d && !!l && isBest(d.values, d.labels, key, l); },
+    cell: (r) => { const l = labelOf.get(r.complex_id); return l ? formatMetric(key, d!.values[l]?.[key]) : "-"; },
+  });
+  const pick = (k: string, o: Partial<Line> = {}) => ({ ...lines.find((x) => x.key === k)!, group: undefined, ...o });
+  const shopsTotal = (r: ComplexRow) => {
+    const v = labelOf.get(r.complex_id) ? d!.values[labelOf.get(r.complex_id)!] : undefined;
+    const xs = (["grocery", "daily", "medical", "food", "service"] as const).map((k) => v?.[k]);
+    return xs.every((x) => x == null) ? "데이터 없음" : `${xs.reduce<number>((a, x) => a + (x ?? 0), 0).toLocaleString("ko-KR")}곳`;
+  };
+  if (d) lines.splice(0, lines.length,
+    pick("price", { group: "가격·조건" }), pick("gap"), pick("fit"), pick("met"),
+    pick("ratio", { group: "예산" }), pick("costs"), dm("total_needed", "총 필요 금액"), dm("monthly_payment", `월 상환액(30년 · 상품 평균${d.rate.avg === null ? "" : ` 연 ${d.rate.avg.toFixed(1)}%`})`),
+    { key: "trend", title: "시세 흐름(참고)", cell: (r) => { const t = d.trend[labelOf.get(r.complex_id)!]; return t == null ? "거래가 적어 비교 안 함" : t === 0 ? "변화 없어요" : `${Math.abs(Math.round(t * 100))}% ${t > 0 ? "올랐어요" : "내렸어요"}`; } },
+    dm("vs_neighborhood", "동네 시세 대비"), pick("deals"),
+    ...(commute ? [pick("commute", { group: "교통" }), pick("station")] : [pick("station", { group: "교통" })]),
+    dm("station_daily_riders", "역 하루 승하차"), dm("station_lines", "환승 노선"), dm("bus_stops_500m", "500m 안 버스 정류장"),
+    pick("school", { group: "교육" }), ...(nearest ? [pick("middle"), pick("high")] : []), dm("academies_500m", "500m 안 입시·교과학원"),
+    { key: "living", group: "생활", title: "500m 안 생활 시설", cell: shopsTotal }, pick("park"), pick("parking"),
+    dm("age_years", "연식", "투자"), dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
+  );
   const cols = data.items.length + 1;
   return (
     <div className="space-y-3">
@@ -66,7 +95,8 @@ export function CompareTable({ planId, data, tips, commute, nearest }: { planId:
             <tr className="border-b border-chb-line">
               <th scope="col" className="sticky left-0 z-10 w-28 border-r border-chb-line bg-white p-4 sm:w-40 text-left font-semibold text-chb-muted">항목</th>
               {data.items.map((i) => (
-                <th key={i.complex_id} scope="col" className="p-4 text-left align-bottom">
+                <th key={i.complex_id} scope="col" className="p-4 text-left align-bottom" style={labelOf.get(i.complex_id) ? { background: `${COMPLEX_COLOR[labelOf.get(i.complex_id) as Label]}14` } : undefined}>
+                  {labelOf.get(i.complex_id) && <span className="mb-1 grid size-5 place-items-center rounded-full text-xs font-bold text-white" style={{ background: COMPLEX_COLOR[labelOf.get(i.complex_id) as Label] }}>{labelOf.get(i.complex_id)}</span>}
                   <Link href={`/plans/${planId}/stage/4?complex=${i.complex_id}#complex-detail`} className="group inline-flex items-start gap-1 font-display text-base font-black text-chb-ink hover:text-chb-accent">
                     {i.name}<span aria-hidden="true" className="text-chb-muted transition group-hover:translate-x-0.5 group-hover:text-chb-accent">›</span>
                   </Link>
@@ -87,11 +117,11 @@ export function CompareTable({ planId, data, tips, commute, nearest }: { planId:
                 <tr className="border-t border-chb-line align-top first:border-t-0">
                   <th scope="row" className="sticky left-0 z-10 border-r border-chb-line bg-white p-4 text-left font-normal text-chb-muted">{l.title}</th>
                   {data.items.map((i) => {
-                    const best = l.metric !== undefined && data.best[l.metric]?.includes(i.complex_id);
+                    const best = l.best ? l.best(i.complex_id) : l.metric !== undefined && !!data.best[l.metric]?.includes(i.complex_id);
                     return (
                       <td key={i.complex_id} className={`p-4 ${l.key === "price" ? "font-display text-lg font-black text-chb-ink" : "text-chb-ink"} ${best && l.key !== "price" ? "font-bold" : ""}`}>
                         {l.cell(byId.get(i.complex_id)!, i)}
-                        {best && <span className="ml-1.5 inline-block rounded-full bg-chb-accent px-2 py-0.5 align-middle font-sans text-xs font-semibold text-white">유리</span>}
+                        {best && <span className="ml-1.5 inline-block rounded-full bg-chb-accent px-2 py-0.5 align-middle font-sans text-xs font-semibold text-white">{l.best ? "가장 유리" : "유리"}</span>}
                       </td>
                     );
                   })}
