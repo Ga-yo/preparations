@@ -46,6 +46,25 @@ on:
       shops_sgg:
         description: '상가 집계 시군구 (쉼표로 구분한 5자리 코드, 비우면 전체)'
         default: ''
+      run_bus_stops:
+        description: '단지별 반경 500m 버스 정류장 수 집계 (bus_stops_capital.csv를 바꾼 뒤에만)'
+        type: boolean
+        default: false
+      run_subway_ridership:
+        description: '역 하루 승하차 갱신 (예약 실행은 일요일만, 원본이 최근 7일만 제공)'
+        type: boolean
+        default: false
+      run_zoning:
+        description: '준공업지역 여부 수집 (예약 실행은 매일 확인 안 한 단지만 이어서)'
+        type: boolean
+        default: false
+      zoning_sgg:
+        description: '준공업 수집 시군구 (쉼표로 구분한 5자리 코드, 비우면 전체)'
+        default: ''
+      zoning_refresh:
+        description: '준공업 이미 확인한 단지도 다시 확인 (분기 1회 정도)'
+        type: boolean
+        default: false
 
 concurrency:
   group: collect
@@ -176,3 +195,56 @@ jobs:
           SHOPS_SGG: ${{ inputs.shops_sgg }}
           PYTHONUNBUFFERED: '1'
         run: uv run --frozen python main.py shops
+      # 버스 정류장 수 집계는 수동 실행 전용(커밋된 CSV를 바꾼 뒤에만, API 호출 없음)
+      - name: bus_stops (manual only)
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.run_bus_stops }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PYTHONUNBUFFERED: '1'
+        run: uv run --frozen python main.py bus_stops
+      # 역 승하차는 원본이 최근 7일만 주므로 주 1회(regions와 같은 요일). 수동 실행은 run_subway_ridership를 켰을 때만
+      - name: subway_ridership (weekly or manual opt-in)
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }} # 서울교통공사 역별승하차인원 활용신청 필요
+          RUN_SUBWAY_RIDERSHIP: ${{ inputs.run_subway_ridership }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ -z "$DATA_GO_KR_SERVICE_KEY" ]; then
+            echo "::notice::DATA_GO_KR_SERVICE_KEY secret is empty; skipping subway_ridership"
+          elif [ "$RUN_SUBWAY_RIDERSHIP" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "6" ]; }; then
+            uv run --frozen python main.py subway_ridership
+          else
+            echo "::notice::subway_ridership skipped (weekly, Sundays KST)"
+          fi
+
+  # 준공업 여부: 법정동마다 지역지구 전체를 받아 오래 걸린다(로컬 실측 약 44단지/분). 6시간 제한 안에서 멈추고
+  # 매일 예약 실행이 확인 안 한 단지만 이어 한다. 수집 job과 따로 돌려 서로의 시간 제한을 잡아먹지 않게 한다
+  zoning:
+    if: ${{ github.event_name == 'schedule' || inputs.run_zoning }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: zoning
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }} # 건축HUB 건축물대장(지역지구구역)
+          ZONING_SGG: ${{ inputs.zoning_sgg }}
+          ZONING_REFRESH: ${{ inputs.zoning_refresh && '1' || '' }}
+          ZONING_MAX_MINUTES: '330'
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ -z "$DATA_GO_KR_SERVICE_KEY" ]; then
+            echo "::notice::DATA_GO_KR_SERVICE_KEY secret is empty; skipping zoning"
+          else
+            uv run --frozen python main.py zoning
+          fi
