@@ -19,6 +19,7 @@ export interface Conditions {
   rooms_min: number | null; baths_min: number | null; floor_pref: string | null; direction_pref: string | null;
   priorities: Partial<Record<string, Priority>>;
   weights?: Partial<Record<ConditionKey, number>>; ties?: TieBreaker[]; // 2단계 생활 조건 (M6-D3)
+  soft?: ConditionKey[]; // 2단계에서 자동으로 채운 조건: 단지 조건이어도 필수로 보지 않는다
 }
 export interface ComplexRow {
   complex_id: number; name: string; region_code: string; approval_year: number | null;
@@ -52,9 +53,13 @@ export const noPoiData = (rows: ComplexRow[]) => rows.length > 0 && rows.every(n
 const DISTANCE_VALUE = { station_distance_max: "nearest_station_m", elementary_distance_max: "nearest_elementary_m" } as const;
 type DistanceKey = keyof typeof DISTANCE_VALUE;
 const absent = (k: DistanceKey, rows: ComplexRow[]) => rows.length > 0 && rows.every((x) => x[DISTANCE_VALUE[k]] === null);
+// 상관없음으로 둔 조건은 거르지도 점수에 넣지도 않는다
 export const activeKeys = (c: Conditions, rows?: ComplexRow[]) =>
-  KEYS.filter((k) => isSet(c, k) && !(rows && DISTANCE.includes(k) && absent(k as DistanceKey, rows)));
-export const priorityOf = (c: Conditions, k: ConditionKey): Priority => c.priorities[k] ?? "prefer";
+  KEYS.filter((k) => isSet(c, k) && priorityOf(c, k) !== "ignore" && !(rows && DISTANCE.includes(k) && absent(k as DistanceKey, rows)));
+// 단지 조건(준공·세대수·주차)은 입력하면 필수로 본다(2026-12-01 결정, 3단계에 우선순위 선택 없음). 예전에 저장한 우선순위보다 앞선다
+export const COMPLEX_KEYS: ConditionKey[] = ["approval_year_min", "household_count_min", "parking_per_household_min"];
+export const priorityOf = (c: Conditions, k: ConditionKey): Priority =>
+  COMPLEX_KEYS.includes(k) && !c.soft?.includes(k) ? "must" : c.priorities[k] ?? "prefer";
 
 const isSet = (c: Conditions, k: ConditionKey) =>
   k === "area" ? c.area_min !== null || c.area_max !== null

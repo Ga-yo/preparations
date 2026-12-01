@@ -1,3 +1,4 @@
+import { COMPLEX_KEYS } from "@/lib/calc/conditions";
 import { formatWon } from "../../../_components/format";
 
 // 3단계 폼에서 우선순위를 고를 수 있는 조건과 그 값을 읽어 오는 입력칸. area는 2단계 값이라 폼에 없다. 진행 막대(StageProgress)가 쓴다
@@ -27,7 +28,7 @@ export function readStage3(form: HTMLFormElement, areaText: string | null): Stag
   const f = new FormData(form);
   const conds: Cond[] = [];
   for (const k of STAGE3_KEYS) {
-    const priority = String(f.get(`priority.${k.key}`) ?? "prefer");
+    const priority = (COMPLEX_KEYS as string[]).includes(k.key) ? "must" : String(f.get(`priority.${k.key}`) ?? "prefer");
     if (k.key === "area") { if (areaText) conds.push({ text: areaText, priority }); continue; }
     const v = num(f.get(k.field ?? k.key));
     if (v !== null) conds.push({ text: k.text(v), priority });

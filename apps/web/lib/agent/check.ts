@@ -22,7 +22,7 @@ const CHECK_PROMPT = `
 {"summary": "브리핑 3~6문장, 평문", "questions": ["사용자가 이어서 물어볼 만한 짧은 질문", "최대 3개"], "action": null}
 - 3단계에서만, 툴 결과가 근거일 때 action에 우선순위 변경 제안 하나를 넣을 수 있습니다:
 {"field": "priority.<조건키>", "value": "prefer" 또는 "ignore", "label": "버튼 문구(예: 최고가를 선호로 바꿔 보기)"}
-조건키: price_max, area, approval_year_min, household_count_min, parking_per_household_min, floor_area_ratio_max, station_distance_max, elementary_distance_max`;
+조건키: price_max, area, floor_area_ratio_max, station_distance_max, elementary_distance_max (단지 조건은 늘 필수라 제안하지 않음)`;
 
 const Action = z.object({
   field: z.string().regex(/^priority\.[a-z_]+$/),

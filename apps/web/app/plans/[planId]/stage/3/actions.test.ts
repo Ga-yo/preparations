@@ -28,14 +28,15 @@ describe("stage3Schema", () => {
   });
   test("우선순위: 값이 있는 조건만 저장", () => {
     const v = stage3Schema.parse({
-      household_count_min: "1000", "priority.household_count_min": "must",
-      "priority.approval_year_min": "must", // 준공 연도 미입력 → 저장 안 함
+      floor_area_ratio_max: "250", "priority.floor_area_ratio_max": "must",
+      "priority.station_distance_max": "must", // 역 거리 미입력 → 저장 안 함
+      "priority.household_count_min": "prefer", // 단지 조건은 우선순위를 받지 않는다(늘 필수)
       "priority.area": "prefer", // 면적은 2단계 값이라 여기서는 받아 두고 stage3Row가 판단
     });
-    expect(v.priorities).toEqual({ household_count_min: "must", area: "prefer" });
+    expect(v.priorities).toEqual({ floor_area_ratio_max: "must", area: "prefer" });
   });
   test("우선순위 값은 must|prefer|ignore만", () => {
-    expect(stage3Schema.safeParse({ household_count_min: "1000", "priority.household_count_min": "always" }).success).toBe(false);
+    expect(stage3Schema.safeParse({ floor_area_ratio_max: "250", "priority.floor_area_ratio_max": "always" }).success).toBe(false);
   });
   test("숫자 범위: 세대당 주차 소수, 준공 1949 거부", () => {
     expect(stage3Schema.parse({ parking_per_household_min: "1.2" }).parking_per_household_min).toBe(1.2);

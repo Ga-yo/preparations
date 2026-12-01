@@ -77,9 +77,9 @@ export default async function Stage1({
       <StageTabs planId={planId} current={1} />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm
-          id={FORM_ID} submitLabel="예산 계산하기" progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
+          id={FORM_ID} submitLabel={resultLabel ? "다시 계산하기" : "예산 계산하기"} progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
           wide result={<BudgetCard result={budget} flat income={p?.annual_income} />} resultKey={p?.updated_at} resultLabel={resultLabel}
-          next={{ href: `/plans/${planId}/stage/2`, label: "2단계로 →" }}
+          next={{ href: `/plans/${planId}/stage/2`, label: "2단계" }}
           pendingText="저장하고 예산을 계산하는 중이에요…"
           resultTitle="예산 계산 결과" resultCaption="내 예산 보기"
         >

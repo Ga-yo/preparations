@@ -113,7 +113,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
             {!(data && !("error" in data) && data.candidates.length) && <CandidateList planId={planId} candidates={[]} />}
           </section>
           {/* 목록을 내리며 여러 단지를 번갈아 볼 수 있게 상세는 따라오고, 길면 탭 내용만 패널 안에서 스크롤한다. 아래는 떠 있는 AI 버튼 자리를 비운다 */}
-          <div className="min-w-0 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100vh-12rem)] lg:flex-col">{children}</div>
+          <div className="min-w-0 lg:sticky lg:top-[81px] lg:flex lg:max-h-[calc(100dvh-81px-5.5rem)] lg:flex-col">{children}</div>
         </main>
         <CompareBar toStage5={toStage5} />
         <AssistantPanel planId={planId} stage={4} />

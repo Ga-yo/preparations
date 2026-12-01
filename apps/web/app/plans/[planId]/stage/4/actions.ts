@@ -4,10 +4,9 @@ import type { ToolResult } from "@/lib/agent/tool";
 import { loadComplexDetail, PAGE_TRADES_PER_AREA } from "@/lib/agent/tools/get-complex-detail";
 import { loadConditionContext } from "@/lib/agent/tools/condition-context";
 import { searchComplexes } from "@/lib/agent/tools/search-complexes";
-import { activeKeys } from "@/lib/calc/conditions";
 import { nearestPois } from "../../nearest-pois";
 import { commuteForPlan } from "../../commute-target";
-import { fitScore, maxBudgetFor, rankComplexes } from "@/lib/calc/fit";
+import { fitScorer, maxBudgetFor, rankComplexes } from "@/lib/calc/fit";
 import { ageYears, classifyQuadrant, groupByQuadrant, investPoints, type GroupKey, type InvestPoint } from "@/lib/calc/quadrant";
 import type { RankedComplex } from "@/lib/calc/fit";
 
@@ -41,7 +40,7 @@ export async function setFavorite(planId: string, complexId: number, favorite: b
     return { ok: false, error: plan ? "conditions_required" : "not_found" };
   }
   const x = l.rows.find((r) => r.complex_id === complexId);
-  const fit = x ? fitScore(l.conditions, x, maxBudgetFor(l.budgets, x), activeKeys(l.conditions, l.rows)) : null;
+  const fit = x ? fitScorer(l.conditions, l.rows)(x, maxBudgetFor(l.budgets, x)) : null;
   const { error } = await supabase.from("candidates").upsert({
     condition_set_id: l.conditionSetId, complex_id: complexId, is_favorite: true,
     fit_score: fit?.score ?? null, pros: fit?.met ?? [], cons: fit?.unmet ?? [],

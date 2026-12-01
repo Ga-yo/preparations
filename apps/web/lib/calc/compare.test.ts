@@ -9,7 +9,7 @@ const X = (id: number, o: Partial<ComplexRow> = {}): ComplexRow => ({
   median_price: 500_000_000, deal_count: 5,
   nearest_station_name: "역", nearest_station_m: 300, nearest_elementary_m: 400, nearest_park_m: null, nearest_park_name: null, shop_count_500m: null, commute_m: null, semi_industrial: null, jibun_address: null, ...o,
 });
-const F = (score: number): Fit => ({ score, met: [], unmet: [], missing: [], within_budget: null });
+const F = (score: number): Fit => ({ score, must: [], met: [], unmet: [], missing: [], within_budget: null });
 const I = (row: ComplexRow, o: Partial<CompareInput> = {}): CompareInput =>
   ({ row, fit: F(80), max_budget: 600_000_000, in_conditions: true, ...o });
 

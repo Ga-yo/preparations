@@ -117,7 +117,7 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
     const ds = dealsOf(id), since3 = monthsAgo(ctx.today, 3);
     const perM2 = median(ds.map((t) => t.deal_amount / t.exclusive_area));
     const status = item?.redevelopment.status;
-    idsBy[l] = id; names[l] = r.name; fitScore[l] = item?.fit?.score;
+    idsBy[l] = id; names[l] = r.name; fitScore[l] = item?.fit?.score ?? undefined;
     trend[l] = priceTrend(ds.filter((t) => t.deal_date >= since3).map((t) => t.deal_amount), ds.map((t) => t.deal_amount));
     values[l] = {
       station_daily_riders: st?.riders ?? null, nearest_station_m: r.nearest_station_m, station_lines: st?.lines ?? null,

@@ -17,7 +17,7 @@ test("returns changes for two sets", async () => {
   expect(d.changed).toContain("price_max");
   expect(d.changed).toContain("priorities.household_count_min");
   expect(d.ranking.count_before).toBe(1); // 세대수 must로 단지2 제외
-  expect(d.ranking.count_after).toBe(2);
+  expect(d.ranking.count_after).toBe(1); // 단지 조건(세대수)은 저장한 우선순위와 상관없이 필수
   expect(r.as_of["complexes:building_ledger"]).toBeDefined();
 });
 

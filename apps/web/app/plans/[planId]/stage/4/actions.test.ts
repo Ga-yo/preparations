@@ -135,7 +135,8 @@ describe("investMapForPlan groups", () => {
   test("묶음마다 처음 2곳과 관심 단지, 전체 수, 다음 offset을 준다", async () => {
     const rows = [1, 2, 3, 4].map((id) => ({ ...row, complex_id: id, approval_year: 1990, floor_area_ratio: 100 + id }))
       .concat([{ ...row, complex_id: 9, approval_year: 2020, floor_area_ratio: 300 }]);
-    loadConditionContext.mockResolvedValue(ctx(rows));
+    const c = ctx(rows);
+    loadConditionContext.mockResolvedValue({ ...c, conditions: { ...c.conditions, approval_year_min: null } }); // 준공 연도는 필수라 1990년 단지가 빠지지 않게 뺀다
     const r = await investMapForPlan(PLAN, [4]);
     if ("error" in r) throw new Error();
     expect(r.groups.map((g) => [g.key, g.count, g.start, g.next, g.items.map((x) => x.complex_id)]))
