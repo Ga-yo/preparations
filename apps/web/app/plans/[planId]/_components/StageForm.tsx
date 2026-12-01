@@ -46,6 +46,7 @@ export function StageForm({
   const collapsed = view === "input";
   const dialog = useRef<HTMLDialogElement>(null);
   const panelBody = useRef<HTMLDivElement>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
   const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
 
   const arrived = awaiting !== null && resultKey !== awaiting.key;
@@ -57,6 +58,11 @@ export function StageForm({
   useEffect(() => {
     if (arrived && panelBody.current) panelBody.current.scrollTop = 0;
   }, [arrived]);
+
+  // 오류 문구는 폼 맨 위에 있어 아래(패널) 버튼으로 저장하면 보이지 않는다. 오류가 나면 문구까지 올린다
+  useEffect(() => {
+    if (invalid.length) alertRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [invalid]);
 
   useEffect(() => {
     if (!awaiting || arrived) return;
@@ -90,6 +96,7 @@ export function StageForm({
           const key = resultKey;
           const errs = await action(form);
           setInvalid(errs);
+          if (errs.length) setView((v) => (v === "result" ? "split" : v)); // 결과만 보기면 입력 칸(오류 문구)이 숨어 있다
           if (!errs.length && result) setAwaiting({ key });
         });
       }}
@@ -100,7 +107,7 @@ export function StageForm({
         {back}
         <h1 className="font-display text-3xl font-black tracking-tight text-chb-ink">{title}</h1>
         {invalid.length > 0 && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">
+          <p ref={alertRef} role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">
             입력값을 확인해 주세요: {invalid.map((k) => labels[k] ?? k).join(", ")}
           </p>
         )}
@@ -119,8 +126,8 @@ export function StageForm({
         </button>
       ) : (
         <aside id={`${id}-result`} aria-label={resultTitle}
-          className="hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100vh-12rem)] min-[90rem]:max-h-[calc(100vh-7rem)]">
-          {/* 1440px 미만은 아래에 떠 있는 AI 버튼과 겹치지 않게 높이를 줄인다 */}
+          className="hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex lg:h-[calc(100dvh-105px-1.5rem)]">
+          {/* 패널은 화면 높이를 채운다. 떠 있는 AI 버튼과 겹치는 만큼은 아래 버튼 줄의 오른쪽을 비운다 */}
           <div className="shrink-0 space-y-3 border-b border-chb-line px-6 pt-4 pb-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-xl font-black tracking-tight">{resultTitle}</h2>
@@ -155,13 +162,17 @@ export function StageForm({
             )}
           </div>
           {/* 결과가 보이는 칸을 넓히려고 저장·다음 단계 버튼을 한 줄에 둔다 */}
-          <div className="flex shrink-0 gap-2 border-t border-chb-line p-3">
+          {/* shortcut: AI 버튼 너비(약 115px)·max-w-6xl을 숫자로 넣었다. 둘 중 하나가 바뀌면 같이 고친다 */}
+          <div className="flex shrink-0 gap-2 border-t border-chb-line p-3 lg:pr-[max(0.75rem,calc(8.5rem-max(0px,(100vw-72rem)/2)))]">
+            {/* 다음 단계 버튼이 보이면 저장(다시 계산) 버튼은 테두리만 두어 다음 단계를 돋보이게 한다 */}
             <button type="submit" disabled={waiting}
-              className="min-w-0 flex-1 rounded-full bg-chb-accent px-4 py-3 font-bold text-white shadow-[0_16px_32px_-14px_rgba(46,125,91,0.55)] transition hover:-translate-y-0.5 disabled:cursor-progress disabled:opacity-60">
+              className={`min-w-0 flex-1 basis-0 rounded-full px-4 py-3 font-bold transition disabled:cursor-progress disabled:opacity-60 ${next && resultLabel && !waiting
+                ? "border-2 border-chb-accent bg-white text-chb-accent hover:bg-chb-soft2"
+                : "bg-chb-accent text-white shadow-[0_16px_32px_-14px_rgba(46,125,91,0.55)] hover:-translate-y-0.5"}`}>
               {waiting ? "계산 중…" : submitLabel}
             </button>
             {next && resultLabel && !waiting && (
-              <Link href={next.href} className="shrink-0 rounded-full border border-chb-line px-5 py-3 text-center font-semibold whitespace-nowrap hover:border-chb-ink"><NextLabel label={next.label} dark /></Link>
+              <Link href={next.href} className="min-w-0 flex-1 basis-0 rounded-full bg-chb-accent px-5 py-3 text-center font-bold whitespace-nowrap text-white shadow-[0_16px_32px_-14px_rgba(46,125,91,0.55)] transition hover:-translate-y-0.5 hover:brightness-110"><NextLabel label={next.label} /></Link>
             )}
           </div>
         </aside>

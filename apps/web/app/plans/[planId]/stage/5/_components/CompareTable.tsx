@@ -12,7 +12,8 @@ import { redevelopmentText } from "../../../_components/redevelopment";
 import { TipPanel, type Tip } from "../../../_components/TipPanel";
 import type { DebateInput } from "@/lib/agent/debate/input";
 import type { Label, MetricKey } from "@/lib/calc/debate";
-import { COMPLEX_COLOR } from "../../../_components/InvestMap";
+import { fitText } from "@/lib/calc/fit";
+import { COMPLEX_COLOR } from "../../../_components/complex-color";
 import { formatMetric, isBest } from "./debate/copy";
 
 type Costs = { acquisitionTax: number; brokerage: number; total: number; heavy_tax: boolean };
@@ -40,7 +41,7 @@ export function CompareTable({ planId, data, tips, commute, nearest }: { planId:
     { key: "ratio", title: "예산 대비", cell: (_, i) => (i.budget_ratio === null ? "-" : `${Math.round(i.budget_ratio * 100)}%`) },
     { key: "costs", title: "부대비용(중위가 기준)", cell: (_, i) => (i.costs ? <Costs c={i.costs} /> : "-") },
     { key: "deals", title: "거래 건수", cell: (r) => `${r.deal_count}건` },
-    { key: "fit", group: "조건 적합도", title: "적합도", metric: "fit_score", cell: (_, i) => (i.fit ? `${i.fit.score}점` : "현재 조건 밖") },
+    { key: "fit", group: "조건 적합도", title: "적합도", metric: "fit_score", cell: (_, i) => (i.fit ? fitText(i.fit) : "현재 조건 밖") },
     { key: "met", title: "조건 충족", cell: (_, i) => (i.fit ? <Chips met={i.fit.met} unmet={i.fit.unmet} missing={i.fit.missing} /> : "-") },
     { key: "year", group: "단지", title: "사용승인 연도", metric: "approval_year", cell: (r) => (r.approval_year === null ? "-" : `${r.approval_year}년`) },
     { key: "hh", title: "세대수", metric: "household_count", cell: (r) => num(r.household_count, "세대") },

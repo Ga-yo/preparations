@@ -91,6 +91,8 @@ export function verifyClaim(expert: ExpertId, claim: Claim, values: DebateValues
   const mine = r?.rank[l];
   if (!r || mine === undefined) return { ok: false, reason: "no_data" };
   const worst = Math.max(...Object.values(r.rank));
+  // 모두 같은 값이면(예: 셋 다 대출 가능액 초과) 누구도 가장 낫거나 못하지 않다. tradeoffs도 이 경우를 뺀다
+  if (worst === 1) return { ok: false, reason: "rank_mismatch" };
   const fits = claim.direction === "best" ? mine === 1 : claim.direction === "worst" ? mine === worst : claim.direction === "not_best" ? mine !== 1 : false;
   if (!fits) return { ok: false, reason: "rank_mismatch" };
   if (hasNumber(claim.says)) return { ok: false, reason: "has_number" };

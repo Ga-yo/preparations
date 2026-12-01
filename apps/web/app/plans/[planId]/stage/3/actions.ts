@@ -18,8 +18,8 @@ const won = z.string().optional().transform((s) => s?.replace(/,/g, "")).pipe(nu
 const dist = num(100, 5000).refine((n) => n === null || n % 50 === 0, { message: "50m 단위로 입력하세요" });
 const check = z.string().optional().transform((s) => s === "on");
 
-export const PRIORITY_KEYS: ConditionKey[] = ["price_max", "area", "approval_year_min", "household_count_min",
-  "parking_per_household_min", "floor_area_ratio_max",
+// 단지 조건(준공·세대수·주차)은 입력하면 필수라 우선순위를 받지 않는다(lib/calc/conditions COMPLEX_KEYS)
+export const PRIORITY_KEYS: ConditionKey[] = ["price_max", "area", "floor_area_ratio_max",
   "station_distance_max", "elementary_distance_max"];
 const priority = z.enum(["must", "prefer", "ignore"]).optional();
 

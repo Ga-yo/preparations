@@ -20,7 +20,7 @@ const LABELS: Record<string, string> = {
   rooms_min: "방 개수(1~10)", baths_min: "욕실 개수(1~5)",
   floor_pref: "희망 층", direction_pref: "희망 향", approval_year_min: "준공 연도(1950~2030)",
   household_count_min: "세대수(1~10,000)", parking_per_household_min: "세대당 주차(0~5대)",
-  station_distance_max_m: "지하철역까지 직선거리(100~5,000m, 50m 단위)", elementary_distance_max_m: "초등학교까지 직선거리(100~5,000m, 50m 단위)", floor_area_ratio_max: "용적률 상한(0~2,000%)",
+  station_distance_max_m: "지하철역까지 직선거리(100~5,000m, 50m 단위)", elementary_distance_max_m: "초등학교까지 직선거리(100~5,000m, 50m 단위)", floor_area_ratio_max: "용적률(0~2,000% 이하)",
   ...Object.fromEntries(PRIORITY_KEYS.map((k) => [`priority.${k}`, `${CONDITION_LABELS[k]} 우선순위`])),
   plan: "계획(접근 권한 없음 또는 존재하지 않음)",
 };
@@ -131,15 +131,15 @@ export default async function Stage3({
               {/* 향은 세대마다 달라 단지 데이터에 없다. 후보를 거르지 않고 점검 결과에 안내만 한다(unit_level_condition) */}
               <p className="-mt-4 text-sm text-chb-muted">향은 세대마다 달라 후보 단지를 거르지 않아요. 매물을 볼 때 확인하세요.</p>
             </Section>
-            <Section n={2} heading="단지 조건" desc="단지의 나이와 규모, 주차 여건을 정해요.">
+            <Section n={2} heading="단지 조건" desc="단지의 나이와 규모, 주차 여건을 정해요. 입력한 조건은 꼭 맞아야 하는 필수 조건으로 보고 후보를 걸러요.">
               <div className="grid gap-6 sm:grid-cols-2">
-                {unitField("approval_year_min", "준공 연도", "년 이후", c?.approval_year_min, 1950, 2030, 1, "approval_year_min")}
-                {unitField("household_count_min", "세대수", "세대 이상", c?.household_count_min, 1, 10000, 1, "household_count_min")}
-                {unitField("parking_per_household_min", "세대당 주차 대수", "대 이상", c?.parking_per_household_min, 0, 5, 0.1, "parking_per_household_min")}
+                {unitField("approval_year_min", "준공 연도", "년 이후", c?.approval_year_min, 1950, 2030)}
+                {unitField("household_count_min", "세대수", "세대 이상", c?.household_count_min, 1, 10000)}
+                {unitField("parking_per_household_min", "세대당 주차 대수", "대 이상", c?.parking_per_household_min, 0, 5, 0.1)}
               </div>
             </Section>
             <Section n={3} heading="주택 가치 조건" desc="재건축·재개발 가능성을 볼 때 참고하는 지표예요.">
-              {unitField("floor_area_ratio_max", "용적률 상한", "% 이하", c?.floor_area_ratio_max, 0, 2000, 0.01, "floor_area_ratio_max")}
+              {unitField("floor_area_ratio_max", "용적률", "% 이하", c?.floor_area_ratio_max, 0, 2000, 0.01, "floor_area_ratio_max")}
               <div>
                 <p className="text-sm text-chb-muted">대지지분은 조건으로 거르지 않고 4·5단계에서 단지 평균값으로 보여 드려요.</p>
                 {tip("land_share")}

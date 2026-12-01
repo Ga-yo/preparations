@@ -52,15 +52,15 @@ test("빼도 여전히 0개인 must는 blocking에 없음", () => {
 });
 
 test("prefer는 must 수에 영향 없고 counts.prefer에만, 우선순위 미지정은 prefer", () => {
-  const rows = [cx({ household_count: 1200 }), cx({ household_count: 300 }), cx({ household_count: 400 }),
-    cx({ household_count: 500 }), cx({ household_count: 600 })];
-  const r = findConflicts(cond({ household_count_min: 1000 }), [], rows, false);
-  expect(r.counts).toEqual({ total: 5, must: 5, prefer: { household_count_min: 1 } });
+  const rows = [cx({ floor_area_ratio: 150 }), cx({ floor_area_ratio: 300 }), cx({ floor_area_ratio: 400 }),
+    cx({ floor_area_ratio: 500 }), cx({ floor_area_ratio: 600 })];
+  const r = findConflicts(cond({ floor_area_ratio_max: 200 }), [], rows, false);
+  expect(r.counts).toEqual({ total: 5, must: 5, prefer: { floor_area_ratio_max: 1 } });
   expect(r.conflicts).toEqual([]);
 });
 
 test("ignore 조건은 계산하지 않음", () => {
-  const r = findConflicts(cond({ household_count_min: 1000, priorities: { household_count_min: "ignore" } }), [], [cx()], false);
+  const r = findConflicts(cond({ floor_area_ratio_max: 10, priorities: { floor_area_ratio_max: "ignore" } }), [], [cx()], false);
   expect(r.counts.prefer).toEqual({});
   expect(r.counts.must).toBe(1);
 });

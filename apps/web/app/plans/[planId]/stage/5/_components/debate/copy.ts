@@ -57,7 +57,6 @@ export function claimChip(c: Claim & { check: ClaimCheck }, values: DebateValues
   const m = c.metric as MetricKey;
   if (c.check.ok) return `✓ ${formatMetric(m, values[c.complex as Label]?.[m])}`;
   if (c.check.reason !== "rank_mismatch") return `✗ ${REASON[c.check.reason]}`;
-  const r = rankSlice(values, labels, m);
-  const best = labels.find((l) => r?.rank[l] === 1);
+  const best = labels.find((l) => isBest(values, labels, m, l));
   return best ? `✗ 가장 나은 곳은 ${best}예요(${formatMetric(m, values[best]?.[m])})` : "✗ 데이터와 달라요";
 }

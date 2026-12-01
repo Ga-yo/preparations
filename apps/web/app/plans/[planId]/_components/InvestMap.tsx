@@ -1,8 +1,10 @@
-// 투자 관점 지도(용적률 × 연식 사분면, 스펙 9장). 4·5단계 공용. 클라이언트 컴포넌트 안에서만 쓴다(onSelect)
+"use client";
+// 투자 관점 지도(용적률 × 연식 사분면, 스펙 9장). 4·5단계 공용
+import { useState } from "react";
 import { AGE_LINE, FAR_AXIS_MAX, FAR_LINE, SEMI_INDUSTRIAL_FAR_CAP, yAxisMax, type InvestPoint } from "@/lib/calc/quadrant";
 
-export type FavLabel = "A" | "B" | "C" | "D";
-export const COMPLEX_COLOR: Record<FavLabel, string> = { A: "#2f62d6", B: "#7a3fcb", C: "#b85a0c", D: "#c2337a" };
+import { COMPLEX_COLOR, type FavLabel } from "./complex-color";
+export { COMPLEX_COLOR, type FavLabel };
 
 // 여백 없는 플롯 좌표. 500% 넘는 값은 상한에 붙인다(실제 값은 말풍선·카드에서 보여 준다)
 export const plotX = (far: number, width: number) => (Math.min(Math.max(far, 0), FAR_AXIS_MAX) / FAR_AXIS_MAX) * width;
@@ -24,6 +26,20 @@ export function InvestMap({ points, selectedId, favorites, compact, onSelect }: 
   const order = (p: InvestPoint) => (p.complex_id === selectedId ? 3 : favorites[p.complex_id] ? 2 : p.semi ? 1 : 0);
   const drawn = [...points].sort((a, b) => order(a) - order(b));
   const sel = points.find((p) => p.complex_id === selectedId);
+  const [hoverId, setHoverId] = useState<number>();
+  const hov = hoverId === selectedId ? undefined : points.find((p) => p.complex_id === hoverId);
+  // 말풍선: 선택은 검은 바탕+고리, 마우스를 올린 점은 흰 바탕
+  const callout = (p: InvestPoint, selected: boolean) => {
+    const cx = x(p.far), cy = y(p.age), text = label(p);
+    const w = text.length * 11 + 16, left = cx + w + 14 > W ? cx - w - 14 : cx + 14;
+    return (
+      <g pointerEvents="none">
+        {selected && <circle cx={cx} cy={cy} r="12" fill="none" stroke={INK} strokeWidth="2" />}
+        <rect x={left} y={cy - 12} width={w} height="24" rx="6" fill={selected ? INK : "white"} stroke={INK} strokeWidth={selected ? 0 : 1} />
+        <text x={left + 8} y={cy + 4} fontSize="11" fill={selected ? "white" : INK}>{text}</text>
+      </g>
+    );
+  };
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="용적률과 연식으로 나눈 투자 관점 지도">
       <defs>
@@ -51,8 +67,8 @@ export function InvestMap({ points, selectedId, favorites, compact, onSelect }: 
         const fav = favorites[p.complex_id];
         const cx = x(p.far), cy = y(p.age);
         return (
-          <g key={p.complex_id} onClick={onSelect && (() => onSelect(p.complex_id))} className={onSelect ? "cursor-pointer" : undefined}>
-            <title>{label(p)}</title>
+          <g key={p.complex_id} onClick={onSelect && (() => onSelect(p.complex_id))} className={onSelect ? "cursor-pointer" : undefined}
+            onMouseEnter={() => setHoverId(p.complex_id)} onMouseLeave={() => setHoverId((h) => (h === p.complex_id ? undefined : h))}>
             {fav ? (
               <>
                 <circle cx={cx} cy={cy} r="9" fill={COMPLEX_COLOR[fav]} stroke="white" strokeWidth="1.5" />
@@ -67,17 +83,8 @@ export function InvestMap({ points, selectedId, favorites, compact, onSelect }: 
           </g>
         );
       })}
-      {sel && !compact && (() => {
-        const cx = x(sel.far), cy = y(sel.age), text = label(sel);
-        const w = text.length * 11 + 16, left = cx + w + 14 > W ? cx - w - 14 : cx + 14;
-        return (
-          <g pointerEvents="none">
-            <circle cx={cx} cy={cy} r="12" fill="none" stroke={INK} strokeWidth="2" />
-            <rect x={left} y={cy - 12} width={w} height="24" rx="6" fill={INK} />
-            <text x={left + 8} y={cy + 4} fontSize="11" fill="white">{text}</text>
-          </g>
-        );
-      })()}
+      {sel && !compact && callout(sel, true)}
+      {hov && !compact && callout(hov, false)}
     </svg>
   );
 }

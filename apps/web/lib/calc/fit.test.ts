@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { activeKeys, type ComplexRow, type Conditions, type RegionBudget } from "./conditions";
-import { fitScore as score, neighborStats, rankComplexes } from "./fit";
-const fitScore = (c: Conditions, x: ComplexRow, b: number | null) => score(c, x, b, activeKeys(c));
+import { priorityOf, type ComplexRow, type Conditions, type RegionBudget } from "./conditions";
+import { fitScorer, fitText, neighborStats, rankComplexes } from "./fit";
+const fitScore = (c: Conditions, x: ComplexRow, b: number | null, rows = [x]) => fitScorer(c, rows)(x, b);
 
 const C: Conditions = {
   housing_types: [], price_min: null, price_max: null, area_min: null, area_max: null,
@@ -18,15 +18,48 @@ const X = (id: number, o: Partial<ComplexRow> = {}): ComplexRow => ({
 const B = (max: number | null): RegionBudget[] => [{ sigungu_code: "11680", max_budget: max, median_price: 0 }];
 
 describe("fitScore", () => {
-  it("score counts met over active", () => {
+  it("단지 조건은 필수라 점수에 넣지 않고, 점수는 선호 조건만 센다", () => {
     const c = { ...C, price_max: 600_000_000, approval_year_min: 1990, household_count_min: 300, parking_per_household_min: 2 };
     const f = fitScore(c, X(1), null);
-    expect(f.score).toBe(75);
+    expect(f.score).toBe(100);
+    expect(f.must).toEqual(["approval_year_min", "household_count_min", "parking_per_household_min"]);
+    expect(fitText(f)).toBe("필수 조건 1개 미충족");
     expect(f.met).toEqual(["price_max", "approval_year_min", "household_count_min"]);
     expect(f.unmet).toEqual(["parking_per_household_min"]);
     expect(f.within_budget).toBeNull();
   });
-  it("no conditions scores 100", () => expect(fitScore(C, X(1), null).score).toBe(100));
+  it("조건이 없으면 점수가 없다", () => {
+    const f = fitScore(C, X(1), null);
+    expect(f.score).toBeNull();
+    expect(fitText(f)).toBe("조건 없음");
+  });
+  it("필수만 있으면 점수 대신 '필수 조건 모두 충족'", () => {
+    const f = fitScore({ ...C, household_count_min: 300 }, X(1), null);
+    expect(f.score).toBeNull();
+    expect(fitText(f)).toBe("필수 조건 모두 충족");
+  });
+  it("충족한 선호 조건은 후보 안 순위로 0.5~1점, 못 채우면 0점", () => {
+    const c = { ...C, station_distance_max_m: 600 };
+    const rows = [100, 300, 500, 900].map((m, i) => X(i + 1, { nearest_station_m: m }));
+    const fit = fitScorer(c, rows);
+    expect(rows.map((x) => fit(x, null).score)).toEqual([100, 83, 67, 0]);
+    expect(fitText(fit(rows[0], null))).toBe("100점");
+  });
+  it("필수 점수와 함께 보여 준다", () => {
+    const c = { ...C, household_count_min: 300, station_distance_max_m: 600 };
+    expect(fitText(fitScore(c, X(1, { nearest_station_m: 100 }), null))).toBe("100점 · 필수 1개 충족");
+  });
+  it("상관없음 조건은 거르지도 점수에 넣지도 않는다", () => {
+    const c = { ...C, price_max: 100, priorities: { price_max: "ignore" as const } };
+    const f = fitScore(c, X(1), null);
+    expect(f.unmet).toEqual([]);
+    expect(f.score).toBeNull();
+  });
+  it("예전에 저장한 단지 조건 우선순위보다 필수가 앞서고, 2단계 자동 주차 조건만 선호다", () => {
+    const c = { ...C, household_count_min: 300, priorities: { household_count_min: "prefer" as const } };
+    expect(priorityOf(c, "household_count_min")).toBe("must");
+    expect(priorityOf({ ...C, parking_per_household_min: 1, soft: ["parking_per_household_min"] }, "parking_per_household_min")).toBe("prefer");
+  });
   it("missing is separate from unmet", () => {
     const f = fitScore({ ...C, household_count_min: 300 }, X(1, { household_count: null }), null);
     expect(f.unmet).toEqual(["household_count_min"]);
@@ -56,8 +89,8 @@ describe("rankComplexes", () => {
     expect(r.map((x) => x.fit.within_budget)).toEqual([true, true, false]);
   });
   it("score outranks budget", () => {
-    const c = { ...C, household_count_min: 300 };
-    const rows = [X(1, { household_count: 100, median_price: 1 }), X(2, { median_price: 900_000_000 })];
+    const c = { ...C, station_distance_max_m: 500 };
+    const rows = [X(1, { nearest_station_m: 900, median_price: 1 }), X(2, { nearest_station_m: 300, median_price: 900_000_000 })];
     expect(rankComplexes(c, rows, B(800_000_000), 10).map((x) => x.complex_id)).toEqual([2, 1]);
   });
   it("ranks null median last", () => {
@@ -88,14 +121,14 @@ describe("neighborStats", () => {
 describe("distance conditions", () => {
   const c = { ...C, station_distance_max_m: 1000 };
   it("distance missing when no location", () => {
-    expect(fitScore(c, X(1), null).missing).toEqual(["station_distance_max"]);
+    expect(fitScore(c, X(1), null, [X(1), X(2, { nearest_station_m: 500 })]).missing).toEqual(["station_distance_max"]);
     expect(fitScore(c, X(1, { nearest_station_m: 500 }), null).met).toEqual(["station_distance_max"]);
   });
   it("rankComplexes drops distance must when no row has poi data", () => {
     const m = { ...c, priorities: { station_distance_max: "must" as const } };
     const r = rankComplexes(m, [X(1), X(2)], [], 10);
     expect(r).toHaveLength(2);
-    expect(r[0].fit.score).toBe(100);
+    expect(r[0].fit.score).toBeNull();
   });
 });
 
@@ -104,14 +137,14 @@ it("per-key: only elementary missing drops elementary must, station must still f
     priorities: { station_distance_max: "must" as const, elementary_distance_max: "must" as const } };
   const r = rankComplexes(m, [X(1, { nearest_station_m: 400 }), X(2, { nearest_station_m: 2000 })], [], 10);
   expect(r.map((x) => x.complex_id)).toEqual([1]);
-  expect(r[0].fit.score).toBe(100);
+  expect(r[0].fit.score).toBeNull();
 });
 
 describe("M6 weights and ties", () => {
   it("weight counts met condition twice", () => {
-    const c = { ...C, station_distance_max_m: 500, household_count_min: 1000, weights: { station_distance_max: 2 } };
+    const c = { ...C, station_distance_max_m: 500, floor_area_ratio_max: 150, weights: { station_distance_max: 2 } };
     expect(fitScore(c, X(1, { nearest_station_m: 300 }), null).score).toBe(67); // 2 / 3
-    expect(fitScore(c, X(1, { nearest_station_m: 900, household_count: 2000 }), null).score).toBe(33); // 1 / 3
+    expect(fitScore(c, X(1, { nearest_station_m: 900, floor_area_ratio: 100 }), null).score).toBe(33); // 1 / 3
   });
   it("ties sort within same score", () => {
     const c = { ...C, ties: [{ field: "nearest_station_m" as const, dir: 1 as const }] };
@@ -127,9 +160,9 @@ describe("M6 weights and ties", () => {
 
 describe("rankComplexes invest order", () => {
   // 1: 4사분면이지만 fit 100, 2: 2사분면(fit 0), 3: 3사분면, 4: 1사분면
-  const c = { ...C, household_count_min: 1000 };
+  const c = { ...C, station_distance_max_m: 500 };
   const rows = [
-    X(1, { household_count: 2000, floor_area_ratio: 280, approval_year: 2018 }),
+    X(1, { nearest_station_m: 300, floor_area_ratio: 280, approval_year: 2018 }),
     X(2, { floor_area_ratio: 180, approval_year: 1990 }),
     X(3, { floor_area_ratio: 190, approval_year: 2010 }),
     X(4, { floor_area_ratio: 250, approval_year: 1985 }),

@@ -25,7 +25,8 @@ export function tieBreakers(p: LifePrefs): TieBreaker[] {
 
 // 2단계 "주차 필요"는 3단계 주차 조건이 비어 있을 때 세대당 1대 이상으로 본다
 export function applyParkingDefault(c: Conditions, p: LifePrefs): Conditions {
-  return p.parking_required && c.parking_per_household_min === null ? { ...c, parking_per_household_min: 1 } : c;
+  return p.parking_required && c.parking_per_household_min === null
+    ? { ...c, parking_per_household_min: 1, soft: [...(c.soft ?? []), "parking_per_household_min"] } : c; // 자동 기본값은 선호로 둔다
 }
 
 export function lifeNotices(p: LifePrefs, rows: ComplexRow[]): string[] {

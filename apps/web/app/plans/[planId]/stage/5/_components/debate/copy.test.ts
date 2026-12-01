@@ -25,6 +25,9 @@ it("claimChip: ✓면 그 단지 값, ✗면 실제 1위와 값", () => {
   expect(claimChip({ complex: "B", metric: "total_needed", direction: "best", says: "", check: { ok: false, reason: "rank_mismatch" } }, values, ["A", "B"]))
     .toBe("✗ 가장 나은 곳은 A예요(5억원)");
   expect(claimChip({ complex: "B", metric: "food", direction: "best", says: "", check: { ok: false, reason: "no_data" } }, values, ["A", "B"])).toBe("✗ 데이터가 없어요");
+  // Regression: ISSUE-003 — 모두 같은 값(둘 다 예산 초과)이면 "가장 나은 곳은 A"라고 하지 않는다
+  expect(claimChip({ complex: "B", metric: "over_budget", direction: "best", says: "", check: { ok: false, reason: "rank_mismatch" } },
+    { A: { over_budget: 1 }, B: { over_budget: 1 } }, ["A", "B"])).toBe("✗ 데이터와 달라요");
 });
 
 it("isBest: 값이 모두 같으면 아무도 가장 유리가 아니다", () => {

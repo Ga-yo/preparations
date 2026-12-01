@@ -8,8 +8,9 @@ import { ClosingCta } from './_components/ClosingCta'
 async function start() {
   'use server'
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
+  // getClaims는 JWT를 로컬에서 검증해 인증 서버 왕복을 줄인다(세션 갱신은 proxy가 이미 했다)
+  const { data: claims } = await supabase.auth.getClaims()
+  if (!claims) {
     const { error } = await supabase.auth.signInAnonymously()
     if (error) throw error
   }

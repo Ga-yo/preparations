@@ -3,6 +3,7 @@ import type { RankedComplex } from "@/lib/calc/fit";
 import { formatWon } from "../../../_components/format";
 import { CandidateGroups, type CandidateItem } from "./CandidateGroups";
 import { FavoriteButton } from "./FavoriteButton";
+import { fitText } from "@/lib/calc/fit";
 import { FitChips } from "./FitChips";
 import { LinkPending } from "./LinkPending";
 
@@ -15,7 +16,7 @@ function RowBody({ x, rank, planId }: { x: RankedComplex; rank: number; planId: 
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-chb-soft text-sm font-bold text-chb-accent">{rank}</span>
           <span className="min-w-0">
             <span className="block text-base font-bold text-chb-ink">{x.name}</span>
-            <span className="text-chb-muted">적합도 <b className="text-chb-accent">{x.fit.score}점</b></span>
+            <span className="text-chb-muted">적합도 <b className="text-chb-accent">{fitText(x.fit)}</b></span>
             <LinkPending />
           </span>
         </Link>

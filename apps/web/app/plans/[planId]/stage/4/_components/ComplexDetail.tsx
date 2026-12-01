@@ -10,6 +10,7 @@ import { redevelopmentText } from "../../../_components/redevelopment";
 import type { RedevelopmentInfo } from "@/lib/agent/redevelopment";
 import { DetailTabs } from "./DetailTabs";
 import { FavoriteButton } from "./FavoriteButton";
+import { fitText } from "@/lib/calc/fit";
 import { FitChips } from "./FitChips";
 import { PriceTab, type AreaPrices } from "./PriceTab";
 
@@ -116,7 +117,7 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
         </p>
         {fit && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-chb-accent px-2.5 py-1 text-xs font-bold text-white">적합도 {fit.score}점</span>
+            <span className="rounded-full bg-chb-accent px-2.5 py-1 text-xs font-bold text-white">적합도 {fitText(fit)}</span>
             <FitChips fit={fit} />
           </div>
         )}
