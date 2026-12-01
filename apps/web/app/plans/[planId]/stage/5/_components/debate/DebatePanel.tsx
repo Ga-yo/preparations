@@ -66,7 +66,6 @@ export function DebatePanel({ planId, input, saved, used }: {
   const step = !result ? 0 : !done && picked < 5 ? 1 : !done ? 2 : 3;
   const ask = (q: string) => {
     window.dispatchEvent(new CustomEvent("chb:ask", { detail: q }));
-    document.getElementById("chat-message")?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   return (
