@@ -95,7 +95,7 @@ export default async function Stage2({
           id={FORM_ID} submitLabel="저장하고 시세 보기" progress={<StageProgress formId={FORM_ID} stage={2} />} title="2단계. 희망하는 주거 환경" labels={LABELS} action={save}
           result={<RegionPriceCard result={prices} flat />} resultKey={c?.id} resultLabel={resultLabel}
           resultTitle="희망 지역 시세" resultCaption="지역 시세 보기"
-          next={{ href: `/plans/${planId}/stage/3`, label: "3단계로 →" }}
+          next={{ href: `/plans/${planId}/stage/3`, label: "3단계" }}
           pendingText="저장하고 지역 시세를 불러오는 중이에요…"
         >
           <p className="-mt-4 text-lg text-chb-muted">살고 싶은 지역과 생활 방식을 알려 주면, 예산과 비교한 지역 시세를 보여 드려요.</p>
