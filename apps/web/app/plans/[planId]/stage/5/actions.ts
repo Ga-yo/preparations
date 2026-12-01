@@ -3,7 +3,6 @@ import { kstToday } from "@/lib/agent/orchestrator";
 import type { ToolResult } from "@/lib/agent/tool";
 import { compareWith } from "@/lib/agent/tools/compare-complexes";
 import { loadConditionContext } from "@/lib/agent/tools/condition-context";
-import { compareConditionChanges } from "@/lib/agent/tools/compare-condition-changes";
 import { loadDebateInput } from "@/lib/agent/debate/input";
 import { debateKey } from "@/lib/agent/debate/key";
 import type { DebateResult } from "@/lib/agent/debate/run-debate";
@@ -52,10 +51,6 @@ export async function debateUsedToday(): Promise<number> {
   const { data, error } = await (await client()).from("debate_usage").select("count").eq("day", kstToday()).maybeSingle();
   if (error) throw new Error(error.message);
   return data?.count ?? 0;
-}
-
-export async function changesForPlan(planId: string): Promise<ToolResult> {
-  return compareConditionChanges.run({}, await ctxOf(planId));
 }
 
 // 5단계 진입 버튼에서만 부른다(GET 렌더에서 쓰지 않음, M5-D8). 채팅 모델 선택이 current_stage를 따른다

@@ -13,13 +13,12 @@ import { getBudgetForPlan } from "../1/actions";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { StageTabs } from "../../_components/StageTabs";
 import { favoriteComplexIds } from "../4/actions";
-import { changesForPlan, compareForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
+import { compareForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
 import { DebatePanel } from "./_components/debate/DebatePanel";
 import { ERROR_COPY } from "./_components/debate/copy";
 import { commuteForPlan } from "../../commute-target";
 import { nearestPois } from "../../nearest-pois";
 import { CompareTable, type CompareData } from "./_components/CompareTable";
-import { ConditionChanges } from "./_components/ConditionChanges";
 
 // 요청마다 쿠키·DB로 렌더하는 페이지: cacheComponents 프리렌더 대신 요청 시 렌더
 export const instant = false;
@@ -52,9 +51,8 @@ export default async function Stage5({
   ]);
   const ids = parseIds(rawIds, favorites.map((f) => f.complex_id));
   const two = ids.length >= 2;
-  const [compare, changes, budget, commute, nearest, savedDebate, used] = await Promise.all([
+  const [compare, budget, commute, nearest, savedDebate, used] = await Promise.all([
     ids.length >= 2 ? compareForPlan(planId, ids).catch((e): null => (logError(e), null)) : Promise.resolve<ToolResult | null | undefined>(undefined),
-    changesForPlan(planId).catch((e): null => (logError(e), null)),
     getBudgetForPlan(planId).catch((e): null => (logError(e), null)),
     ids.length >= 2 ? commuteForPlan(planId).catch((e): null => (logError(e), null)) : Promise.resolve(null),
     ids.length >= 2 ? nearestPois(ids).catch((e) => (logError(e), undefined)) : Promise.resolve(undefined),
@@ -176,7 +174,6 @@ export default async function Stage5({
               </details>
             )}
 
-            <ConditionChanges planId={planId} result={changes} />
 
             {/* 계약 전 확인 서류·구매 절차·정비구역 안내는 리포트 화면에 있다(리포트를 만들기 전에도 보인다). 있는 줄 알게 한 줄 남긴다 */}
             <Link href={`/plans/${planId}/report`} className="group flex items-center justify-between gap-4 rounded-3xl border border-chb-line bg-white p-6 transition hover:border-chb-accent">
