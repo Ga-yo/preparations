@@ -25,3 +25,4 @@ __pycache__/
 # supabase local
 supabase/.branches
 supabase/.temp
+collector/data/bus_stops_national_raw.csv

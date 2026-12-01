@@ -42,8 +42,8 @@
 
 ## bus_stops_capital.csv (버스 정류장)
 
-- 원본: data.go.kr 15067528 "국토교통부_전국 버스정류장 위치정보" CSV(위도·경도 WGS84, 연 1회 갱신). 받은 파일을 이름만 바꿔 그대로 둬도 된다(CP949, 열 `정류장번호,정류장명,위도,경도,정보수집일,모바일단축번호,도시코드,도시명,관리도시명`).
-- 읽는 규칙: `jobs/bus_stops.py`가 원본이면 `도시명`이 서울·인천·경기로 시작하는 행의 `경도,위도`만 쓰고, 미리 추린 파일(UTF-8, 열 `lon,lat`)도 읽는다. 정류장 이름·ID는 저장하지 않는다.
-- 받은 날·행 수: 2026-12-01 사용자가 넣은 원본 227,102행(정보수집일 2026-11-09), 그중 서울·인천·경기 65,262개.
-- job: 단지별 반경 500m 정류장 수만 `complexes.bus_stop_count_500m`에 넣는다(`shops.count_within` 재사용). `BUS_STOPS_SGG`로 시군구를 좁힐 수 있다.
-- 갱신: 파일을 바꾼 뒤 `uv run python main.py bus_stops`.
+- 원본: data.go.kr 15067528 "국토교통부_전국 버스정류장 위치정보" CSV(CP949, 위도·경도 WGS84, 연 1회 갱신). 원본은 커밋하지 않는다(22MB, `bus_stops_national_raw.csv`로 두면 git이 무시한다).
+- 추린 규칙: `도시명`이 서울·인천·경기로 시작하는 행의 `경도,위도`만 소수 6자리로 남기고 같은 좌표는 하나만 둔다. 열 이름 `lon,lat`(UTF-8). 정류장 이름·ID는 저장하지 않는다.
+- 받은 날·행 수: 원본 정보수집일 2026-11-09, 227,102행 → 서울·인천·경기 65,262개 → 같은 좌표를 합쳐 65,250개(1.4MB). 2026-12-01 만듦.
+- 다시 만들기: 원본을 `collector/data/bus_stops_national_raw.csv`로 두고 `jobs/bus_stops.load_points`로 읽어(원본 형식도 읽는다) 같은 좌표를 합쳐 `lon,lat`로 쓴다.
+- job: 단지별 반경 500m 정류장 수만 `complexes.bus_stop_count_500m`에 넣는다(`shops.count_within` 재사용). `BUS_STOPS_SGG`로 시군구를 좁힐 수 있다. 갱신: `uv run python main.py bus_stops`.
