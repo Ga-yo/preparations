@@ -34,3 +34,9 @@ def test_run_counts_and_writes_in_chunks(monkeypatch):
     assert [len(w["ids"]) for w in writes] == [500, 101]
     assert set(writes[0]["counts"]) == {2}  # 127.0·127.003(약 264m) 안, 127.1 밖
     assert fresh == ["complexes:bus_stops"]
+
+
+def test_load_points_reads_raw_national_cp949_and_keeps_capital_area():
+    # data.go.kr 15067528 원본 그대로(CP949, 위도·경도·도시명). 서울·인천·경기만 남긴다
+    raw = Path(__file__).parent / "fixtures" / "bus_stops_raw_sample.csv"
+    assert bus_stops.load_points(raw) == [(127.0276, 37.4979), (127.0, 37.266), (126.72, 37.49)]
