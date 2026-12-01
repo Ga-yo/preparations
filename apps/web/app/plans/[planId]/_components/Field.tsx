@@ -59,7 +59,8 @@ export function ScaleChoice({ name, legend, value, tip }: { name: string; legend
   return (
     <fieldset>
       <legend className={labelClass}>{legend}</legend>
-      <div className="flex items-center gap-2">
+      {/* 375px 화면에서 gap-2면 줄이 카드보다 넓어져 페이지가 옆으로 밀린다(동그라미 44px는 터치 크기라 유지) */}
+      <div className="flex items-center gap-1 sm:gap-2">
         <span className="text-sm text-chb-muted">낮음</span>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-chb-line bg-white font-bold transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-accent has-checked:text-white has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
