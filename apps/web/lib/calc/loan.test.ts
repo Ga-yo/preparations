@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { maxLoan, maxPrincipalByDsr, monthlyPayment } from "./loan";
+import { maxLoan, maxPrincipalByDsr, monthlyPayment, productPaymentFor } from "./loan";
 
 test("원리금균등 월 상환액", () => {
   expect(monthlyPayment(300_000_000, 4, 30)).toBe(1_432_246);
@@ -82,4 +82,18 @@ test("maxLoan은 가장 작은 제약을 binding으로", () => {
     amount: 300_000_000,
     binding: "dsr",
   });
+});
+
+test("productPaymentFor: 고른 상품의 최저~최고 금리로 단지별 필요한 대출을 계산한다", () => {
+  const p = { loanAmount: 400_000_000, rateMin: 4, rateMax: 5, termYears: 30 };
+  expect(productPaymentFor(300_000_000, p)).toEqual({ min: monthlyPayment(300_000_000, 4, 30), max: monthlyPayment(300_000_000, 5, 30), capped: false });
+});
+
+test("productPaymentFor: 상품 대출액을 넘으면 대출액까지만 계산하고 capped", () => {
+  const p = { loanAmount: 200_000_000, rateMin: 4, rateMax: null, termYears: 30 };
+  expect(productPaymentFor(300_000_000, p)).toEqual({ min: monthlyPayment(200_000_000, 4, 30), max: null, capped: true });
+});
+
+test("productPaymentFor: 대출이 필요 없으면 0원", () => {
+  expect(productPaymentFor(0, { loanAmount: 1, rateMin: 4, rateMax: 5, termYears: 30 })).toEqual({ min: 0, max: 0, capped: false });
 });

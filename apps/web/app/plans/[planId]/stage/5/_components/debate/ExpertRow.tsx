@@ -6,6 +6,7 @@ import { cleanSentence, METRICS, METRIC_KEYS, type ExpertId, type Label } from "
 import { classifyQuadrant, type InvestPoint } from "@/lib/calc/quadrant";
 import { COMPLEX_COLOR, InvestMap } from "../../../../_components/InvestMap";
 import { PANEL } from "@/lib/agent/debate/panel";
+import { LoanProductsButton, ProductPaymentLine } from "../LoanProducts";
 import { allWrongCopy, claimChip, formatMetric, isBest, rebuttalHeadline } from "./copy";
 
 export const shortName = (name: string) => name.replace(/아파트$/, "");
@@ -26,7 +27,7 @@ const Chip = ({ text }: { text: string }) => (
   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${text.startsWith("✓") ? "bg-chb-accent-soft text-chb-accent" : "bg-red-50 text-red-600"}`}>{text}</span>
 );
 
-function DetailTable({ expert, input }: { expert: ExpertId; input: DebateInput }) {
+function DetailTable({ expert, input, products }: { expert: ExpertId; input: DebateInput; products: boolean }) {
   const metrics = METRIC_KEYS.filter((m) => METRICS[m].expert === expert);
   return (
     <div className="overflow-x-auto rounded-2xl border border-chb-line bg-white">
@@ -39,9 +40,9 @@ function DetailTable({ expert, input }: { expert: ExpertId; input: DebateInput }
           {metrics.map((m) => {
             return (
               <tr key={m} className="border-t border-chb-line">
-                <th scope="row" className="p-3 text-left font-semibold text-chb-ink">{METRICS[m].label}</th>
+                <th scope="row" className="p-3 text-left font-semibold text-chb-ink">{METRICS[m].label}{m === "monthly_payment" && products && <LoanProductsButton />}</th>
                 {input.labels.map((l) => (
-                  <td key={l} className={`p-3 ${isBest(input.values, input.labels, m, l) ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}</td>
+                  <td key={l} className={`p-3 ${isBest(input.values, input.labels, m, l) ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}{m === "monthly_payment" && products && <ProductPaymentLine loan={input.loans?.[l]} />}</td>
                 ))}
               </tr>
             );
@@ -79,9 +80,9 @@ function Thread({ expert, rebuttal, experts, input }: { expert: ExpertId; rebutt
   );
 }
 
-export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onToggle, running }: {
+export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onToggle, running, products = false }: {
   expert: ExpertId; input: DebateInput; outcome?: ExpertResult; experts: Partial<Record<ExpertId, ExpertResult>>;
-  rebuttal?: RebuttalResult | null; open: boolean; onToggle: () => void; running: boolean;
+  rebuttal?: RebuttalResult | null; open: boolean; onToggle: () => void; running: boolean; products?: boolean;
 }) {
   const p = PANEL[expert], w = input.weights[expert];
   const ok = outcome?.claims.filter((c) => c.check.ok).length ?? 0, bad = (outcome?.claims.length ?? 0) - ok;
@@ -109,7 +110,7 @@ export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onT
           {outcome.failed ? <p className="text-sm text-chb-muted">의견을 받지 못했어요. 이 전문가는 점수에 넣지 않았어요.</p> : (
             <>
               {cleanSentence(outcome.say) && <p className="font-semibold text-chb-ink">&ldquo;{cleanSentence(outcome.say)}&rdquo;</p>}
-              <DetailTable expert={expert} input={input} />
+              <DetailTable expert={expert} input={input} products={products} />
               {expert === "invest" && (
                 <div className="rounded-2xl border border-chb-line bg-white p-3">
                   <InvestMap points={investPointsOf(input)} compact

@@ -57,6 +57,8 @@ export type BudgetResult = {
     monthlyAtMin: number | null;
     monthlyAtMax: number | null;
     termYears: number;
+    rateMin: number | null; // 5단계에서 고른 상품으로 단지별 월 상환액을 다시 계산할 때 쓴다
+    rateMax: number | null;
   }>;
   diagnoses: Diagnosis[];
   ruleSources: string[];
@@ -176,7 +178,7 @@ export function computeBudget(input: BudgetInput): BudgetResult {
     const termYears = x.max_term_years !== null && x.max_term_years > 0 ? x.max_term_years : DEFAULT_TERM_YEARS;
     const loanAmount = Math.min(lo.loan.amount, x.max_amount ?? Infinity);
     const m = (r: number | null) => (r === null ? null : monthlyPayment(loanAmount, r, termYears));
-    return { productId: x.id, provider: x.provider, name: x.name, rateType: x.rate_type, loanAmount, monthlyAtMin: m(x.rate_min), monthlyAtMax: m(x.rate_max), termYears };
+    return { productId: x.id, provider: x.provider, name: x.name, rateType: x.rate_type, loanAmount, monthlyAtMin: m(x.rate_min), monthlyAtMax: m(x.rate_max), termYears, rateMin: x.rate_min, rateMax: x.rate_max };
   };
 
   return {

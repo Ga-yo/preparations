@@ -14,8 +14,8 @@ import { VerdictCard } from "./VerdictCard";
 type ErrorCode = keyof typeof ERROR_COPY;
 const LIMIT = 3;
 
-export function DebatePanel({ planId, input, saved, used }: {
-  planId: string; input: DebateInput; saved: { status: "partial" | "done"; result: DebateResult } | null; used: number;
+export function DebatePanel({ planId, input, saved, used, products = false }: {
+  planId: string; input: DebateInput; saved: { status: "partial" | "done"; result: DebateResult } | null; used: number; products?: boolean;
 }) {
   const [result, setResult] = useState<DebateResult | null>(saved?.result ?? null);
   const [running, setRunning] = useState(false);
@@ -70,13 +70,8 @@ export function DebatePanel({ planId, input, saved, used }: {
 
   return (
     <section aria-label="AI 전문가 토론" className="space-y-4">
-      <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-chb-soft font-bold text-chb-accent">1</span>
-        <div>
-          <h2 className="font-display text-2xl font-black tracking-tight text-chb-ink">AI 전문가 토론</h2>
-          <p className="text-chb-muted">{running ? "전문가 5명이 생각하고 있어요. 먼저 끝난 의견부터 보여 드려요." : result ? "전문가마다 1순위를 하나씩 고르고, 서로의 선택을 반박했어요." : "전문가 5명이 자기 분야 데이터만 보고 1순위를 고르고, 서로의 선택을 반박해요."}</p>
-        </div>
-      </div>
+      {/* 제목은 5단계 탭 이름("AI 전문가 토론")이 대신한다 */}
+      <p className="text-chb-muted">{running ? "전문가 5명이 생각하고 있어요. 먼저 끝난 의견부터 보여 드려요." : result ? "전문가마다 1순위를 하나씩 고르고, 서로의 선택을 반박했어요." : "전문가 5명이 자기 분야 데이터만 보고 1순위를 고르고, 서로의 선택을 반박해요."}</p>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="lg:sticky lg:top-24 lg:order-2">
           <VerdictCard planId={planId} input={input} result={result} running={running} remaining={remaining} />
@@ -129,7 +124,7 @@ export function DebatePanel({ planId, input, saved, used }: {
                 <ul className="divide-y divide-chb-line">
                   {EXPERTS.map((e) => (
                     <ExpertRow key={e} expert={e} input={input} outcome={result.experts[e]} experts={result.experts}
-                      rebuttal={result.rebuttals[e]} open={open.has(e)} onToggle={() => toggle(e)} running={running} />
+                      rebuttal={result.rebuttals[e]} open={open.has(e)} onToggle={() => toggle(e)} running={running} products={products} />
                   ))}
                 </ul>
               </div>

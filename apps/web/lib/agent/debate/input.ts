@@ -25,6 +25,8 @@ export interface DebateInput {
   // 시세 흐름은 참고 지표(좋은 방향이 없어 토론 근거가 아님): 비교표에만 쓴다
   trend: Partial<Record<Label, number | null>>;
   rate: { avg: number | null; count: number }; asOf: Record<string, string>;
+  // 단지별 필요한 대출액(원): 5단계에서 고른 상품으로 월 상환액을 다시 보여 줄 때만 쓴다(sliceFor가 안 읽어 AI에 안 간다)
+  loans?: Partial<Record<Label, number | null>>;
 }
 
 type CompareData = {
@@ -104,7 +106,7 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
 
   const year = Number(ctx.today.slice(0, 4));
   const values: DebateValues = {}, trend: DebateInput["trend"] = {}, fitScore: DebateInput["fitScore"] = {};
-  const idsBy = {} as Record<Label, number>, names = {} as Record<Label, string>;
+  const idsBy = {} as Record<Label, number>, names = {} as Record<Label, string>, loans: NonNullable<DebateInput["loans"]> = {};
   found.forEach((id, i) => {
     const l = labels[i], r = rowById.get(id)!, x = extraById.get(id), item = d.items.find((it) => it.complex_id === id);
     const st = r.nearest_station_name ? station.get(r.nearest_station_name) : undefined;
@@ -117,7 +119,7 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
     const ds = dealsOf(id), since3 = monthsAgo(ctx.today, 3);
     const perM2 = median(ds.map((t) => t.deal_amount / t.exclusive_area));
     const status = item?.redevelopment.status;
-    idsBy[l] = id; names[l] = r.name; fitScore[l] = item?.fit?.score ?? undefined;
+    idsBy[l] = id; names[l] = r.name; loans[l] = loan; fitScore[l] = item?.fit?.score ?? undefined;
     trend[l] = priceTrend(ds.filter((t) => t.deal_date >= since3).map((t) => t.deal_amount), ds.map((t) => t.deal_amount));
     values[l] = {
       station_daily_riders: st?.riders ?? null, nearest_station_m: r.nearest_station_m, station_lines: st?.lines ?? null,
@@ -140,7 +142,7 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
     purpose: w === "live" || w === "invest" || w === "both" ? w : null, redevelopmentInterest: l.redevelopmentInterest,
   });
   return {
-    labels, ids: idsBy, names, values, weights, fitScore, trend, rate: { avg: rate, count: products.length },
+    labels, ids: idsBy, names, values, weights, fitScore, trend, loans, rate: { avg: rate, count: products.length },
     asOf: { ...cmp.as_of, ...(budget?.as_of ?? {}), ...Object.fromEntries((must(fresh) ?? []).map((f) => [f.dataset, f.as_of])) },
   };
 }

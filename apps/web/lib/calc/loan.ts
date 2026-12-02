@@ -14,6 +14,19 @@ export function monthlyPayment(
   return Math.round(principal * paymentFactor(annualRatePct, termYears));
 }
 
+/**
+ * 상품 하나로 단지별 필요한 대출을 받을 때의 월 상환액 범위(최저~최고 금리).
+ * 상품 대출액(1단계 대출 가능액·상품 한도 중 작은 값)을 넘는 부분은 계산하지 않고 capped로 알린다.
+ */
+export function productPaymentFor(
+  loanNeeded: number,
+  p: { loanAmount: number; rateMin: number | null; rateMax: number | null; termYears: number },
+): { min: number | null; max: number | null; capped: boolean } {
+  const principal = Math.min(Math.max(0, loanNeeded), p.loanAmount);
+  const m = (r: number | null) => (r === null ? null : monthlyPayment(principal, r, p.termYears));
+  return { min: m(p.rateMin), max: m(p.rateMax), capped: loanNeeded > p.loanAmount };
+}
+
 /** DSR 한도 안에서 가능한 최대 원금. 소득 0·기존 상환액 초과 시 0(음수 없음). */
 export function maxPrincipalByDsr(p: {
   annualIncome: number;
