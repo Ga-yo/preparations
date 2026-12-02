@@ -38,7 +38,8 @@ export function RangeOrAny({ name, label, min, max, step, unit, ticks, value, an
           </div>
         </div>
       </div>
-      {children}
+      {/* 상관없음이면 우선순위를 고를 이유가 없다. '선호'가 켜져 보이면 조건이 걸린 것처럼 읽힌다(숨겨도 값은 보내고 서버가 무시한다) */}
+      <div className={off ? "[&>[role=radiogroup]]:hidden" : ""}>{children}</div>
     </div>
   );
 }
