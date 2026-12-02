@@ -3,7 +3,7 @@ import { fakeDb } from "@/lib/agent/fake-db";
 import { resolveStage2Regions, stage2Schema } from "./actions";
 
 // subway_station_match: 이름 후보 중 있는 역과 같은 이름 역들끼리의 최대 거리(m)
-const STATIONS: Record<string, number> = { 강남: 0, 서울역: 120, 양평: 53_425 };
+const STATIONS: Record<string, number> = { 강남: 0, 서울역: 120, 양평: 53_425, "광화문(세종문화회관)": 0 };
 const db = fakeDb({
   capital_sigungu: [{ sigungu_code: "11680" }, { sigungu_code: "11140" }],
   regions: [
@@ -71,6 +71,9 @@ describe("직장·주요 이동 지역에 지하철역 입력", () => {
     for (const n of ["강남역", "강남", " 강남역 "]) {
       expect(await commute(n)).toEqual({ ok: true, region_codes: [], commute_region_code: null, commute_station: "강남" });
     }
+  });
+  test("광화문은 역 데이터에 '광화문(세종문화회관)'으로 있어 별칭으로 찾는다(2단계 버튼)", async () => {
+    for (const n of ["광화문역", "광화문"]) expect(await commute(n)).toMatchObject({ ok: true, commute_station: "광화문(세종문화회관)" });
   });
   test("서울역은 이름에 '역'이 붙은 채 저장돼 있다", async () => {
     expect(await commute("서울역")).toMatchObject({ ok: true, commute_station: "서울역" });
