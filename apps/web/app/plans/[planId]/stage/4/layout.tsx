@@ -18,7 +18,7 @@ import { ScrollTopOnEnter } from "./_components/ScrollTopOnEnter";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
-type SearchData = { candidates: RankedComplex[]; total: number; blocking?: string[]; criteria: { months: number } } | { error: string };
+type SearchData = { candidates: RankedComplex[]; total: number; within_budget?: number | null; blocking?: string[]; criteria: { months: number } } | { error: string };
 
 // 후보 목록은 layout에 둔다: 주소의 ?complex=만 바뀌면 layout은 다시 그리지 않아, 단지를 골라도 검색을 다시 하지 않는다
 export default async function Stage4Layout({ children, params }: { children: ReactNode; params: Promise<{ planId: string }> }) {
@@ -101,7 +101,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
             ) : (
               <>
                 {search?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {search.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
-                <Stage4Views planId={planId} total={data.total} months={data.criteria.months} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
+                <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} months={data.criteria.months} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
                   list={<CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />} />
                 {!!search?.notices?.filter((n) => NOTICES[n]).length && (
                   <ul className="list-disc space-y-1 pl-5 text-xs text-chb-muted">
