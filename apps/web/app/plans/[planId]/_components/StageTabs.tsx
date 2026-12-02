@@ -12,7 +12,7 @@ export function StageTabs({ planId, current }: { planId: string; current: number
   const onReport = current === "report";
   return (
     <header className="sticky top-0 z-20 border-b border-chb-line bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 md:gap-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-4 py-3 sm:gap-3 sm:px-6 md:gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-black tracking-tight">
           <span aria-hidden="true" className="size-2.5 rounded-full bg-chb-accent" />채비
         </Link>

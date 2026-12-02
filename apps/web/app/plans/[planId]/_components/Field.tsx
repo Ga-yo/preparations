@@ -61,13 +61,14 @@ export function ScaleChoice({ name, legend, value, tip }: { name: string; legend
       <legend className={labelClass}>{legend}</legend>
       {/* 375px 화면에서 gap-2면 줄이 카드보다 넓어져 페이지가 옆으로 밀린다(동그라미 44px는 터치 크기라 유지) */}
       <div className="flex items-center gap-1 sm:gap-2">
-        <span className="text-sm text-chb-muted">낮음</span>
+        {/* 320px 화면에서는 글자까지 들어가면 페이지가 옆으로 밀려 글자만 화면 읽기용으로 남긴다 */}
+        <span className="text-sm text-chb-muted max-[359px]:sr-only">낮음</span>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-chb-line bg-white font-bold transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-accent has-checked:text-white has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
             <input type="radio" name={name} value={n} defaultChecked={value === n} className="sr-only" />{n}
           </label>
         ))}
-        <span className="text-sm text-chb-muted">높음</span>
+        <span className="text-sm text-chb-muted max-[359px]:sr-only">높음</span>
       </div>
       {tip}
     </fieldset>
