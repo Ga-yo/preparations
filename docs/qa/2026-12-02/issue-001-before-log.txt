@@ -1,0 +1,16 @@
+63:⨯ Error: new row for relation "condition_sets" violates check constraint "condition_sets_station_distance_max_m_check"
+77:[browser] Uncaught Error: new row for relation "condition_sets" violates check constraint "condition_sets_station_distance_max_m_check"
+⨯ Error: new row for relation "condition_sets" violates check constraint "condition_sets_station_distance_max_m_check"
+    at saveStage3Conditions (app/plans/[planId]/stage/3/actions.ts:87:20)
+    at async save (app/plans/[planId]/stage/3/page.tsx:51:15)
+  85 |   const { error } = await supabase.from("condition_sets").insert(stage3Row(latest, parsed.data, planId, user.id));
+  86 |   if (error && ["23503", "42501"].includes(error.code)) return { ok: false, fieldErrors: { plan: ["not_found"] } };
+> 87 |   if (error) throw new Error(error.message);
+     |                    ^
+  88 |   const { error: stageError } = await supabase.from("plans").update({ current_stage: 3 }).eq("id", planId).lt("current_stage", 3);
+  89 |   if (stageError) throw new Error(stageError.message);
+  90 |   return { ok: true }; {
+  digest: '1496768205'
+}
+ POST /plans/b6d6add1-c209-4124-843b-df6c63e9b6e4/stage/3 500 in 2.0s (next.js: 38ms, proxy.ts: 15ms, generate-params: 2ms, application-code: 1970ms)
+[browser] Uncaught Error: new row for relation "condition_sets" violates check constraint "condition_sets_station_distance_max_m_check"
