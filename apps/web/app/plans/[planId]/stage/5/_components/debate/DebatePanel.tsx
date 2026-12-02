@@ -82,7 +82,7 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
           {!result ? (
             <div className="space-y-5 rounded-3xl border border-chb-line bg-white p-6">
               <h3 className="text-xl font-bold text-chb-ink">전문가별 발언권</h3>
-              <p className="text-sm text-chb-muted">2·3단계에서 중요하다고 고른 만큼 발언권을 줘요. 예산도 3단계 가격 조건의 우선순위로 정해요.</p>
+              <p className="text-sm text-chb-muted">1~3단계에서 고른 구매 목적·중요도·정비사업 관심만큼 발언권을 줘요. 예산 전문가는 늘 보통 발언권이에요.</p>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {EXPERTS.map((e) => (
                   <li key={e} className="flex flex-col items-center gap-2 rounded-2xl bg-chb-soft2 p-3 text-center">
@@ -93,7 +93,7 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
                   </li>
                 ))}
               </ul>
-              <Link href={`/plans/${planId}/stage/3`} className="inline-block text-sm font-semibold text-chb-accent hover:underline">우선순위 바꾸기 →</Link>
+              <Link href={`/plans/${planId}/stage/2`} className="inline-block text-sm font-semibold text-chb-accent hover:underline">2단계에서 중요도 바꾸기 →</Link>
               <ol className="space-y-2 rounded-2xl bg-chb-soft2 p-4 text-sm text-chb-ink">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
               <button type="button" onClick={() => start(false)} disabled={running || remaining === 0}
                 className="w-full rounded-full bg-chb-accent py-4 text-lg font-bold text-white shadow-[0_12px_30px_-12px_rgba(46,125,91,0.7)] transition hover:bg-chb-accent/90 disabled:opacity-60">
