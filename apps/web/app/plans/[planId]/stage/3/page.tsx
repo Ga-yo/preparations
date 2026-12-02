@@ -122,8 +122,8 @@ export default async function Stage3({
             </Section>
             <Section n={4} heading="교통·교육 조건" desc="단지에서 직선거리로 따져요. 실제 걷는 거리는 더 길어요.">
               {([["station_distance_max", "지하철역까지", c?.station_distance_max_m], ["elementary_distance_max", "초등학교까지", c?.elementary_distance_max_m]] as const).map(([key, label, v]) => (
-                <RangeOrAny key={key} name={`${key}_m`} label={label} unit="m 이내" min={0} max={2000} step={100} value={v ?? null}
-                  ticks={[0, 500, 1000, 1500, 2000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}m` }))}>
+                <RangeOrAny key={key} name={`${key}_m`} label={label} unit="m 이내" min={100} max={2000} step={100} value={v ?? null}
+                  ticks={[100, 500, 1000, 1500, 2000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}m` }))}>
                   {prio(key)}
                   {tip(`${key}_m`)}
                 </RangeOrAny>
