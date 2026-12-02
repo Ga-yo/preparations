@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { computeBudget, eligibleProducts, type BudgetInput } from "./budget";
+import { computeBudget, costsAt, eligibleProducts, type BudgetInput } from "./budget";
 import type { LoanProduct, LoanRule } from "./types";
 
 const rule = (rule_type: string, value: number, o: Partial<LoanRule> = {}): LoanRule => ({
@@ -127,4 +127,13 @@ test("기존 부채가 있는데 연 상환액이 없으면 debt_payment_missing
 test("대출 0원이면 상품 목록은 비고, 대출이 있으면 rateType을 담는다", () => {
   expect(computeBudget({ ...input, annualIncome: null }).products).toEqual([]);
   expect(computeBudget(input).products[0]!.rateType).toBe("variable");
+});
+
+test("취득세 예상 구간: 예산 최소 가격(높은 금리)~최대 가격(낮은 금리)에서의 취득세", () => {
+  const wide = { ...input, products: [product({ rate_min: 3, rate_max: 8 })] };
+  const r = computeBudget(wide);
+  expect(r.maxRatePrice).toBeLessThan(r.minRatePrice); // 픽스처가 금리 차이로 두 예산을 갈라야 구간 검증이 의미 있다
+  expect(r.taxRange.low).toBe(costsAt(wide, r.maxRatePrice).acquisitionTax);
+  expect(r.taxRange.high).toBe(costsAt(wide, r.minRatePrice).acquisitionTax);
+  expect(r.taxRange.low).toBeLessThanOrEqual(r.taxRange.high);
 });

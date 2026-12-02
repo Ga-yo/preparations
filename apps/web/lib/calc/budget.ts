@@ -47,6 +47,7 @@ export type BudgetResult = {
   maxRateLoan: number; // maxRatePrice(가장 높은 금리 기준)에서의 대출 가능액. loan은 minRatePrice 기준
   ownFunds: number;
   costs: { acquisitionTax: number; brokerage: number; total: number };
+  taxRange: { low: number; high: number }; // 예산 최소 가격(높은 금리)~최대 가격(낮은 금리)에서의 취득세
   products: Array<{
     productId: number;
     provider: string;
@@ -186,6 +187,7 @@ export function computeBudget(input: BudgetInput): BudgetResult {
     maxRateLoan: hi.loan.amount,
     ownFunds,
     costs: lo.costs,
+    taxRange: { low: hi.costs.acquisitionTax, high: lo.costs.acquisitionTax },
     products: lo.loan.amount === 0 ? [] : lo.elig.map(toProduct),
     diagnoses: [...diagnoses],
     ruleSources: [...new Set(lo.used.map((r) => r.source))],

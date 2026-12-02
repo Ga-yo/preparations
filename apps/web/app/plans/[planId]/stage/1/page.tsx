@@ -19,7 +19,7 @@ const LABELS: Record<string, string> = {
   purpose: "구매 목적", timeline: "구매 희망 시기", cash_assets: "보유 현금·자기자본", annual_income: "연 소득",
   has_debt: "기존 대출·부채 보유 여부", existing_debt: "기존 대출·부채 총액",
   existing_debt_annual_payment: "기존 대출 연간 원리금 상환액(부채가 있으면 필수)",
-  extra_funds: "추가 가용 자금", owned_house_count: "보유 주택 수", plan: "계획(접근 권한 없음 또는 존재하지 않음)",
+  extra_funds: "추가 가용 자금", owned_house_count: "보유 주택 수", selling_existing_home: "갈아타기 여부", plan: "계획(접근 권한 없음 또는 존재하지 않음)",
 };
 // 요청마다 쿠키·DB로 렌더하는 페이지: cacheComponents 프리렌더 대신 요청 시 렌더
 export const instant = false;
@@ -86,9 +86,9 @@ export default async function Stage1({
           <p className="-mt-4 text-lg text-chb-muted">입력한 내용으로 무리 없는 예산을 계산하고, 받을 수 있는 대출을 찾아 드려요.</p>
           <Section n={1} heading="주택 구매 목적" desc="목적과 시기에 따라 맞는 대출과 준비 일정이 달라져요.">
             <ChoiceCards name="purpose" legend="구매 목적" value={p?.purpose} cols="sm:grid-cols-3" tip={tip("purpose")} options={[
-              ["live", "실거주", "내가 직접 살 집이에요"],
-              ["invest", "투자", "임대나 시세 차익이 목적이에요"],
-              ["both", "실거주 및 투자", "살면서 시세도 기대해요"],
+              ["live", "실거주", "직접 거주할 편한 집을 찾고 있어요"],
+              ["invest", "투자", "당장은 불편하더라도 시세차익이 목적이에요"],
+              ["both", "실거주 및 투자", "당장은 불편하더라도 시세차익이 목적이에요"],
             ]} />
             <ChoiceCards name="timeline" legend="구매 희망 시기" value={p?.timeline} cols="grid-cols-2 sm:grid-cols-4" tip={tip("timeline")} options={[
               ["6m", "6개월 이내"], ["1y", "1년 이내"], ["2_3y", "2~3년 이내"], ["undecided", "미정"],
@@ -98,13 +98,14 @@ export default async function Stage1({
             <div className="grid gap-6 sm:grid-cols-2">
               {money("cash_assets", "보유 현금·자기자본", p?.cash_assets)}
               {money("annual_income", "연 소득", p?.annual_income, "세전")}
-              {money("extra_funds", "추가 가용 자금", p?.extra_funds)}
+              {money("extra_funds", "추가 가용 자금", p?.extra_funds, "선택")}
               <div>
                 <label htmlFor="owned_house_count" className={labelClass}>보유 주택 수</label>
                 <input id="owned_house_count" name="owned_house_count" type="number" min={0} step={1} defaultValue={p?.owned_house_count ?? 0} className={inputClass} />
                 {tip("owned_house_count")}
               </div>
             </div>
+            {checkbox("selling_existing_home", "신규 매수 시 처분 예정입니다(갈아타기)", p?.selling_existing_home)}
             {checkbox("income_is_combined", "연 소득은 부부 합산 소득입니다", p?.income_is_combined)}
             {/* 체크할 때만 부채 입력칸을 보여 준다. 체크 안 하면 서버가 0으로 저장한다 */}
             <div className="group/debt space-y-6">
