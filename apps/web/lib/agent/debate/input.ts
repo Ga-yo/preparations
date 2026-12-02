@@ -147,15 +147,21 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
 }
 
 const BETTER: Partial<Record<MetricKey, string>> = { over_budget: "초과하지 않을수록", quadrant: "2사분면일수록", redevelopment: "정비구역일수록" };
+// 0/1 지표는 순위만으로는 "모두 초과"와 "모두 예산 안"을 구분할 수 없어 상태 글자를 함께 보낸다([0일 때, 1일 때])
+const STATE: Partial<Record<MetricKey, [string, string]>> = { over_budget: ["예산 안", "초과"], quadrant: ["2사분면 아님", "2사분면"], redevelopment: ["정비구역 아님", "정비구역"] };
 
 // AI에 보내는 데이터 조각: 순위와 차이 정도만. 값·이름·주소는 넣지 않는다(원칙 1·9)
 export function sliceFor(expert: ExpertId, input: DebateInput) {
-  const metrics: Record<string, { label: string; better: string; rank: Partial<Record<Label, number>>; gap: string }> = {};
+  const metrics: Record<string, { label: string; better: string; rank: Partial<Record<Label, number>>; gap: string; state?: Partial<Record<Label, string>> }> = {};
   const missing: string[] = [];
   for (const m of METRIC_KEYS.filter((k) => METRICS[k].expert === expert)) {
     const { label, better } = METRICS[m];
     const r = rankSlice(input.values, input.labels, m);
-    if (r) metrics[m] = { label, better: BETTER[m] ?? (better === "high" ? "높을수록" : "낮을수록"), rank: r.rank, gap: r.gap };
+    const st = STATE[m];
+    if (r) metrics[m] = {
+      label, better: BETTER[m] ?? (better === "high" ? "높을수록" : "낮을수록"), rank: r.rank, gap: r.gap,
+      ...(st && { state: Object.fromEntries(Object.keys(r.rank).map((l) => [l, st[input.values[l as Label]?.[m] ? 1 : 0]])) }),
+    };
     for (const l of input.labels) if (r?.rank[l] === undefined) missing.push(`${l}의 ${label}(데이터 없음)`);
   }
   return { complexes: input.labels, metrics, missing };

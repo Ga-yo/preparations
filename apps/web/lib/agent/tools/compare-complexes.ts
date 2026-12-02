@@ -11,14 +11,22 @@ import { budgetInput, DEFAULT_AREA_M2, loadBudgetData } from "./get-budget";
 export const compareComplexesTool = defineTool({
   name: "compare_complexes",
   description:
-    "관심 단지 2~4개를 결정론적으로 비교한다. 단지별 적합도(fit), 중위가에 살 때 부대비용(costs: 취득세·중개보수, 1단계 미저장이면 null), 위험 요소 코드(risks), 최저가 대비 가격 차이(price_gap_from_min), 예산 대비 비율(budget_ratio), 지표별 유리한 단지(best), 정비사업 정보(redevelopment)를 돌려준다. 현재 조건 밖 단지는 fit이 null이다.",
-  schema: z.object({ complex_ids: z.array(z.number().int().positive()).min(1).max(4) }),
+    "관심 단지 2~4개를 결정론적으로 비교한다. complex_ids를 비우면 사용자가 저장한 관심 단지(최대 4곳)를 비교한다. 단지별 적합도(fit), 중위가에 살 때 부대비용(costs: 취득세·중개보수, 1단계 미저장이면 null), 위험 요소 코드(risks), 최저가 대비 가격 차이(price_gap_from_min), 예산 대비 비율(budget_ratio), 지표별 유리한 단지(best), 정비사업 정보(redevelopment)를 돌려준다. 현재 조건 밖 단지는 fit이 null이다.",
+  schema: z.object({ complex_ids: z.array(z.number().int().positive()).min(1).max(4).optional() }),
   async run(args, ctx: ToolContext): Promise<ToolResult> {
     const l = await loadConditionContext(ctx);
     if ("error" in l) return { data: { error: l.error }, as_of: {} };
-    return compareWith(l, args.complex_ids, ctx);
+    return compareWith(l, args.complex_ids ?? await favoriteIds(ctx), ctx);
   },
 });
+
+// 에이전트는 관심 단지 id를 따로 받지 않는다(5단계 AI 점검). 5단계 화면처럼 앞의 4곳만
+async function favoriteIds(ctx: ToolContext): Promise<number[]> {
+  const { data, error } = await ctx.supabase.from("candidates").select("complex_id, condition_sets!inner(plan_id)")
+    .eq("condition_sets.plan_id", ctx.planId).eq("is_favorite", true);
+  if (error) throw new Error(error.message);
+  return [...new Set((data ?? []).map((r) => r.complex_id))].slice(0, 4);
+}
 
 // 토론 입력(lib/agent/debate/input.ts)이 같은 조건 컨텍스트로 다시 쓴다
 export async function compareWith(l: ConditionContext, complexIds: number[], ctx: ToolContext): Promise<ToolResult> {

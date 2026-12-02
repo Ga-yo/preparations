@@ -19,6 +19,9 @@ import { ERROR_COPY } from "./_components/debate/copy";
 import { commuteForPlan } from "../../commute-target";
 import { nearestPois } from "../../nearest-pois";
 import { CompareTable, type CompareData } from "./_components/CompareTable";
+import { ShowAfter } from "./_components/ShowAfter";
+
+const DEBATE_END = "debate-end"; // 떠 있는 리포트 바는 토론을 지나간 뒤에 보인다(토론 시작 버튼을 가리지 않게)
 
 // 요청마다 쿠키·DB로 렌더하는 페이지: cacheComponents 프리렌더 대신 요청 시 렌더
 export const instant = false;
@@ -67,6 +70,16 @@ export default async function Stage5({
   const stage = (n: number) => <Link href={`/plans/${planId}/stage/${n}`} className="font-semibold text-chb-accent hover:underline">{n}단계</Link>;
   const box = "rounded-3xl border border-chb-line bg-white p-6 text-chb-muted";
   const compared = data && !("error" in data) ? data.items.length : 0;
+  const reportBar = (
+    <Link href={`/plans/${planId}/report`}
+      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5">
+      <span>
+        <span className="block text-xs text-white/70">비교를 마쳤다면</span>
+        <span className="block text-lg font-bold">구매 검토 리포트 만들기</span>
+      </span>
+      <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">→</span>
+    </Link>
+  );
   const tipPicks = stageTipPicks(planId, 5).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
   return (
     <TipPicks value={tipPicks}>
@@ -115,6 +128,7 @@ export default async function Stage5({
             ) : (
               <>
                 {data.debate && <DebatePanel key={ids.join(",")} planId={planId} input={data.debate} saved={savedDebate} used={used} />}
+                {data.debate && <span id={DEBATE_END} aria-hidden="true" className="block" />}
                 <h2 className="pt-4 font-display text-2xl font-black tracking-tight text-chb-ink">항목별 비교</h2>
                 {compare?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {compare.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
                 <CompareTable planId={planId} data={data} tips={tips ?? []} commute={commute} nearest={nearest} />
@@ -188,14 +202,7 @@ export default async function Stage5({
       </main>
       <AssistantPanel planId={planId} stage={5} />
       <div className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2">
-        <Link href={`/plans/${planId}/report`}
-          className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5">
-          <span>
-            <span className="block text-xs text-white/70">비교를 마쳤다면</span>
-            <span className="block text-lg font-bold">구매 검토 리포트 만들기</span>
-          </span>
-          <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">→</span>
-        </Link>
+        {data && !("error" in data) && data.debate ? <ShowAfter targetId={DEBATE_END}>{reportBar}</ShowAfter> : reportBar}
       </div>
     </div>
     </TipPicks>

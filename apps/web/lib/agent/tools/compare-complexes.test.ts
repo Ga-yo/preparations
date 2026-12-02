@@ -119,3 +119,13 @@ test("costs at each complex median price, null without price", async () => {
   expect(two.complex_id).toBe(2);
   expect(two.costs).toBeNull();
 });
+
+// Regression: ISSUE-005 — 5단계 AI 점검은 관심 단지 id를 모르는 채로 compare_complexes를 불러 "관심 단지가 없다"고 답했다
+// Found by /qa on 2026-12-02
+// Report: .gstack/qa-reports/run-20261202T155110Z/qa-report-localhost-2026-12-02.md
+test("complex_ids를 비우면 이 계획의 관심 단지(최대 4곳)를 비교한다", async () => {
+  const fav = (complex_id: number, is_favorite = true) => ({ complex_id, is_favorite, "condition_sets.plan_id": "p1" });
+  const { ctx } = mk({ rows: [complex(1), complex(2, 1200), complex(3)], tables: { candidates: [fav(1), fav(2), fav(3, false), { ...fav(3), "condition_sets.plan_id": "other" }] } });
+  const d = (await compareComplexesTool.run({}, ctx)).data as Data;
+  expect(items(d).map((i) => i.complex_id)).toEqual([1, 2]);
+});

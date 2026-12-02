@@ -84,7 +84,7 @@ export default async function Stage3({
           id={FORM_ID} submitLabel="저장하고 조건 점검" progress={<StageProgress key={`${c?.id ?? "new"}-${prefill?.key ?? ""}`} formId={FORM_ID} stage={3} areaText={areaText} />} title="3단계. 주택 선택 기준" labels={LABELS} action={save}
           result={<ConditionCheckCard result={check} flat />} resultKey={c?.id} resultLabel={resultLabel}
           resultTitle="조건 점검 결과" resultCaption="조건 점검 보기"
-          next={{ href: `/plans/${planId}/stage/4`, label: "4단계로 →" }}
+          next={{ href: `/plans/${planId}/stage/4`, label: "4단계" }}
           pendingText="저장하고 조건을 점검하는 중이에요…"
         >
           <p className="-mt-4 text-lg text-chb-muted">조건마다 필수·선호·상관없음을 고르세요. 필수 조건끼리 부딪히면 점검 결과에서 알려 드려요.</p>

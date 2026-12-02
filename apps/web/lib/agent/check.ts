@@ -11,7 +11,7 @@ export const STAGE_GOALS: Record<number, string> = {
   2: "희망 지역과 생활 조건. get_region_prices로 희망 지역(없으면 출퇴근 지역 시·도) 시세와 예산 적합성(affordable)을 확인하세요. 거래가 적은 지역(low_sample)도 짚으세요.",
   3: "주택 조건. check_conditions로 조건 충돌(conflicts)과 예산 대비 최고가를 확인하고, 후보가 적으면 compare_condition_changes나 blocking 조건을 근거로 어떤 조건의 우선순위를 '선호'로 바꾸면 좋은지 제안하세요. 데이터가 없어 거르지 못하는 조건도 알리세요.",
   4: "후보 탐색. search_complexes로 후보 수, 예산 안 후보, 맞지 않는 조건(fit.unmet·missing)을 확인하세요. 후보가 없으면 3단계 조건 조정을 안내하세요.",
-  5: "비교와 구매 판단. compare_complexes로 관심 단지의 예산 적합성·위험(risks)·지표별 유리한 단지(best)를 정리하고 계약 전 확인할 점을 get_tip으로 덧붙이세요. 어느 단지를 사라고 정하지 마세요.",
+  5: "비교와 구매 판단. compare_complexes를 complex_ids 없이 불러 저장된 관심 단지의 예산 적합성·위험(risks)·지표별 유리한 단지(best)를 정리하고 계약 전 확인할 점을 get_tip으로 덧붙이세요. 어느 단지를 사라고 정하지 마세요.",
 };
 
 const CHECK_PROMPT = `

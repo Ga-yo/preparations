@@ -46,4 +46,12 @@ describe("sliceFor", () => {
     for (const raw of ["42000", "30000", "350", "600", "한빛", "역삼동", "역1"]) expect(json).not.toContain(raw);
     expect(s.missing).toContain("C의 가까운 역 하루 승하차(데이터 없음)");
   });
+
+  // Regression: ISSUE-004 — 셋 다 대출 가능액 초과면 순위가 모두 1이라 AI가 "모두 초과하지 않아요"라고 썼다
+  it("0/1 지표는 순위와 함께 상태를 담는다", async () => {
+    const d = (await loadDebateInput(db().ctx, [1, 2, 3])) as DebateInput;
+    const s = sliceFor("budget", { ...d, values: { A: { over_budget: 1 }, B: { over_budget: 1 }, C: { over_budget: 0 } } });
+    expect(s.metrics.over_budget).toMatchObject({ rank: { A: 2, B: 2, C: 1 }, state: { A: "초과", B: "초과", C: "예산 안" } });
+    expect(s.metrics.monthly_payment).toBeUndefined();
+  });
 });
