@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { detailForPlan } from "./actions";
 import { ComplexDetail } from "./_components/ComplexDetail";
 import { DetailSkeleton } from "./_components/DetailSkeleton";
+import { ScrollToDetail } from "./_components/ScrollTopOnEnter";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
@@ -35,8 +36,12 @@ export default async function Stage4Detail({
     return <p className="rounded-3xl border border-chb-line bg-white p-6 text-center text-chb-muted">왼쪽에서 단지를 누르면<br />실거래·주변 시설·정비사업 같은 상세가 여기 보여요.</p>;
   }
   return (
-    <Suspense key={parsed.data} fallback={<DetailSkeleton />}>
-      <DetailSection planId={planId} complexId={parsed.data} />
-    </Suspense>
+    <>
+      <div id="detail-anchor" className="scroll-mt-20" />
+      <Suspense key={parsed.data} fallback={<><ScrollToDetail /><DetailSkeleton /></>}>
+        <ScrollToDetail />
+        <DetailSection planId={planId} complexId={parsed.data} />
+      </Suspense>
+    </>
   );
 }
