@@ -14,6 +14,7 @@ import { enterStage5 } from "../5/actions";
 import { CandidateList, candidateItems } from "./_components/CandidateList";
 import { CompareBar, FavoriteError, FavoritesProvider, type Fav } from "./_components/Favorites";
 import { Stage4Views } from "./_components/ViewToggle";
+import { ScrollTopOnEnter } from "./_components/ScrollTopOnEnter";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
@@ -79,6 +80,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
     <TipPicks value={tipPicks}>
     <FavoritesProvider initial={favorites} save={save}>
       <div className="flex-1 bg-chb-soft2 pb-28">
+        <ScrollTopOnEnter />
         <StageTabs planId={planId} current={4} />
         <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_440px]">
           <section className="min-w-0 space-y-4" aria-label="후보 단지">

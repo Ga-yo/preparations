@@ -28,20 +28,20 @@ export async function loadConditionContext(ctx: ToolContext, offset = 0): Promis
   if (error) throw new Error(error.message);
   if (!c?.region_codes?.length) return { error: "region_required" };
   const conditions: Conditions = {
-    housing_types: c.housing_types, price_min: c.price_min, price_max: c.price_max,
+    // 희망 가격·층·향 칸은 3단계에서 뺐다(2026-12-02). DB에 남은 예전 값은 읽지 않는다
+    housing_types: c.housing_types,
     area_min: c.area_min, area_max: widenAreaMax(c.area_max), approval_year_min: c.approval_year_min,
     household_count_min: c.household_count_min, parking_per_household_min: c.parking_per_household_min,
     floor_area_ratio_max: c.floor_area_ratio_max,
     station_distance_max_m: c.station_distance_max_m, elementary_distance_max_m: c.elementary_distance_max_m,
-    rooms_min: c.rooms_min, baths_min: c.baths_min, floor_pref: c.floor_pref, direction_pref: c.direction_pref,
+    rooms_min: c.rooms_min, baths_min: c.baths_min,
     priorities: (c.priorities ?? {}) as Conditions["priorities"],
   };
   const prefs: LifePrefs = {
     uses_transit: c.uses_transit ?? null, school_importance: c.school_importance ?? null, infra_importance: c.infra_importance ?? null,
     parking_required: c.parking_required ?? null,
   };
-  const stage3Empty = !conditions.housing_types.length && [conditions.price_min, conditions.price_max,
-    conditions.area_min, conditions.area_max, conditions.approval_year_min, conditions.household_count_min,
+  const stage3Empty = !conditions.housing_types.length && [conditions.area_min, conditions.area_max, conditions.approval_year_min, conditions.household_count_min,
     conditions.parking_per_household_min, conditions.floor_area_ratio_max,
     conditions.station_distance_max_m, conditions.elementary_distance_max_m].every((v) => v === null);
   if (stage3Empty) return { error: "conditions_required" };

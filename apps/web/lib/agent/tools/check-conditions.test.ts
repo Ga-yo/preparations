@@ -14,10 +14,10 @@ test("저장된 지역·면적으로 RPC 호출, must 필터 결과와 as_of", a
   expect(r.as_of).toMatchObject({ "complexes:building_ledger": "2026-11-02", "transactions:apartment": "2026-11-07" });
 });
 
-test("지역별 예산은 get_region_prices 결과에서 온다(예산 초과 충돌)", async () => {
+test("예전에 저장한 희망 최고가는 예산 초과 충돌을 내지 않는다(3단계에서 뺌)", async () => {
   const { ctx } = mk({ sets: [saved({ price_max: 9_000_000_000 })] });
   const d = (await checkConditions.run({}, ctx)).data as Data;
-  expect(d.conflicts.map((c) => c.code)).toContain("price_max_over_budget");
+  expect(d.conflicts.map((c) => c.code)).not.toContain("price_max_over_budget");
 });
 
 test("3,001행이면 truncated, 3,000행만 분석", async () => {

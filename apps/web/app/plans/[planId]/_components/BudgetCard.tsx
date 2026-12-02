@@ -81,14 +81,14 @@ export function BudgetCard({ result, flat = false, income, detail = false }: { r
             <div>
               <p className="font-semibold">부대비용: 총 {formatWon(data.costs.total)}</p>
               <ul className="list-disc pl-5">
-                <li>취득세 {formatWon(data.costs.acquisitionTax)}</li>
+                <li>취득세 {formatWon(data.costs.acquisitionTax)} (예산 범위 안에서 {taxRangeText(data.taxRange)})</li>
                 <li>중개보수 {formatWon(data.costs.brokerage)}</li>
               </ul>
               <p className="text-chb-muted">중개보수는 상한 요율 기준, 부가세 별도입니다.</p>
             </div>
           ) : (
-            // 예산 계산식이 부대비용을 빼므로 총액은 남긴다. 후보별 내역은 5단계 비교표
-            <p className="text-chb-muted">취득세·중개보수 등 부대비용 약 {formatWon(data.costs.total)}을 빼고 계산했어요. 단지별 금액은 5단계 비교에서 볼 수 있어요.</p>
+            // 예산 계산식이 부대비용을 남겨 두므로 그 사실과 취득세 구간을 함께 보인다. 후보별 내역은 5단계 비교표
+            <p className="text-chb-muted">취득세 예상 {taxRangeText(data.taxRange)}이에요. 예산은 취득세·중개보수를 낼 돈을 남기고 계산했어요. 단지별 금액은 5단계 비교에서 볼 수 있어요.</p>
           )}
           <Diagnoses list={data.diagnoses.filter((d) => d !== "region_unspecified")} detail={detail} />
           </div>
@@ -125,6 +125,9 @@ function Diagnoses({ list, detail }: { list: Diagnosis[]; detail: boolean }) {
 }
 
 type Budget = Exclude<Data, { error: string }>;
+// 예전 응답(taxRange 없음)도 그릴 수 있게 비면 빈 문자열 대신 단일 값으로
+const taxRangeText = (r: Budget["taxRange"] | undefined) =>
+  !r ? "-" : r.low === r.high ? formatWon(r.low) : `${formatWon(r.low)}~${formatWon(r.high)}`;
 const loanText = (n: number) => (n > 0 ? <>대출 <span className="whitespace-nowrap">{formatWon(n)}</span></> : "대출 없이 내 돈으로만");
 
 // 두 금리 조건의 예산을 나란히: 안정 = 가장 높은 금리 기준(maxRatePrice), 최대 = 가장 낮은 금리 기준(minRatePrice)

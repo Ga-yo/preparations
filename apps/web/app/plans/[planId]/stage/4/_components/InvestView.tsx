@@ -7,6 +7,7 @@ import type { GroupKey } from "@/lib/calc/quadrant";
 import { formatWon } from "../../../_components/format";
 import { COMPLEX_COLOR, InvestMap, type FavLabel } from "../../../_components/InvestMap";
 import type { InvestGroup, InvestMap as InvestData } from "../actions";
+import { FavoriteButton } from "./FavoriteButton";
 import { useFavorites } from "./Favorites";
 
 const GROUP: Record<GroupKey, { title: string; note?: string }> = {
@@ -23,9 +24,9 @@ const href = (planId: string, id: number) => `/plans/${planId}/stage/4?complex=$
 function Card({ x, planId, fav, on }: { x: RankedComplex; planId: string; fav?: FavLabel; on: boolean }) {
   const color = fav ? COMPLEX_COLOR[fav] : undefined;
   return (
-    <li>
+    <li className="relative">
       <Link href={href(planId, x.complex_id)} aria-current={on || undefined}
-        className={`flex flex-col gap-1.5 rounded-2xl border bg-white p-4 transition hover:border-chb-accent ${on ? "border-2 border-chb-ink bg-chb-soft2" : x.semi_industrial ? "border-chb-accent" : "border-chb-line"}`}
+        className={`flex flex-col gap-1.5 rounded-2xl border bg-white p-4 pr-16 transition hover:border-chb-accent ${on ? "border-2 border-chb-ink bg-chb-soft2" : x.semi_industrial ? "border-chb-accent" : "border-chb-line"}`}
         style={!on && color ? { borderColor: color } : undefined}>
         <span className="flex items-center gap-2">
           {fav && <span className="grid size-5 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style={{ background: color }}>{fav}</span>}
@@ -38,6 +39,8 @@ function Card({ x, planId, fav, on }: { x: RankedComplex; planId: string; fav?: 
           용적률 {x.floor_area_ratio === null ? "-" : `${Math.round(x.floor_area_ratio)}%`} · {x.household_count?.toLocaleString("ko-KR") ?? "-"}세대
         </span>
       </Link>
+      {/* 링크 안에 버튼을 넣지 않는다: 카드 오른쪽 위에 겹쳐 둔다(목록 보기와 같은 ⭐) */}
+      <div className="absolute right-3 top-3"><FavoriteButton complexId={x.complex_id} name={x.name} /></div>
     </li>
   );
 }
@@ -115,7 +118,7 @@ export function InvestView({ planId, data, loadRows }: { planId: string; data: I
           ))}
         </div>
       </div>
-      <p className="text-xs text-chb-muted">투자성 순서: 2사분면 → 3사분면 → 1사분면 → 4사분면 → 준공업지역. 같은 사분면 안에서는 용적률이 낮은 순이에요.</p>
+      <p className="text-xs text-chb-muted">용적률이 낮을수록, 재건축 시 추가로 지을 수 있는 세대가 많아 사업성이 좋아요</p>
       {data.groups.map((g) => <Group key={g.key} g={g} planId={planId} labels={labels} selected={selected} loadRows={loadRows} />)}
       <p className="text-xs text-chb-muted">재건축 가능성을 확정하는 기준은 아니에요. 안전진단·정비계획·사업성을 함께 봐야 해요.</p>
     </div>

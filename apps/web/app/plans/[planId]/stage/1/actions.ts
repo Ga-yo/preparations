@@ -27,6 +27,7 @@ export const financialProfileSchema = z.object({
   extra_funds: won,
   owned_house_count: z.string().optional().transform((s) => (s?.trim() ? Number(s) : 0)).pipe(z.number().int().min(0).max(100)),
   is_first_time: check,
+  selling_existing_home: check,
   is_newlywed: check,
   has_newborn: check,
 })

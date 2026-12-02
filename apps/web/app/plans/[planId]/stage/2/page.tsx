@@ -12,6 +12,7 @@ import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
 import { stationLabel } from "@/lib/agent/region";
+import { CommutePicker } from "./_components/CommutePicker";
 import { getRegionPricesForPlan, saveStage2Conditions } from "./actions";
 import { SigunguPicker } from "./_components/SigunguPicker";
 
@@ -112,7 +113,7 @@ export default async function Stage2({
             </Section>
             <Section n={2} heading="생활 환경" desc="출퇴근과 생활 인프라는 지역을 고를 때 가장 많이 따지는 조건이에요.">
               <div className="grid gap-6 sm:grid-cols-2">
-                {textField("commute_region_name", "직장·주요 이동 지역", commuteText, "예: 서울특별시 중구 또는 강남역")}
+                <CommutePicker defaultValue={commuteText} tip={tip("commute_region_name")} />
                 {unitField("commute_minutes_max", "희망 출퇴근 시간 (편도)", "분", c?.commute_minutes_max, 10, 180)}
               </div>
               <CheckCard name="uses_transit" text="대중교통으로 출퇴근합니다" defaultChecked={!!c?.uses_transit} tip={tip("uses_transit")} />

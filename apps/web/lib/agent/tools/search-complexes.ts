@@ -15,7 +15,7 @@ export const searchComplexes = defineTool({
   async run(args, ctx: ToolContext): Promise<ToolResult> {
     const l = await loadConditionContext(ctx);
     if ("error" in l) return { data: { error: l.error }, as_of: {} };
-    const { conflicts, notices, counts } = findConflicts(l.conditions, l.budgets, l.rows, l.truncated);
+    const { conflicts, notices, counts } = findConflicts(l.conditions, l.rows, l.truncated);
     const candidates = rankComplexes(l.conditions, l.rows, l.budgets, args.limit ?? 20, args.offset ?? 0,
       args.sort === "invest" ? { by: "invest", todayYear: Number(ctx.today.slice(0, 4)) } : { by: "fit" });
     const blocking = candidates.length

@@ -54,3 +54,12 @@ test("sort invest orders by quadrant, default keeps fit order", async () => {
   expect(ids(await searchComplexes.run({ limit: 20, sort: "invest" }, mk({ rows }).ctx))).toEqual([2, 1]);
   expect(ids(await searchComplexes.run({ limit: 20 }, mk({ rows }).ctx))).toEqual([1, 2]);
 });
+
+test("예전 희망 최고가가 단지 중앙값보다 낮아도 후보를 거르지 않는다", async () => {
+  const low = mk({ sets: [saved({ price_max: 1, priorities: { household_count_min: "must", price_max: "must" } })], rows: [complex(1), complex(2)] });
+  const none = mk({ sets: [saved({ price_max: null, priorities: { household_count_min: "must" } })], rows: [complex(1), complex(2)] });
+  const ids = async (m: ReturnType<typeof mk>) =>
+    ((await searchComplexes.run({ limit: 20 }, m.ctx)).data as Data).candidates.map((c) => c.complex_id).sort();
+  expect(await ids(low)).toEqual(await ids(none));
+  expect(await ids(low)).toHaveLength(2);
+});

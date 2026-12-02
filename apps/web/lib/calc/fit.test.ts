@@ -4,10 +4,10 @@ import { fitScorer, fitText, neighborStats, rankComplexes } from "./fit";
 const fitScore = (c: Conditions, x: ComplexRow, b: number | null, rows = [x]) => fitScorer(c, rows)(x, b);
 
 const C: Conditions = {
-  housing_types: [], price_min: null, price_max: null, area_min: null, area_max: null,
+  housing_types: [], area_min: null, area_max: null,
   approval_year_min: null, household_count_min: null, parking_per_household_min: null,
   floor_area_ratio_max: null, station_distance_max_m: null, elementary_distance_max_m: null, rooms_min: null, baths_min: null,
-  floor_pref: null, direction_pref: null, priorities: {},
+  priorities: {},
 };
 const X = (id: number, o: Partial<ComplexRow> = {}): ComplexRow => ({
   complex_id: id, name: `c${id}`, region_code: "1168010100", approval_year: 2000, household_count: 500,
@@ -19,12 +19,12 @@ const B = (max: number | null): RegionBudget[] => [{ sigungu_code: "11680", max_
 
 describe("fitScore", () => {
   it("단지 조건은 필수라 점수에 넣지 않고, 점수는 선호 조건만 센다", () => {
-    const c = { ...C, price_max: 600_000_000, approval_year_min: 1990, household_count_min: 300, parking_per_household_min: 2 };
+    const c = { ...C, floor_area_ratio_max: 300, approval_year_min: 1990, household_count_min: 300, parking_per_household_min: 2 };
     const f = fitScore(c, X(1), null);
     expect(f.score).toBe(100);
     expect(f.must).toEqual(["approval_year_min", "household_count_min", "parking_per_household_min"]);
     expect(fitText(f)).toBe("필수 조건 1개 미충족");
-    expect(f.met).toEqual(["price_max", "approval_year_min", "household_count_min"]);
+    expect(f.met).toEqual(["approval_year_min", "household_count_min", "floor_area_ratio_max"]);
     expect(f.unmet).toEqual(["parking_per_household_min"]);
     expect(f.within_budget).toBeNull();
   });
@@ -50,7 +50,7 @@ describe("fitScore", () => {
     expect(fitText(fitScore(c, X(1, { nearest_station_m: 100 }), null))).toBe("100점 · 필수 1개 충족");
   });
   it("상관없음 조건은 거르지도 점수에 넣지도 않는다", () => {
-    const c = { ...C, price_max: 100, priorities: { price_max: "ignore" as const } };
+    const c = { ...C, floor_area_ratio_max: 10, priorities: { floor_area_ratio_max: "ignore" as const } };
     const f = fitScore(c, X(1), null);
     expect(f.unmet).toEqual([]);
     expect(f.score).toBeNull();

@@ -11,7 +11,7 @@ export const checkConditions = defineTool({
   async run(_args, ctx: ToolContext): Promise<ToolResult> {
     const l = await loadConditionContext(ctx);
     if ("error" in l) return { data: { error: l.error }, as_of: {} };
-    const result = findConflicts(l.conditions, l.budgets, l.rows, l.truncated);
+    const result = findConflicts(l.conditions, l.rows, l.truncated);
     return {
       data: { ...result, criteria: { months: MONTHS } },
       as_of: l.as_of,

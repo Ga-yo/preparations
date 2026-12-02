@@ -11,6 +11,6 @@ describe("budgetBadge", () => {
 
 describe("unmetKeys", () => {
   it("drops keys that are missing data", () => {
-    expect(unmetKeys({ score: 50, must: [], met: [], unmet: ["price_max", "approval_year_min"], missing: ["approval_year_min"], within_budget: null })).toEqual(["price_max"]);
+    expect(unmetKeys({ score: 50, must: [], met: [], unmet: ["floor_area_ratio_max", "approval_year_min"], missing: ["approval_year_min"], within_budget: null })).toEqual(["floor_area_ratio_max"]);
   });
 });

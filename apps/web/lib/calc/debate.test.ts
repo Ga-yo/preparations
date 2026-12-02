@@ -5,7 +5,7 @@ import {
 } from "./debate";
 
 const L: Label[] = ["A", "B", "C"];
-const W = weightsFor({ usesTransit: true, schoolImportance: 3, infraImportance: 3, pricePriority: "prefer", purpose: "both", redevelopmentInterest: false });
+const W = weightsFor({ usesTransit: true, schoolImportance: 3, infraImportance: 3, purpose: "both", redevelopmentInterest: false });
 const ok = { ok: true } as const;
 const out = (expert: ExpertId, pick: Label | null, good = true): ExpertOutcome => ({
   expert, pick, claims: pick ? [{ complex: pick, metric: "x", direction: "best", says: "", check: good ? ok : { ok: false, reason: "rank_mismatch" } }] : [],
@@ -16,12 +16,12 @@ const FIT = { A: 80, B: 70, C: 90 };
 describe("weightsFor", () => {
   it("스펙 예시", () => expect(W).toEqual({ transit: 4, budget: 3, school: 3, living: 3, invest: 3 }));
   it("입력이 없을 때와 극단값", () => {
-    expect(weightsFor({ usesTransit: null, schoolImportance: null, infraImportance: null, pricePriority: null, purpose: null, redevelopmentInterest: null }))
+    expect(weightsFor({ usesTransit: null, schoolImportance: null, infraImportance: null, purpose: null, redevelopmentInterest: null }))
       .toEqual({ transit: 3, budget: 3, school: 3, living: 3, invest: 1 });
-    expect(weightsFor({ usesTransit: false, schoolImportance: 5, infraImportance: 1, pricePriority: "must", purpose: "invest", redevelopmentInterest: null }))
-      .toEqual({ transit: 1, budget: 5, school: 5, living: 1, invest: 5 });
-    expect(weightsFor({ usesTransit: true, schoolImportance: 2, infraImportance: 2, pricePriority: "ignore", purpose: "live", redevelopmentInterest: true }))
-      .toEqual({ transit: 4, budget: 1, school: 2, living: 2, invest: 3 });
+    expect(weightsFor({ usesTransit: false, schoolImportance: 5, infraImportance: 1, purpose: "invest", redevelopmentInterest: null }))
+      .toEqual({ transit: 1, budget: 3, school: 5, living: 1, invest: 5 }); // 예산 발언권은 희망 최고가 우선순위가 없어져 늘 3
+    expect(weightsFor({ usesTransit: true, schoolImportance: 2, infraImportance: 2, purpose: "live", redevelopmentInterest: true }))
+      .toEqual({ transit: 4, budget: 3, school: 2, living: 2, invest: 3 });
   });
 });
 

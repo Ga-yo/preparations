@@ -1,13 +1,12 @@
 import type { ToolResult } from "@/lib/agent/tool";
 import type { Conflict } from "@/lib/calc/conditions";
-import { formatWon } from "./format";
 
 type Data =
   | { conflicts: Conflict[]; notices: string[]; counts: { total: number; must: number; prefer: Record<string, number> } }
   | { error: string };
 
 export const CONDITION_LABELS: Record<string, string> = {
-  price_max: "희망 최고가", area: "희망 면적", approval_year_min: "준공 연도", household_count_min: "세대수",
+  area: "희망 면적", approval_year_min: "준공 연도", household_count_min: "세대수",
   parking_per_household_min: "세대당 주차", floor_area_ratio_max: "용적률 상한",
   station_distance_max: "지하철역 거리", elementary_distance_max: "초등학교 거리",
 };
@@ -36,9 +35,6 @@ const names = (keys: string[]) => keys.map((k) => CONDITION_LABELS[k] ?? k).join
 
 function conflictText(c: Conflict): string {
   switch (c.code) {
-    case "price_min_over_budget": return `희망 최저가가 예상 구매 가능 예산(최대 ${formatWon(c.budget_max)})보다 높습니다.`;
-    case "price_max_over_budget": return `희망 최고가가 예상 구매 가능 예산(최대 ${formatWon(c.budget_max)})을 넘습니다.`;
-    case "area_price_mismatch": return "희망 면적의 지역 중위가가 모든 희망 지역에서 희망 최고가보다 높습니다.";
     case "no_match_for_musts": return c.blocking.length
       ? `필수 조건을 모두 만족하는 단지가 없습니다. 다음 조건 중 하나를 '선호'로 바꾸면 후보가 생깁니다: ${names(c.blocking)}`
       : "필수 조건을 모두 만족하는 단지가 없습니다. 조건 하나만 바꿔서는 후보가 생기지 않아 여러 조건을 함께 조정해야 합니다.";

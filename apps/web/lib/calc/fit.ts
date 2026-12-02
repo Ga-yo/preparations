@@ -13,13 +13,13 @@ export interface NeighborStats { count: number; priced: number; dong_median: num
 
 // 값 자체가 null이라 판단 못 한 조건. area는 거래 0건이 unmet일 뿐 missing이 아니다
 const VALUE: Record<Exclude<ConditionKey, "area">, keyof ComplexRow> = {
-  price_max: "median_price", approval_year_min: "approval_year", household_count_min: "household_count",
+  approval_year_min: "approval_year", household_count_min: "household_count",
   parking_per_household_min: "parking_per_household", floor_area_ratio_max: "floor_area_ratio",
   station_distance_max: "nearest_station_m", elementary_distance_max: "nearest_elementary_m",
 };
 // 좋은 방향: 1 = 작을수록, -1 = 클수록
 const BETTER: Record<Exclude<ConditionKey, "area">, 1 | -1> = {
-  price_max: 1, approval_year_min: -1, household_count_min: -1, parking_per_household_min: -1,
+  approval_year_min: -1, household_count_min: -1, parking_per_household_min: -1,
   floor_area_ratio_max: 1, station_distance_max: 1, elementary_distance_max: 1,
 };
 // 정렬된 배열에서 v보다 작은 값의 수 / v 이하 값의 수

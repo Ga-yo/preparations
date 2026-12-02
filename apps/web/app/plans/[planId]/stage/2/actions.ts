@@ -45,9 +45,13 @@ type FieldErrors = Record<string, string[]>;
 const SAME_STATION_M = 1000; // 같은 이름 역이 이보다 멀면 다른 역(예: 경의중앙선 양평 vs 5호선 양평)
 
 // 지하철역 이름(예: 강남역·강남)을 pois 역 이름으로 찾는다. 역 이름은 "역"을 떼고 저장돼 있다(서울역만 예외)
+const STATION_ALIASES: Record<string, string> = { 광화문: "광화문(세종문화회관)" };
+
 export async function resolveStation(supabase: SupabaseClient<Database>, input: string): Promise<{ status: "ok"; name: string } | { status: "ambiguous" | "not_found" }> {
   const s = input.replace(/\s+/g, "");
-  const names = [...new Set([s, s.replace(/역$/, ""), `${s}역`])].filter(Boolean);
+  const base = s.replace(/역$/, "");
+  // RPC는 이름 5개까지만 본다. 별칭은 역 데이터의 공식 이름이 흔히 부르는 이름과 다른 역
+  const names = [...new Set([s, base, `${s}역`, STATION_ALIASES[base]])].filter(Boolean);
   const { data, error } = await supabase.rpc("subway_station_match", { p_names: names });
   if (error) throw new Error(error.message);
   const hit = names.map((n) => data?.find((r) => r.name === n)).find(Boolean);

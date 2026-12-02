@@ -22,10 +22,14 @@ test("1단계: 실거주면 투자 질문 없음, 투자면 있음", () => {
 });
 
 test("3단계: 필수 조건 3개 이상이면 후보 감소 질문", () => {
-  const q = ruleQuestions(3, { ...none, cond: { price_max: 1, priorities: { a: "must", b: "must", c: "must" } } });
+  const q = ruleQuestions(3, { ...none, cond: { priorities: { a: "must", b: "must", c: "must" } } });
   expect(q[0]).toBe("필수 조건이 많으면 후보가 줄지 않나요?");
 });
 
 test("2단계: 지역이 있으면 지역 추천 질문 없음", () => {
   expect(ruleQuestions(2, { ...none, cond: { region_codes: ["1168000000"] } })[0]).toBe("희망 지역의 시세는 어느 정도인가요?");
+});
+
+test("3단계: 희망 최고가 입력이 없어졌으니 그 질문을 내지 않는다", () => {
+  expect(ruleQuestions(3, none)).not.toContain("희망 최고가는 어떻게 잡는 게 좋을까요?");
 });

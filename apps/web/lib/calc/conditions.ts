@@ -8,15 +8,15 @@ export const widenAreaMax = (v: number | null): number | null =>
   v !== null && Number.isInteger(v) && v !== RURAL_AREA_LIMIT_M2 ? v + 0.99 : v;
 
 export type Priority = "must" | "prefer" | "ignore";
-export type ConditionKey = "price_max" | "area" | "approval_year_min" | "household_count_min"
+export type ConditionKey = "area" | "approval_year_min" | "household_count_min"
   | "parking_per_household_min" | "floor_area_ratio_max" | "station_distance_max" | "elementary_distance_max";
 export interface Conditions {
-  housing_types: string[]; price_min: number | null; price_max: number | null;
+  housing_types: string[];
   area_min: number | null; area_max: number | null; approval_year_min: number | null;
   household_count_min: number | null; parking_per_household_min: number | null;
   floor_area_ratio_max: number | null;
   station_distance_max_m: number | null; elementary_distance_max_m: number | null;
-  rooms_min: number | null; baths_min: number | null; floor_pref: string | null; direction_pref: string | null;
+  rooms_min: number | null; baths_min: number | null;
   priorities: Partial<Record<string, Priority>>;
   weights?: Partial<Record<ConditionKey, number>>; ties?: TieBreaker[]; // 2단계 생활 조건 (M6-D3)
   soft?: ConditionKey[]; // 2단계에서 자동으로 채운 조건: 단지 조건이어도 필수로 보지 않는다
@@ -32,16 +32,13 @@ export interface ComplexRow {
 // get_region_prices data.regions 행에서 가져온다. max_budget은 1단계 미저장이면 null
 export interface RegionBudget { sigungu_code: string; max_budget: number | null; median_price: number }
 export type Conflict =
-  | { code: "price_min_over_budget"; budget_max: number }
-  | { code: "price_max_over_budget"; budget_max: number }
-  | { code: "area_price_mismatch"; sigungu_codes: string[] }
   | { code: "no_match_for_musts"; blocking: ConditionKey[] }
   | { code: "few_matches_for_musts"; count: number };
 export type Notice = "no_data_for_type" | "unit_level_condition"
   | "no_complex_data" | "truncated" | "land_share_is_average"
   | "location_partial" | "no_poi_data";
 
-const KEYS: ConditionKey[] = ["price_max", "area", "approval_year_min", "household_count_min",
+const KEYS: ConditionKey[] = ["area", "approval_year_min", "household_count_min",
   "parking_per_household_min", "floor_area_ratio_max", "station_distance_max", "elementary_distance_max"];
 const DISTANCE: ConditionKey[] = ["station_distance_max", "elementary_distance_max"];
 const MAX_MATCHES = 20;
@@ -70,7 +67,6 @@ const isSet = (c: Conditions, k: ConditionKey) =>
 export function meets(c: Conditions, k: ConditionKey, x: ComplexRow): boolean {
   const ge = (v: number | null, min: number | null) => v !== null && v >= min!;
   switch (k) {
-    case "price_max": return x.median_price !== null && x.median_price <= c.price_max!;
     case "area": return x.deal_count > 0; // RPC가 면적 범위로 거른 거래 수
     case "approval_year_min": return ge(x.approval_year, c.approval_year_min);
     case "household_count_min": return ge(x.household_count, c.household_count_min);
@@ -81,7 +77,7 @@ export function meets(c: Conditions, k: ConditionKey, x: ComplexRow): boolean {
   }
 }
 
-export function findConflicts(c: Conditions, budgets: RegionBudget[], complexes: ComplexRow[], truncated: boolean): {
+export function findConflicts(c: Conditions, complexes: ComplexRow[], truncated: boolean): {
   conflicts: Conflict[]; notices: Notice[];
   counts: { total: number; must: number; prefer: Record<string, number> };
   matches: ComplexRow[];
@@ -92,15 +88,6 @@ export function findConflicts(c: Conditions, budgets: RegionBudget[], complexes:
   const passes = (keys: ConditionKey[]) => complexes.filter((x) => keys.every((k) => meets(c, k, x)));
 
   const conflicts: Conflict[] = [];
-  const maxBudgets = budgets.map((b) => b.max_budget).filter((v): v is number => v !== null);
-  if (maxBudgets.length) {
-    const budget_max = Math.max(...maxBudgets);
-    if (c.price_min !== null && c.price_min > budget_max) conflicts.push({ code: "price_min_over_budget", budget_max });
-    else if (c.price_max !== null && c.price_max > budget_max) conflicts.push({ code: "price_max_over_budget", budget_max });
-  }
-  if (c.price_max !== null && budgets.length && budgets.every((b) => b.median_price > c.price_max!)) {
-    conflicts.push({ code: "area_price_mismatch", sigungu_codes: budgets.map((b) => b.sigungu_code) });
-  }
 
   const matched = passes(musts);
   if (complexes.length && musts.length) {
@@ -121,7 +108,7 @@ export function findConflicts(c: Conditions, budgets: RegionBudget[], complexes:
 
   const notices: Notice[] = [];
   if (c.housing_types.some((t) => t !== "apartment")) notices.push("no_data_for_type");
-  if (c.rooms_min !== null || c.baths_min !== null || c.floor_pref !== null || c.direction_pref !== null) {
+  if (c.rooms_min !== null || c.baths_min !== null) {
     notices.push("unit_level_condition");
   }
   if (!complexes.length) notices.push("no_complex_data");

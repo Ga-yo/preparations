@@ -53,3 +53,8 @@ describe("부채 보유 여부 체크박스", () => {
     expect(financialProfileSchema.parse({ ...base, has_debt: "on", ...debt })).not.toHaveProperty("has_debt");
   });
 });
+
+test("갈아타기 체크박스: on → true, 없음 → false", () => {
+  expect(financialProfileSchema.parse({ ...base, selling_existing_home: "on" }).selling_existing_home).toBe(true);
+  expect(financialProfileSchema.parse(base).selling_existing_home).toBe(false);
+});
