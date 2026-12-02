@@ -80,6 +80,13 @@ describe("runDebate", () => {
     for (const e of Object.values(PANEL)) expect(text).not.toContain(`${e.name} 전문가`);
     expect(text).not.toMatch(/한빛|푸른|새솔/);
   });
+  // Regression: ISSUE-007 — 반박이 상대 1순위(A)가 아닌 다른 단지(C)의 값을 ✓로 보여 "A가 예산 초과"처럼 읽혔다
+  // Found by /qa on 2026-12-02
+  it("상대 전문가의 1순위가 아닌 단지에 대한 반박은 버린다", async () => {
+    const r1 = { living: ONE("A", "food"), invest: ONE("A", "floor_area_ratio") }; // 1순위는 A·B뿐, 가짜 반박은 늘 C
+    const r = await runDebate({ client: fake({ r1 }).client, input: INPUT, onEvent: () => {} });
+    expect(Object.values(r.rebuttals)).toEqual(Array(5).fill(null));
+  });
   it("1라운드 중 429면 끝난 전문가만 partial, resume은 남은 전문가만 부른다", async () => {
     const f = fake({ fail429At: 3 });
     const err = await runDebate({ client: f.client, input: INPUT, onEvent: () => {} }).catch((e) => e);

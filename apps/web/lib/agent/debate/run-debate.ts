@@ -104,7 +104,8 @@ export async function runDebate(p: {
           { role: "user", content: rebuttalPrompt(others.map(({ alias, pick, claim }) => ({ alias, pick, claim }))) }]);
         const r = Rebuttal.safeParse(parseJson(text));
         const target = r.success && r.data.target ? others.find((o) => o.alias === r.data.target) : undefined;
-        if (r.success && target && r.data.complex && r.data.metric && r.data.direction) {
+        // 반박은 상대의 1순위 단지에 대한 것만 받는다. 다른 단지 값이면 화면에서 상대 단지의 약점으로 읽힌다
+        if (r.success && target && r.data.complex === target.pick && r.data.metric && r.data.direction) {
           const claim = { complex: r.data.complex, metric: r.data.metric, direction: r.data.direction, says: r.data.says ?? "" };
           rebuttal = { targetExpert: target.expert, ...claim, says: cleanSentence(claim.says), check: verifyClaim(e, claim, input.values, input.labels) };
         }
