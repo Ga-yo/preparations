@@ -31,7 +31,7 @@ function Latest({ series, latest }: { series: MonthPoint[]; latest: LatestChange
           <div className="flex flex-wrap items-center gap-2">
             {current && <span className="font-display text-2xl font-black text-chb-ink">{formatWon(latest.median_price)}</span>}
             {latest.change_pct !== null
-              ? <span className="rounded-full bg-chb-line px-2.5 py-1 text-xs font-semibold text-chb-muted">전월 대비 {pct(latest.change_pct)}</span>
+              ? <span className="rounded-full bg-chb-line px-2.5 py-1 text-xs font-semibold text-chb-muted">{current ? "전월" : `${Number(latest.month.slice(5, 7))}월 거래 · ${Number(latest.prev_month.slice(5, 7))}월`} 대비 {pct(latest.change_pct)}</span>
               : <span className="rounded-full border border-dashed border-chb-muted/50 px-2.5 py-1 text-xs font-semibold text-chb-muted">전월 거래 없음</span>}
           </div>
           {(!current || latest.change_pct === null) && (
