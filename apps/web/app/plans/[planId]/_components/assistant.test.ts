@@ -48,10 +48,10 @@ test("점검 결과를 저장하고 돌려준다. 3단계가 아니면 action은
 });
 
 test("3단계 우선순위 제안은 허용 키만 남긴다", async () => {
-  runCheck.mockResolvedValue({ summary: "s", questions: [], action: { field: "priority.price_max", value: "prefer", label: "l" }, tools: [] });
-  expect(await runAiCheck(PLAN, 3)).toMatchObject({ check: { action: { field: "priority.price_max" } } });
+  runCheck.mockResolvedValue({ summary: "s", questions: [], action: { field: "priority.floor_area_ratio_max", value: "prefer", label: "l" }, tools: [] });
+  expect(await runAiCheck(PLAN, 3)).toMatchObject({ check: { action: { field: "priority.floor_area_ratio_max" } } });
   tables.ai_checks = [];
-  runCheck.mockResolvedValue({ summary: "s", questions: [], action: { field: "priority.rooms_min", value: "prefer", label: "l" }, tools: [] });
+  runCheck.mockResolvedValue({ summary: "s", questions: [], action: { field: "priority.price_max", value: "prefer", label: "l" }, tools: [] });
   expect(await runAiCheck(PLAN, 3)).toMatchObject({ check: { action: null } });
 });
 
