@@ -199,14 +199,14 @@ isOneToOne: false
                   ]
                 },"financial_profiles": {
                   Row: {
-                    "annual_income": number | null,"cash_assets": number | null,"child_count": number | null,"existing_debt": number | null,"existing_debt_annual_payment": number | null,"extra_funds": number | null,"has_newborn": boolean | null,"income_is_combined": boolean,"is_first_time": boolean | null,"is_newlywed": boolean | null,"owned_house_count": number,"plan_id": string,"purpose": string | null,"timeline": string | null,"updated_at": string,"user_id": string
+                    "annual_income": number | null,"cash_assets": number | null,"child_count": number | null,"existing_debt": number | null,"existing_debt_annual_payment": number | null,"extra_funds": number | null,"has_newborn": boolean | null,"income_is_combined": boolean,"is_first_time": boolean | null,"is_newlywed": boolean | null,"owned_house_count": number,"plan_id": string,"purpose": string | null,"selling_existing_home": boolean,"timeline": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "annual_income"?: number | null,"cash_assets"?: number | null,"child_count"?: number | null,"existing_debt"?: number | null,"existing_debt_annual_payment"?: number | null,"extra_funds"?: number | null,"has_newborn"?: boolean | null,"income_is_combined"?: boolean,"is_first_time"?: boolean | null,"is_newlywed"?: boolean | null,"owned_house_count"?: number,"plan_id": string,"purpose"?: string | null,"timeline"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "annual_income"?: number | null,"cash_assets"?: number | null,"child_count"?: number | null,"existing_debt"?: number | null,"existing_debt_annual_payment"?: number | null,"extra_funds"?: number | null,"has_newborn"?: boolean | null,"income_is_combined"?: boolean,"is_first_time"?: boolean | null,"is_newlywed"?: boolean | null,"owned_house_count"?: number,"plan_id": string,"purpose"?: string | null,"selling_existing_home"?: boolean,"timeline"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "annual_income"?: number | null,"cash_assets"?: number | null,"child_count"?: number | null,"existing_debt"?: number | null,"existing_debt_annual_payment"?: number | null,"extra_funds"?: number | null,"has_newborn"?: boolean | null,"income_is_combined"?: boolean,"is_first_time"?: boolean | null,"is_newlywed"?: boolean | null,"owned_house_count"?: number,"plan_id"?: string,"purpose"?: string | null,"timeline"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "annual_income"?: number | null,"cash_assets"?: number | null,"child_count"?: number | null,"existing_debt"?: number | null,"existing_debt_annual_payment"?: number | null,"extra_funds"?: number | null,"has_newborn"?: boolean | null,"income_is_combined"?: boolean,"is_first_time"?: boolean | null,"is_newlywed"?: boolean | null,"owned_house_count"?: number,"plan_id"?: string,"purpose"?: string | null,"selling_existing_home"?: boolean,"timeline"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

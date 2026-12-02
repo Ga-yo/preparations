@@ -69,7 +69,7 @@ export function budgetInput(d: BudgetData, today: string, regionCode: string | n
     annualIncome: p.annual_income,
     existingDebt: p.existing_debt ?? 0,
     existingAnnualPayment: p.existing_debt_annual_payment,
-    ownedHouseCount: p.owned_house_count,
+    ownedHouseCount: Math.max(0, p.owned_house_count - (p.selling_existing_home ? 1 : 0)), // 갈아타기면 처분할 집은 세지 않는다
     isFirstTime: p.is_first_time,
     isNewlywed: p.is_newlywed,
     hasNewborn: p.has_newborn,

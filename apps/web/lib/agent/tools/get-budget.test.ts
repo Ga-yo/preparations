@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { z } from "zod";
 import { fakeDb } from "../fake-db";
 import { defineTool, runTool, toOpenAiTools, type ToolContext } from "../tool";
-import { budgetsByRegion, getBudget } from "./get-budget";
+import { budgetInput, budgetsByRegion, getBudget, type BudgetData } from "./get-budget";
 import { getTip } from "./get-tip";
 import { toolsForStage } from "./index";
 
@@ -119,4 +119,14 @@ test("budgetsByRegion: 규제가 같은 지역끼리 묶고 지역 미지정 진
 
 test("budgetsByRegion: 프로필이 없으면 null", async () => {
   expect(await budgetsByRegion(fakeDb({ financial_profiles: [] }), "p1", "2026-11-04", ["11140"], null)).toBeNull();
+});
+
+test("budgetInput: 갈아타기면 주택 수에서 1을 빼고 0 아래로 내려가지 않는다", () => {
+  const count = (owned_house_count: number, selling_existing_home: boolean) =>
+    budgetInput({ profile: { ...profile, owned_house_count, selling_existing_home }, rules: [], areas: [], products: [], as_of: {}, stale: [], notices: [] } as unknown as BudgetData,
+      "2026-12-02", null, 84).ownedHouseCount;
+  expect(count(1, true)).toBe(0);
+  expect(count(0, true)).toBe(0);
+  expect(count(2, true)).toBe(1);
+  expect(count(2, false)).toBe(2);
 });
