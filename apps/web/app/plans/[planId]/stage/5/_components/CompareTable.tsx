@@ -15,7 +15,7 @@ import type { Label, MetricKey } from "@/lib/calc/debate";
 import { fitText } from "@/lib/calc/fit";
 import { COMPLEX_COLOR } from "../../../_components/complex-color";
 import { formatMetric, isBest } from "./debate/copy";
-import { LoanProductsButton } from "./LoanProducts";
+import { LoanProductsButton, ProductPaymentLine } from "./LoanProducts";
 
 type Costs = { acquisitionTax: number; brokerage: number; total: number; heavy_tax: boolean };
 type Item = CompareItem & { redevelopment?: RedevelopmentInfo; costs?: Costs | null };
@@ -29,7 +29,7 @@ export const RISK_LABELS: Record<string, string> = {
 const label = (k: string) => CONDITION_LABELS[k] ?? k;
 const num = (v: number | null, unit = "") => (v === null ? "-" : `${v.toLocaleString("ko-KR")}${unit}`);
 
-type Line = { key: string; group?: string; title: string; extra?: React.ReactNode; metric?: Metric; best?: (id: number) => boolean; cell: (r: ComplexRow, i: Item) => React.ReactNode };
+type Line = { key: string; group?: string; title: string; extra?: React.ReactNode; below?: (r: ComplexRow) => React.ReactNode; metric?: Metric; best?: (id: number) => boolean; cell: (r: ComplexRow, i: Item) => React.ReactNode };
 
 // commute: 5단계 화면만 넘긴다(저장된 리포트는 실시간 길찾기를 부르지 않도록 안 넘김)
 // products: 5단계 화면만 true(월 상환액 줄에 상품 팝업 버튼). 저장된 리포트에는 팝업이 없다
@@ -79,7 +79,8 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
   };
   if (d) lines.splice(0, lines.length,
     pick("price", { group: "가격·조건" }), pick("gap"), pick("fit"), pick("met"),
-    pick("ratio", { group: "예산" }), pick("costs"), dm("total_needed", "총 필요 금액"), { ...dm("monthly_payment", `월 상환액(30년 · 상품 평균${d.rate.avg === null ? "" : ` 연 ${d.rate.avg.toFixed(1)}%`})`), extra: products ? <LoanProductsButton /> : undefined },
+    pick("ratio", { group: "예산" }), pick("costs"), dm("total_needed", "총 필요 금액"), { ...dm("monthly_payment", `월 상환액(30년 · 상품 평균${d.rate.avg === null ? "" : ` 연 ${d.rate.avg.toFixed(1)}%`})`), extra: products ? <LoanProductsButton /> : undefined,
+      below: products ? (r: ComplexRow) => <ProductPaymentLine loan={d.loans?.[labelOf.get(r.complex_id)!]} /> : undefined },
     { key: "trend", title: "시세 흐름(참고)", cell: (r) => { const t = d.trend[labelOf.get(r.complex_id)!]; return t == null ? "거래가 적어 비교 안 함" : t === 0 ? "변화 없어요" : `${Math.abs(Math.round(t * 100))}% ${t > 0 ? "올랐어요" : "내렸어요"}`; } },
     dm("vs_neighborhood", "동네 시세 대비"), pick("deals"),
     ...(commute ? [pick("commute", { group: "교통" }), pick("station")] : [pick("station", { group: "교통" })]),
@@ -125,6 +126,7 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
                       <td key={i.complex_id} className={`p-4 ${l.key === "price" ? "font-display text-lg font-black text-chb-ink" : "text-chb-ink"} ${best && l.key !== "price" ? "font-bold" : ""}`}>
                         {l.cell(byId.get(i.complex_id)!, i)}
                         {best && <span className="ml-1.5 inline-block rounded-full bg-chb-accent px-2 py-0.5 align-middle font-sans text-xs font-semibold text-white">{l.best ? "가장 유리" : "유리"}</span>}
+                        {l.below?.(byId.get(i.complex_id)!)}
                       </td>
                     );
                   })}

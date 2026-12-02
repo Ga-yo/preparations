@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { byMonthly } from "./products";
 
 const p = (productId: number, monthlyAtMin: number | null, monthlyAtMax: number | null = monthlyAtMin) =>
-  ({ productId, provider: "A", name: "n", rateType: null, loanAmount: 1, monthlyAtMin, monthlyAtMax, termYears: 30 });
+  ({ productId, provider: "A", name: "n", rateType: null, loanAmount: 1, monthlyAtMin, monthlyAtMax, termYears: 30, rateMin: null, rateMax: null });
 
 test("월 상환액(최저) 적은 순, 같으면 최고 상환액 적은 순", () => {
   expect(byMonthly([p(1, 200), p(2, 150, 190), p(3, 150, 170)]).map((x) => x.productId)).toEqual([3, 2, 1]);

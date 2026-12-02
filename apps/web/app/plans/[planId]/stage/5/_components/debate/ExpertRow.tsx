@@ -6,7 +6,7 @@ import { cleanSentence, METRICS, METRIC_KEYS, type ExpertId, type Label } from "
 import { classifyQuadrant, type InvestPoint } from "@/lib/calc/quadrant";
 import { COMPLEX_COLOR, InvestMap } from "../../../../_components/InvestMap";
 import { PANEL } from "@/lib/agent/debate/panel";
-import { LoanProductsButton } from "../LoanProducts";
+import { LoanProductsButton, ProductPaymentLine } from "../LoanProducts";
 import { allWrongCopy, claimChip, formatMetric, isBest, rebuttalHeadline } from "./copy";
 
 export const shortName = (name: string) => name.replace(/아파트$/, "");
@@ -42,7 +42,7 @@ function DetailTable({ expert, input, products }: { expert: ExpertId; input: Deb
               <tr key={m} className="border-t border-chb-line">
                 <th scope="row" className="p-3 text-left font-semibold text-chb-ink">{METRICS[m].label}{m === "monthly_payment" && products && <LoanProductsButton />}</th>
                 {input.labels.map((l) => (
-                  <td key={l} className={`p-3 ${isBest(input.values, input.labels, m, l) ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}</td>
+                  <td key={l} className={`p-3 ${isBest(input.values, input.labels, m, l) ? "font-bold text-chb-ink" : "text-chb-muted"}`}>{formatMetric(m, input.values[l]?.[m])}{m === "monthly_payment" && products && <ProductPaymentLine loan={input.loans?.[l]} />}</td>
                 ))}
               </tr>
             );
