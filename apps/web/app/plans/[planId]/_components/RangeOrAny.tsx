@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { labelClass } from "./Field";
+import { sliderStart } from "../stage/3/_components/options";
 
 // 슬라이더 + 상관없음. 상관없음이면 슬라이더에서 name을 떼어 값을 보내지 않는다(서버는 null). anyAtMax면 맨 오른쪽 눈금도 제한 없음
 export function RangeOrAny({ name, label, min, max, step, unit, ticks, value, anyAtMax, children }: {
   name: string; label: string; min: number; max: number; step: number; unit: string;
   ticks: { at: number; text: string }[]; value: number | null; anyAtMax?: boolean; children?: React.ReactNode;
 }) {
-  const [v, setV] = useState(value === null ? max : Math.min(max, Math.max(min, Math.round(value / step) * step)));
-  const [any, setAny] = useState(value === null);
+  const start = sliderStart(value, min, max, step);
+  const [v, setV] = useState(start.v);
+  const [any, setAny] = useState(start.any);
   const off = any || (anyAtMax && v === max);
   const ref = useRef<HTMLInputElement>(null);
   // name이 붙고 떨어진 뒤 진행 막대(StageProgress, form input 이벤트)가 다시 읽게 한다

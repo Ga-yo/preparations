@@ -1,10 +1,15 @@
-// 3단계 버튼 값. 예전에 숫자로 저장한 값은 가장 가까운 버튼으로 켠다
-export function nearestOption(value: number | null | undefined, options: number[]): number | null {
+// 3단계 버튼 값. 예전에 숫자로 저장한 값은 그 값 이하 중 가장 큰 버튼(더 느슨한 쪽)으로 켠다:
+// 그대로 저장해도 후보가 줄지 않게. 맞는 버튼이 없으면 상관없음(null)
+export function looserOption(value: number | null | undefined, options: number[]): number | null {
   if (value == null) return null;
-  return options.reduce((best, o) => {
-    const d = Math.abs(o - value), bd = Math.abs(best - value);
-    return d < bd || (d === bd && o < best) ? o : best;
-  });
+  const ok = options.filter((o) => o <= value);
+  return ok.length ? Math.max(...ok) : null;
+}
+
+// "n 이하" 슬라이더의 처음 위치. 예전 값은 step으로 올리고, 범위를 넘으면 상관없음(조건이 좁아지지 않게)
+export function sliderStart(value: number | null, min: number, max: number, step: number): { v: number; any: boolean } {
+  if (value === null || value > max) return { v: max, any: true };
+  return { v: Math.max(min, Math.ceil(value / step) * step), any: false };
 }
 
 // 연식 n년 이하 = 준공 연도 올해−n 이후. 40년 넘은 단지만 고르는 버튼은 두지 않는다(상관없음으로 갈음, 2026-12-02)
