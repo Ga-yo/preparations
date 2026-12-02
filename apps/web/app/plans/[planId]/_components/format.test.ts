@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { walkMinutes } from "@/lib/calc/walk";
-import { caretAfterDigits, formatEokShort, formatWon, groupDigits, livingText, nearestTies, placeText } from "./format";
+import { aiText, caretAfterDigits, formatEokShort, formatWon, groupDigits, livingText, nearestTies, placeText } from "./format";
 
 test.each([
   [0, "0원"], [9_999, "9,999원"], [10_000, "1만원"], [100_000_000, "1억원"],
@@ -44,3 +44,10 @@ test.each([
   [456_000_000, "4.6억"], [576_000_000, "5.8억"], [400_000_000, "4억"], [1_234_000_000, "12.3억"],
   [95_000_000, "9,500만"], [99_990_000, "9,999만"], [100_000_000, "1억"],
 ])("formatEokShort(%i) = %s", (n, s) => expect(formatEokShort(n)).toBe(s));
+
+// Regression: ISSUE-014 — AI 답변의 Markdown(**굵게**, "* " 목록)이 별표 그대로 보였다
+// Found by /qa on 2026-12-02
+test("aiText는 Markdown 굵게·목록 표시를 평문으로 바꾼다", () => {
+  expect(aiText("**LTV**와 **DSR**은 기준입니다.\n* **LTV (비율):** 집값 기준\n- DSR: 소득 기준\n2 * 3 = 6"))
+    .toBe("LTV와 DSR은 기준입니다.\n• LTV (비율): 집값 기준\n• DSR: 소득 기준\n2 * 3 = 6");
+});

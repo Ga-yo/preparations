@@ -57,3 +57,6 @@ export function formatEokShort(n: number): string {
   if (n >= 100_000_000) return `${Math.round(n / 10_000_000) / 10}억`; // 1억 미만을 "1억"으로 올리지 않게 원값으로 판정
   return `${Math.round(n / 10_000).toLocaleString("ko-KR")}만`;
 }
+
+// AI 답변은 평문으로 보여 준다(whitespace-pre-line). 모델이 Markdown을 섞으면 별표가 그대로 보여 굵게·목록 표시만 걷어 낸다
+export const aiText = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^[ \t]*[*-][ \t]+/gm, "• ");

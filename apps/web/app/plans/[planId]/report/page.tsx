@@ -12,6 +12,7 @@ import { PrintButton } from "./_components/PrintButton";
 import { Section } from "../_components/Field";
 import { StageTabs } from "../_components/StageTabs";
 import { TipCards } from "../_components/TipCards";
+import { aiText } from "../_components/format";
 
 // 요청마다 쿠키·DB로 렌더하는 페이지: cacheComponents 프리렌더 대신 요청 시 렌더
 export const instant = false;
@@ -123,7 +124,7 @@ export default async function Report({ params }: { params: Promise<{ planId: str
 
             <Section n={5} heading="AI 해설" desc="5단계 AI 점검 결과예요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
               {latest?.narrative ? (
-                <p className="whitespace-pre-line rounded-2xl bg-chb-soft2 p-5 text-sm leading-relaxed text-chb-ink">{latest.narrative}</p>
+                <p className="whitespace-pre-line rounded-2xl bg-chb-soft2 p-5 text-sm leading-relaxed text-chb-ink">{aiText(latest.narrative)}</p>
               ) : (
                 <p className="text-chb-muted">
                   리포트를 만들 때의 입력으로 받은 5단계 AI 점검이 없습니다.{" "}
