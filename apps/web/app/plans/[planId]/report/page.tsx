@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import type { ReportPayload } from "@/lib/report/assemble";
 import { BudgetCard } from "../_components/BudgetCard";
 import { DATASETS, NOTICES } from "../_components/ConditionCheckCard";
-import { formatWon } from "../_components/format";
 import { CompareTable, type CompareData } from "../stage/5/_components/CompareTable";
 import { createReport } from "./actions";
 import { PrintButton } from "./_components/PrintButton";
@@ -95,7 +94,6 @@ export default async function Report({ params }: { params: Promise<{ planId: str
                 <dl className="grid gap-2 text-sm sm:grid-cols-2">
                   {fact("희망 지역", c.region_names.join(", ") || "-")}
                   {fact("희망 전용면적", `${c.area_min ?? "-"} ~ ${c.area_max ?? "-"}㎡`)}
-                  {c.price_max !== null && fact("희망 최고가", formatWon(c.price_max))}
                   {c.commute_region_name && fact("직장·주요 이동 지역", c.commute_region_name)}
                   {c.region_reason && fact("선호 이유", c.region_reason)}
                   {c.redevelopment_interest && fact("재건축·재개발", "관심 있음")}

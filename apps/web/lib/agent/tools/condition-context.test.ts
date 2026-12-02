@@ -57,3 +57,15 @@ test("no commute code sends none", async () => {
   expect(calls[0]).not.toHaveProperty("commute_code");
   expect((r as { notices?: string[] }).notices ?? []).not.toContain("commute_is_straight_line");
 });
+
+test("예전에 저장한 희망 가격·층·향은 조건으로 읽지 않는다(3단계에서 뺌, 2026-12-02)", async () => {
+  const { ctx } = mk({ sets: [saved({ price_min: 100_000_000, price_max: 100_000_000, floor_pref: "high", direction_pref: "south" })] });
+  const r = await loadConditionContext(ctx);
+  if ("error" in r) throw new Error(r.error);
+  expect([r.conditions.price_min, r.conditions.price_max, r.conditions.floor_pref, r.conditions.direction_pref]).toEqual([null, null, null, null]);
+});
+
+test("희망 가격만 남은 예전 세트는 조건이 없는 것으로 본다", async () => {
+  const { ctx } = mk({ sets: [saved({ housing_types: [], area_min: null, area_max: null, household_count_min: null, priorities: {} })] });
+  expect(await loadConditionContext(ctx)).toEqual({ error: "conditions_required" });
+});

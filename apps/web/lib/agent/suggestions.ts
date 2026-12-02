@@ -36,10 +36,10 @@ export function ruleQuestions(stage: number, { profile: p, cond: c, favoriteCoun
   } else if (stage === 3) {
     const musts = Object.values((c?.priorities ?? {}) as Record<string, string>).filter((v) => v === "must").length;
     q.push(
-      c?.price_max == null && "희망 최고가는 어떻게 잡는 게 좋을까요?",
       musts >= 3 && "필수 조건이 많으면 후보가 줄지 않나요?",
       c?.redevelopment_interest && "오래된 단지의 재건축 가능성은 어떻게 판단하나요?",
       "내 조건끼리 충돌하는 게 있나요?", "용적률과 건폐율은 무엇을 뜻하나요?",
+      "연식과 재건축은 어떤 관계인가요?",
     );
   } else if (stage === 4) {
     q.push(
