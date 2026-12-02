@@ -100,9 +100,9 @@ export default async function Stage3({
               </div>
             </Section>
             <Section n={2} heading="단지 조건" desc="단지의 나이와 규모, 주차 여건을 정해요. 입력한 조건은 꼭 맞아야 하는 필수 조건으로 보고 후보를 걸러요.">
-              <ChoiceCards name="approval_year_min" legend="연식" cols="grid-cols-3 sm:grid-cols-5" tip={tip("approval_year_min")}
+              <ChoiceCards name="approval_year_min" legend="연식" cols="grid-cols-2 sm:grid-cols-3" tip={tip("approval_year_min")}
                 value={String(nearestOption(c?.approval_year_min, ages.slice(1).map(([y]) => Number(y))) ?? "")} options={ages} />
-              <ChoiceCards name="household_count_min" legend="세대수" cols="grid-cols-3 sm:grid-cols-6" tip={tip("household_count_min")}
+              <ChoiceCards name="household_count_min" legend="세대수 (이상)" cols="grid-cols-2 sm:grid-cols-3" tip={tip("household_count_min")}
                 value={String(nearestOption(c?.household_count_min, HOUSEHOLD_OPTIONS.slice(1).map(([n]) => Number(n))) ?? "")} options={HOUSEHOLD_OPTIONS} />
               <div className="sm:w-1/2">
                 {unitField("parking_per_household_min", "세대당 주차 대수 (선택)", "대 이상", c?.parking_per_household_min, 0, 5, 0.1)}
