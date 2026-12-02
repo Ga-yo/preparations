@@ -3,7 +3,7 @@ import { formatWon } from "./format";
 
 type Row = {
   sigungu_code: string; name: string; median_price: number; deal_count: number;
-  latest_deal_date: string; low_sample: boolean; affordable?: boolean;
+  latest_deal_date: string; low_sample: boolean; affordable?: boolean; max_budget?: number;
 };
 type Data = { regions: Row[]; criteria: { months: number; area_min: number | null; area_max: number | null } } | { error: string };
 
@@ -48,10 +48,17 @@ export function RegionPriceCard({ result, flat = false }: { result: ToolResult; 
                       {r.affordable ? "예산 내" : "예산 초과"}
                     </span>
                   )}
+                  {/* 규제지역이면 1단계 예산보다 낮아진다. 얼마나 넘는지 보여 준다 */}
+                  {r.max_budget !== undefined && <p className="mt-1 text-xs text-chb-muted">이 지역 내 예산 {formatWon(r.max_budget)}</p>}
                 </div>
               </li>
             ))}
           </ul>
+          {data.regions.length > 0 && data.regions.every((r) => r.affordable === false) && (
+            <p className="rounded-xl bg-amber-50 p-3 text-amber-900">
+              고른 지역 모두 중위가가 예산을 넘어요. 희망 면적을 줄이거나 시세가 낮은 지역을 더해 보세요.
+            </p>
+          )}
           <p className="text-chb-muted">
             최근 {data.criteria.months}개월 수도권 아파트 매매 실거래가 기준
             {(data.criteria.area_min !== null || data.criteria.area_max !== null) &&
