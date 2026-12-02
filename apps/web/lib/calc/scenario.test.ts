@@ -4,10 +4,10 @@ import type { RankedComplex } from "./fit";
 import { diffConditions, diffRankings } from "./scenario";
 
 const C: Conditions & { region_codes: string[] } = {
-  housing_types: ["apartment"], price_min: null, price_max: 900_000_000, area_min: 80, area_max: 90,
+  housing_types: ["apartment"], area_min: 80, area_max: 90,
   approval_year_min: null, household_count_min: 1000, parking_per_household_min: null,
   floor_area_ratio_max: null, station_distance_max_m: null, elementary_distance_max_m: null,
-  rooms_min: null, baths_min: null, floor_pref: null, direction_pref: null,
+  rooms_min: null, baths_min: null,
   priorities: { area: "must" }, region_codes: ["1168000000"],
 };
 const R = (id: number): RankedComplex => ({
@@ -19,13 +19,13 @@ const R = (id: number): RankedComplex => ({
 
 describe("diffConditions", () => {
   it("detects changed fields", () => {
-    expect(diffConditions(C, { ...C, price_max: 1e9, region_codes: ["1165000000"] }).sort()).toEqual(["price_max", "region_codes"]);
+    expect(diffConditions(C, { ...C, floor_area_ratio_max: 300, region_codes: ["1165000000"] }).sort()).toEqual(["floor_area_ratio_max", "region_codes"]);
   });
   it("priority change is a field", () => {
     expect(diffConditions(C, { ...C, priorities: { area: "prefer" } })).toEqual(["priorities.area"]);
   });
   it("priority added counts", () => {
-    expect(diffConditions(C, { ...C, priorities: { area: "must", price_max: "must" } })).toEqual(["priorities.price_max"]);
+    expect(diffConditions(C, { ...C, priorities: { area: "must", floor_area_ratio_max: "must" } })).toEqual(["priorities.floor_area_ratio_max"]);
   });
   it("no change returns empty", () => {
     expect(diffConditions(C, { ...C, housing_types: ["apartment"], region_codes: ["1168000000"] })).toEqual([]);
@@ -56,7 +56,7 @@ describe("order-insensitive and stable", () => {
 describe("scored conditions", () => {
   it("weights and ties from stage 2 are not condition changes", () => {
     const a = { ...C, weights: {}, ties: [] };
-    const b = { ...C, weights: {}, ties: [], price_max: 1e9 };
-    expect(diffConditions(a, b)).toEqual(["price_max"]);
+    const b = { ...C, weights: {}, ties: [], floor_area_ratio_max: 300 };
+    expect(diffConditions(a, b)).toEqual(["floor_area_ratio_max"]);
   });
 });

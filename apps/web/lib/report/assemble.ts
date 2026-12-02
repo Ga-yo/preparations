@@ -4,7 +4,7 @@ import type { ToolResult } from "@/lib/agent/tool";
 
 export interface ReportConditions {
   region_names: string[]; region_reason: string | null; commute_region_name: string | null;
-  area_min: number | null; area_max: number | null; price_max: number | null; redevelopment_interest: boolean;
+  area_min: number | null; area_max: number | null; redevelopment_interest: boolean;
 }
 export interface ReportChecklistItem { field_key: string | null; title: string; body: string; caution: string | null }
 export interface ReportPayload {
@@ -25,7 +25,7 @@ export function assembleReport(p: Omit<ReportPayload, "version" | "as_of" | "not
 
 type ConditionRow = {
   region_codes: string[]; region_reason: string | null; commute_region_code: string | null; commute_station: string | null;
-  area_min: number | null; area_max: number | null; price_max: number | null; redevelopment_interest: boolean | null;
+  area_min: number | null; area_max: number | null; redevelopment_interest: boolean | null;
 };
 
 export function conditionsSummary(row: ConditionRow | null, names: Record<string, string>): ReportConditions | null {
@@ -34,7 +34,7 @@ export function conditionsSummary(row: ConditionRow | null, names: Record<string
     region_names: row.region_codes.map((c) => names[c] ?? c), region_reason: row.region_reason,
     commute_region_name: row.commute_station ? stationLabel(row.commute_station)
       : row.commute_region_code ? names[row.commute_region_code] ?? row.commute_region_code : null,
-    area_min: row.area_min, area_max: row.area_max, price_max: row.price_max, redevelopment_interest: !!row.redevelopment_interest,
+    area_min: row.area_min, area_max: row.area_max, redevelopment_interest: !!row.redevelopment_interest,
   };
 }
 

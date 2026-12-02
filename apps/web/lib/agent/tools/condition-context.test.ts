@@ -62,7 +62,8 @@ test("예전에 저장한 희망 가격·층·향은 조건으로 읽지 않는�
   const { ctx } = mk({ sets: [saved({ price_min: 100_000_000, price_max: 100_000_000, floor_pref: "high", direction_pref: "south" })] });
   const r = await loadConditionContext(ctx);
   if ("error" in r) throw new Error(r.error);
-  expect([r.conditions.price_min, r.conditions.price_max, r.conditions.floor_pref, r.conditions.direction_pref]).toEqual([null, null, null, null]);
+  expect(r.conditions).not.toHaveProperty("price_max");
+  expect(r.conditions).not.toHaveProperty("direction_pref");
 });
 
 test("희망 가격만 남은 예전 세트는 조건이 없는 것으로 본다", async () => {

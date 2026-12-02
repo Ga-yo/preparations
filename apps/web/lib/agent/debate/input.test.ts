@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { complex, mk } from "../tools/test-fixtures";
+import { complex, mk, saved } from "../tools/test-fixtures";
 import { loadDebateInput, sliceFor, type DebateInput } from "./input";
 
 const row = (id: number, o: Record<string, unknown> = {}) => ({ ...complex(id), name: `한빛${id}차`, jibun_address: `서울 강남구 역삼동 ${id}`, nearest_station_name: `역${id}`, ...o });
@@ -33,6 +33,15 @@ describe("loadDebateInput", () => {
     expect(d.values.C).toMatchObject({ station_daily_riders: null, floor_area_ratio: null, quadrant: null }); // 준공업은 용적률 기준이 달라 비교 안 함
     expect(d.weights.transit).toBe(3);
   });
+});
+
+it("예전에 저장한 희망 최고가 우선순위(must)는 예산 발언권에 반영하지 않는다", async () => {
+  const custom = mk({ rows: ROWS, sets: [saved({ priorities: { household_count_min: "must", price_max: "must" } })], complexes: [
+    { id: 1, region_code: "1168010300", shop_counts: null, bus_stop_count_500m: null, semi_industrial: false },
+    { id: 2, region_code: "1168010300", shop_counts: null, bus_stop_count_500m: null, semi_industrial: false },
+  ] });
+  const d = (await loadDebateInput(custom.ctx, [1, 2])) as DebateInput;
+  expect(d.weights.budget).toBe(3);
 });
 
 describe("sliceFor", () => {

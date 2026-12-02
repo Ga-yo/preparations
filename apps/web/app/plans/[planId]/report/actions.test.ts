@@ -6,7 +6,7 @@ let favorites: { complex_id: number; name: string }[];
 const compareForPlan = vi.fn(async () => ({ data: { items: [] }, as_of: { "transactions:apartment": "2026-11-13" } }));
 
 const rows: Record<string, unknown[]> = {
-  condition_sets: [{ region_codes: ["1168000000"], region_reason: "직장", commute_region_code: null, area_min: 59, area_max: 85, price_max: null, redevelopment_interest: false }],
+  condition_sets: [{ region_codes: ["1168000000"], region_reason: "직장", commute_region_code: null, area_min: 59, area_max: 85, redevelopment_interest: false }],
   regions: [{ code: "1168000000", full_name: "서울특별시 강남구" }],
   tips: [{ field_key: "checklist", title: "t", body: "b", caution: null }],
 };

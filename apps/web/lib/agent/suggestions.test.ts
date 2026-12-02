@@ -22,7 +22,7 @@ test("1단계: 실거주면 투자 질문 없음, 투자면 있음", () => {
 });
 
 test("3단계: 필수 조건 3개 이상이면 후보 감소 질문", () => {
-  const q = ruleQuestions(3, { ...none, cond: { price_max: 1, priorities: { a: "must", b: "must", c: "must" } } });
+  const q = ruleQuestions(3, { ...none, cond: { priorities: { a: "must", b: "must", c: "must" } } });
   expect(q[0]).toBe("필수 조건이 많으면 후보가 줄지 않나요?");
 });
 

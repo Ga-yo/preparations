@@ -6,7 +6,7 @@ export type SuggestionInput = {
   } | null;
   cond: {
     region_codes?: string[] | null; commute_region_code?: string | null; commute_station?: string | null; school_importance?: number | null;
-    price_max?: number | null; redevelopment_interest?: boolean | null; priorities?: unknown;
+    redevelopment_interest?: boolean | null; priorities?: unknown;
   } | null;
   favoriteCount: number;
 };

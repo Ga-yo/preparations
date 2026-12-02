@@ -137,7 +137,6 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
   const w = budget?.profile.purpose;
   const weights = weightsFor({
     usesTransit: l.prefs.uses_transit, schoolImportance: l.prefs.school_importance, infraImportance: l.prefs.infra_importance,
-    pricePriority: l.conditions.priorities.price_max ?? null,
     purpose: w === "live" || w === "invest" || w === "both" ? w : null, redevelopmentInterest: l.redevelopmentInterest,
   });
   return {

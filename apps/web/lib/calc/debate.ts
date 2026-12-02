@@ -37,7 +37,7 @@ export type DebateValues = Partial<Record<Label, Partial<Record<MetricKey, numbe
 
 export interface WeightInput {
   usesTransit: boolean | null; schoolImportance: number | null; infraImportance: number | null;
-  pricePriority: "must" | "prefer" | "ignore" | null; purpose: "live" | "invest" | "both" | null; redevelopmentInterest: boolean | null;
+  purpose: "live" | "invest" | "both" | null; redevelopmentInterest: boolean | null;
 }
 
 // 발언권 1~5: 사용자가 중요하다고 고른 만큼. 대중교통 이용 예 4 · 아니오 1 · 입력 없음 3(스펙 11장 결정)
@@ -45,7 +45,7 @@ export function weightsFor(w: WeightInput): Record<ExpertId, number> {
   const invest = w.purpose === "invest" ? 5 : w.purpose === "both" ? 3 : 1;
   return {
     transit: w.usesTransit === true ? 4 : w.usesTransit === false ? 1 : 3,
-    budget: w.pricePriority === "must" ? 5 : w.pricePriority === "ignore" ? 1 : 3,
+    budget: 3, // 희망 최고가 우선순위로 정하던 값. 3단계에서 가격 입력을 뺀 뒤(2026-12-02) 늘 보통
     school: w.schoolImportance ?? 3,
     living: w.infraImportance ?? 3,
     invest: w.redevelopmentInterest ? Math.max(invest, 3) : invest,
