@@ -88,10 +88,12 @@ describe("rankComplexes", () => {
     expect(r.map((x) => x.complex_id)).toEqual([3, 2, 1]);
     expect(r.map((x) => x.fit.within_budget)).toEqual([true, true, false]);
   });
-  it("score outranks budget", () => {
+  it("예산은 점수에 들어간다(가중치 2): 역 조건만 채운 예산 초과 단지보다 예산 안 단지가 앞선다", () => {
     const c = { ...C, station_distance_max_m: 500 };
     const rows = [X(1, { nearest_station_m: 900, median_price: 1 }), X(2, { nearest_station_m: 300, median_price: 900_000_000 })];
-    expect(rankComplexes(c, rows, B(800_000_000), 10).map((x) => x.complex_id)).toEqual([2, 1]);
+    const r = rankComplexes(c, rows, B(800_000_000), 10);
+    expect(r.map((x) => x.complex_id)).toEqual([1, 2]);
+    expect(r.map((x) => x.fit.score)).toEqual([67, 33]); // (0×1 + 1×2)/3, (1×1 + 0×2)/3
   });
   it("ranks null median last", () => {
     const r = rankComplexes(C, [X(1, { median_price: null }), X(2, { median_price: 900_000_000 })], B(null), 10);
@@ -155,6 +157,37 @@ describe("M6 weights and ties", () => {
     const c = { ...C, ties: [{ field: "shop_count_500m" as const, dir: -1 as const }] };
     const r = rankComplexes(c, [X(1, { shop_count_500m: 5 }), X(2, { shop_count_500m: 50 })], B(null), 10);
     expect(r.map((x) => x.complex_id)).toEqual([2, 1]);
+  });
+});
+
+// 2026-12-03 점수 개편: 적합도가 후보 모두 100점이 되던 문제(선호 조건이 면적 하나뿐이면 0/1). 이미 받은 2단계 생활 조건과 예산 여유를 점수에 넣는다
+describe("생활 조건·예산 여유 점수", () => {
+  const area = { ...C, area_min: 59 };
+  it("2단계 생활 조건(ties)은 후보 안 순위로 0~1점", () => {
+    const c = { ...area, ties: [{ field: "nearest_station_m" as const, dir: 1 as const }] };
+    const rows = [100, 500, 900].map((m, i) => X(i + 1, { nearest_station_m: m }));
+    const fit = fitScorer(c, rows);
+    expect(rows.map((x) => fit(x, null).score)).toEqual([100, 75, 50]); // 면적 1 + 역 1·0.5·0
+  });
+  it("값이 없는 단지는 생활 조건 0점, 값이 하나뿐이면 생활 조건은 점수에 넣지 않는다", () => {
+    const c = { ...area, ties: [{ field: "shop_count_500m" as const, dir: -1 as const }] };
+    const rows = [X(1, { shop_count_500m: 40 }), X(2, { shop_count_500m: 10 }), X(3)];
+    expect(rows.map((x) => fitScorer(c, rows)(x, null).score)).toEqual([100, 50, 50]);
+    expect(fitScorer(c, [X(1, { shop_count_500m: 40 }), X(2)])(X(2), null).score).toBe(100);
+  });
+  it("3단계 선호 거리 조건과 같은 값이면 생활 조건으로 두 번 세지 않는다", () => {
+    const c = { ...C, station_distance_max_m: 600, ties: [{ field: "nearest_station_m" as const, dir: 1 as const }] };
+    const rows = [100, 300, 500, 900].map((m, i) => X(i + 1, { nearest_station_m: m }));
+    expect(rows.map((x) => fitScorer(c, rows)(x, null).score)).toEqual([100, 83, 67, 0]);
+  });
+  it("예산 여유: 예산 안이면 0.5~1점(예산 대비 비율이 낮을수록), 초과·가격 미상은 0점", () => {
+    const rows = [X(1, { median_price: 300_000_000 }), X(2, { median_price: 400_000_000 }), X(3, { median_price: 900_000_000 }), X(4, { median_price: null })];
+    const b = B(800_000_000);
+    const fit = fitScorer(area, rows, b);
+    expect(rows.map((x) => fit(x, 800_000_000).score)).toEqual([100, 67, 33, 33]); // (1 + 2×{1, 0.5, 0, 0})/3
+  });
+  it("예산을 모르면(1단계 미저장) 예산 여유는 점수에 넣지 않는다", () => {
+    expect(fitScorer(area, [X(1)], B(null))(X(1), null).score).toBe(100);
   });
 });
 

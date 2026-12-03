@@ -9,7 +9,7 @@ const PASSTHROUGH = ["no_data_for_type", "no_complex_data", "truncated", "land_s
 export const searchComplexes = defineTool({
   name: "search_complexes",
   description:
-    "저장된 지역·주택 조건으로 필수 조건을 통과한 후보 단지를 적합도(fit) 순(sort=invest면 투자 사분면 순)으로 돌려준다. fit.met/unmet/missing이 추천 근거이고 within_budget은 참고값이다(data.within_budget은 후보 전체 중 예산 안 단지 수). 후보가 없으면 blocking에 막는 조건이 담긴다.",
+    "저장된 지역·주택 조건으로 필수 조건을 통과한 후보 단지를 적합도(fit) 순(sort=invest면 투자 사분면 순)으로 돌려준다. fit.score는 선호 조건·2단계 생활 조건·예산 여유를 합친 후보 안 상대 점수, fit.met/unmet/missing이 추천 근거다(data.within_budget은 후보 전체 중 예산 안 단지 수). 후보가 없으면 blocking에 막는 조건이 담긴다.",
   schema: z.object({ limit: z.number().int().min(1).max(50).default(20), offset: z.number().int().min(0).max(3000).default(0),
     sort: z.enum(["fit", "invest"]).default("fit") }),
   async run(args, ctx: ToolContext): Promise<ToolResult> {
