@@ -32,6 +32,8 @@ describe("loadDebateInput", () => {
     expect(d.values.A).toMatchObject({ station_daily_riders: 30000, bus_stops_500m: null, grocery: null });
     expect(d.values.C).toMatchObject({ station_daily_riders: null, floor_area_ratio: null, quadrant: null }); // 준공업은 용적률 기준이 달라 비교 안 함
     expect(d.weights.transit).toBe(3);
+    expect(d.purpose).toBeNull(); // 1단계 목적 미저장. 목적은 비교표 배지용이라 AI 조각에는 없다
+    expect(JSON.stringify(sliceFor("invest", d))).not.toContain("purpose");
   });
 });
 

@@ -87,7 +87,8 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
     dm("station_daily_riders", "역 하루 승하차"), dm("station_lines", "환승 노선"), dm("bus_stops_500m", "500m 안 버스 정류장"),
     pick("school", { group: "교육" }), ...(nearest ? [pick("middle"), pick("high")] : []), dm("academies_500m", "500m 안 입시·교과학원"),
     { key: "living", group: "생활", title: "500m 안 생활 시설", cell: shopsTotal }, pick("park"), pick("parking"),
-    dm("age_years", "연식", "투자"), dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
+    // 연식은 오래될수록 '유리'(재건축 관점)라 실거주에게는 거꾸로 읽힌다: 실거주면 배지를 뺀다
+    { ...dm("age_years", "연식", "투자"), ...(d.purpose === "live" && { best: () => false }) }, dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
   );
   const cols = data.items.length + 1;
   return (
