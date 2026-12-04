@@ -21,15 +21,16 @@ describe("stage3Schema", () => {
   });
   test("우선순위: 값이 있는 조건만 저장", () => {
     const v = stage3Schema.parse({
-      floor_area_ratio_max: "250", "priority.floor_area_ratio_max": "must",
-      "priority.station_distance_max": "must", // 역 거리 미입력 → 저장 안 함
+      station_distance_max_m: "500", "priority.station_distance_max": "must",
+      "priority.elementary_distance_max": "must", // 초등학교 거리 미입력 → 저장 안 함
+      floor_area_ratio_max: "250", "priority.floor_area_ratio_max": "prefer", // 용적률은 우선순위를 받지 않는다(입력하면 필수)
       "priority.household_count_min": "prefer", // 단지 조건은 우선순위를 받지 않는다(늘 필수)
       "priority.area": "prefer", // 면적 우선순위는 3단계에서 뺐다(2026-12-02)
     });
-    expect(v.priorities).toEqual({ floor_area_ratio_max: "must" });
+    expect(v.priorities).toEqual({ station_distance_max: "must" });
   });
   test("우선순위 값은 must|prefer|ignore만", () => {
-    expect(stage3Schema.safeParse({ floor_area_ratio_max: "250", "priority.floor_area_ratio_max": "always" }).success).toBe(false);
+    expect(stage3Schema.safeParse({ station_distance_max_m: "500", "priority.station_distance_max": "always" }).success).toBe(false);
   });
   test("숫자 범위: 세대당 주차 소수, 준공 1949 거부", () => {
     expect(stage3Schema.parse({ parking_per_household_min: "1.2" }).parking_per_household_min).toBe(1.2);
@@ -84,7 +85,8 @@ describe("M6-D4 area lives in stage 2", () => {
 });
 
 test("parsePrefill: 허용 키·값만 통과", () => {
-  expect(parsePrefill("priority.floor_area_ratio_max:prefer")).toEqual({ key: "floor_area_ratio_max", value: "prefer" });
+  expect(parsePrefill("priority.station_distance_max:prefer")).toEqual({ key: "station_distance_max", value: "prefer" });
+  expect(parsePrefill("priority.floor_area_ratio_max:prefer")).toBeNull(); // 용적률은 입력하면 필수
   expect(parsePrefill("priority.price_max:prefer")).toBeNull(); // 희망 가격대는 3단계에서 뺐다
   expect(parsePrefill("priority.rooms_min:prefer")).toBeNull();
   expect(parsePrefill("priority.floor_area_ratio_max:must")).toBeNull();

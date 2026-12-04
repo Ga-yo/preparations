@@ -15,9 +15,9 @@ const num = (min: number, max: number, int = true) =>
 const dist = num(100, 2000).refine((n) => n === null || n % 100 === 0, { message: "100m 단위로 입력하세요" });
 const check = z.string().optional().transform((s) => s === "on");
 
-// 단지 조건(준공·세대수·주차)은 입력하면 필수라 우선순위를 받지 않는다(lib/calc/conditions COMPLEX_KEYS)
+// 단지 조건(준공·세대수·주차)과 용적률은 입력하면 필수라 우선순위를 받지 않는다(lib/calc/conditions COMPLEX_KEYS)
 // 희망 가격대·면적 우선순위는 3단계에서 뺐다(2026-12-02): 가격은 1단계 예산, 면적은 2단계 값이 맡는다
-export const PRIORITY_KEYS: ConditionKey[] = ["floor_area_ratio_max", "station_distance_max", "elementary_distance_max"];
+export const PRIORITY_KEYS: ConditionKey[] = ["station_distance_max", "elementary_distance_max"];
 const priority = z.enum(["must", "prefer", "ignore"]).optional();
 
 // AI 점검 제안(M7-D5): "priority.<key>:prefer|ignore" 하나만 받아 라디오를 미리 선택한다. 저장은 사용자가

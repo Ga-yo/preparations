@@ -16,7 +16,7 @@ export const ERRORS: Record<string, string> = {
 };
 export const NOTICES: Record<string, string> = {
   no_data_for_type: "오피스텔·연립·다세대는 아직 데이터가 없어 아파트만 점검했습니다.",
-  unit_level_condition: "방·욕실 수, 층, 향은 세대마다 달라 단지 단위로 점검하지 않습니다.",
+  unit_level_condition: "방·욕실 개수는 같은 단지 안에서도 집마다 달라서 후보 단지를 거를 때는 쓰지 않았어요. 매물을 볼 때 직접 확인해 주세요.",
   no_complex_data: "희망 지역에 단지 데이터가 아직 없습니다.",
   no_location_data: "교통·학교·생활 인프라 데이터는 아직 없습니다.",
   location_partial: "좌표가 없는 단지는 거리 조건을 판단하지 못했습니다.",

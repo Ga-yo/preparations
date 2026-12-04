@@ -19,12 +19,12 @@ const B = (max: number | null): RegionBudget[] => [{ sigungu_code: "11680", max_
 
 describe("fitScore", () => {
   it("단지 조건은 필수라 점수에 넣지 않고, 점수는 선호 조건만 센다", () => {
-    const c = { ...C, floor_area_ratio_max: 300, approval_year_min: 1990, household_count_min: 300, parking_per_household_min: 2 };
-    const f = fitScore(c, X(1), null);
+    const c = { ...C, station_distance_max_m: 600, approval_year_min: 1990, household_count_min: 300, parking_per_household_min: 2 };
+    const f = fitScore(c, X(1, { nearest_station_m: 100 }), null);
     expect(f.score).toBe(100);
     expect(f.must).toEqual(["approval_year_min", "household_count_min", "parking_per_household_min"]);
     expect(fitText(f)).toBe("필수 조건 1개 미충족");
-    expect(f.met).toEqual(["approval_year_min", "household_count_min", "floor_area_ratio_max"]);
+    expect(f.met).toEqual(["approval_year_min", "household_count_min", "station_distance_max"]);
     expect(f.unmet).toEqual(["parking_per_household_min"]);
     expect(f.within_budget).toBeNull();
   });
@@ -50,7 +50,7 @@ describe("fitScore", () => {
     expect(fitText(fitScore(c, X(1, { nearest_station_m: 100 }), null))).toBe("100점 · 필수 1개 충족");
   });
   it("상관없음 조건은 거르지도 점수에 넣지도 않는다", () => {
-    const c = { ...C, floor_area_ratio_max: 10, priorities: { floor_area_ratio_max: "ignore" as const } };
+    const c = { ...C, station_distance_max_m: 100, priorities: { station_distance_max: "ignore" as const } };
     const f = fitScore(c, X(1), null);
     expect(f.unmet).toEqual([]);
     expect(f.score).toBeNull();
@@ -144,9 +144,9 @@ it("per-key: only elementary missing drops elementary must, station must still f
 
 describe("M6 weights and ties", () => {
   it("weight counts met condition twice", () => {
-    const c = { ...C, station_distance_max_m: 500, floor_area_ratio_max: 150, weights: { station_distance_max: 2 } };
-    expect(fitScore(c, X(1, { nearest_station_m: 300 }), null).score).toBe(67); // 2 / 3
-    expect(fitScore(c, X(1, { nearest_station_m: 900, floor_area_ratio: 100 }), null).score).toBe(33); // 1 / 3
+    const c = { ...C, station_distance_max_m: 500, elementary_distance_max_m: 500, weights: { station_distance_max: 2 } };
+    expect(fitScore(c, X(1, { nearest_station_m: 300, nearest_elementary_m: 900 }), null).score).toBe(67); // 2 / 3
+    expect(fitScore(c, X(1, { nearest_station_m: 900, nearest_elementary_m: 100 }), null).score).toBe(33); // 1 / 3
   });
   it("ties sort within same score", () => {
     const c = { ...C, ties: [{ field: "nearest_station_m" as const, dir: 1 as const }] };
