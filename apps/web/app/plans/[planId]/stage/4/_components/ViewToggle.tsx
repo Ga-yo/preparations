@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { RankedComplex } from "@/lib/calc/fit";
 import type { InvestMap } from "../actions";
@@ -32,8 +33,8 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
   return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("list", "리스트로 보기")}{btn("invest", "투자지표로 보기")}</div>;
 }
 
-export function Stage4Views({ planId, total, months, list, loadInvest, loadInvestRows }: {
-  planId: string; total: number; months: number; list: ReactNode;
+export function Stage4Views({ planId, total, withinBudget = null, months, list, loadInvest, loadInvestRows }: {
+  planId: string; total: number; withinBudget?: number | null; months: number; list: ReactNode;
   loadInvest: (favoriteIds: number[]) => Promise<InvestMap | null>; loadInvestRows: (offset: number) => Promise<RankedComplex[]>;
 }) {
   // 서버 렌더는 list, 브라우저에서는 기억한 보기
@@ -57,9 +58,17 @@ export function Stage4Views({ planId, total, months, list, loadInvest, loadInves
     <>
       <p className="-mt-2 text-lg text-chb-muted">
         {view === "list"
-          ? <>필수 조건을 통과한 {n} 중 적합도 순으로 보여 드려요. 아래로 내리면 더 불러와요. 마음에 드는 단지는 ☆를 눌러 관심 단지로 모아 두세요.</>
+          ? <>필수 조건을 통과한 {n} 중 적합도 순으로 보여 드려요. 적합도는 예산 여유, 선호 조건, 2단계에서 고른 중요도로 후보끼리 비교한 점수예요. 아래로 내리면 더 불러와요. 마음에 드는 단지는 ☆를 눌러 관심 단지로 모아 두세요.</>
           : <>필수 조건을 통과한 {n}이에요. 투자지표로 보면 용적률과 연식으로 나눠, 재건축 여유가 큰 순서로 보여 드려요.</>}
       </p>
+      {/* 목록 칩만으로는 후보 전체가 예산 밖인지 알 수 없다 */}
+      {withinBudget === 0 ? (
+        <p className="-mt-2 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+          후보 {total.toLocaleString("ko-KR")}곳 모두 중위가가 내 예산(지역별 대출 규제 반영)을 넘어요. <Link href={`/plans/${planId}/stage/2`} className="font-semibold underline">2단계</Link>에서 면적을 줄이거나 다른 지역을 더해 보세요.
+        </p>
+      ) : withinBudget !== null && (
+        <p className="-mt-2 text-sm text-chb-muted">그중 중위가가 예산 안인 단지는 <b className="text-chb-ink">{withinBudget.toLocaleString("ko-KR")}곳</b>이에요.</p>
+      )}
       {/* 목록이 무한 스크롤이라 아래에 두면 닿지 않는다 */}
       <p className="-mt-2 text-xs text-chb-muted">중위가는 최근 {months}개월 이 단지 아파트 매매 실거래가(희망 면적, 해제 신고·직거래 제외) 기준입니다.</p>
       <ViewToggle view={view} onChange={change} />

@@ -13,7 +13,7 @@ export const ERROR_COPY = {
 export const allWrongCopy = (expert: string, weight: number) => `${expert} 전문가의 주장이 모두 데이터와 달라서, 이번에는 ${expert} 전문가 점수 ${weight}점을 뺐어요.`;
 export const remainingCopy = (n: number) => (n > 0 ? `오늘 ${n}번 더 할 수 있어요. 조건이 같으면 저장된 결과를 보여 드려요.` : "오늘 토론 횟수를 모두 썼어요. 조건이 같으면 저장된 결과를 보여 드려요.");
 export const WEIGHT_SOURCE: Record<ExpertId, string> = {
-  transit: "2단계 대중교통 이용 여부", budget: "3단계 가격 조건 우선순위", school: "2단계 학교 중요도",
+  transit: "2단계 대중교통 이용 여부", budget: "모든 계획에 보통", school: "2단계 학교 중요도",
   living: "2단계 편의시설 중요도", invest: "1단계 구매 목적 · 정비사업 관심",
 };
 export const STEPS = ["① 전문가마다 1순위를 하나씩 골라요. 반박을 들어도 바꾸지 않아요.", "② 다른 전문가의 선택을 자기 분야 데이터로 반박해요", "③ 주장을 실제 데이터와 맞춰 보고, 틀린 주장은 빼고 점수를 매겨요"];

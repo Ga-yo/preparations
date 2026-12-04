@@ -5,6 +5,7 @@ import type { ToolResult } from "@/lib/agent/tool";
 export interface ReportConditions {
   region_names: string[]; region_reason: string | null; commute_region_name: string | null;
   area_min: number | null; area_max: number | null; redevelopment_interest: boolean;
+  house_conditions?: string[]; // 3단계 단지·거리 조건 문구. 2026-12-02 전 리포트에는 없다
 }
 export interface ReportChecklistItem { field_key: string | null; title: string; body: string; caution: string | null }
 export interface ReportPayload {
@@ -26,7 +27,22 @@ export function assembleReport(p: Omit<ReportPayload, "version" | "as_of" | "not
 type ConditionRow = {
   region_codes: string[]; region_reason: string | null; commute_region_code: string | null; commute_station: string | null;
   area_min: number | null; area_max: number | null; redevelopment_interest: boolean | null;
+  approval_year_min?: number | null; household_count_min?: number | null; parking_per_household_min?: number | null;
+  floor_area_ratio_max?: number | null; station_distance_max_m?: number | null; elementary_distance_max_m?: number | null;
 };
+
+const n = (v: number) => v.toLocaleString("ko-KR");
+function houseConditions(r: ConditionRow): string[] {
+  const out: (string | false)[] = [
+    r.approval_year_min != null && `${r.approval_year_min}년 이후 준공`,
+    r.household_count_min != null && `${n(r.household_count_min)}세대 이상`,
+    r.parking_per_household_min != null && `세대당 주차 ${r.parking_per_household_min}대 이상`,
+    r.floor_area_ratio_max != null && `용적률 ${n(r.floor_area_ratio_max)}% 이하`,
+    r.station_distance_max_m != null && `지하철역 ${n(r.station_distance_max_m)}m 이내`,
+    r.elementary_distance_max_m != null && `초등학교 ${n(r.elementary_distance_max_m)}m 이내`,
+  ];
+  return out.filter((x): x is string => !!x);
+}
 
 export function conditionsSummary(row: ConditionRow | null, names: Record<string, string>): ReportConditions | null {
   if (!row) return null;
@@ -35,6 +51,7 @@ export function conditionsSummary(row: ConditionRow | null, names: Record<string
     commute_region_name: row.commute_station ? stationLabel(row.commute_station)
       : row.commute_region_code ? names[row.commute_region_code] ?? row.commute_region_code : null,
     area_min: row.area_min, area_max: row.area_max, redevelopment_interest: !!row.redevelopment_interest,
+    house_conditions: houseConditions(row),
   };
 }
 

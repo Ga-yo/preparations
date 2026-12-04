@@ -62,7 +62,7 @@ test("returns detail with neighbors and notices", async () => {
   expect(d.areas[1].monthly[0].month).toBe("2025-12");
   expect(d.areas[1].monthly[10]).toMatchObject({ month: "2026-10", median_price: 800_000_000 });
   expect(d.default_area).toBe(59);
-  expect(d.fit).toMatchObject({ score: 100 });
+  expect(d.fit).toMatchObject({ score: 33, within_budget: false }); // 면적 1점 + 예산 여유 0점×2(8억 > 픽스처 예산)
   expect(d.neighbors).toMatchObject({ basis: "same_dong", count: 2 });
   expect(d.criteria).toEqual({ area_min: 80, area_max: 90.99, chart_months: 12 });
   expect(calls.complex_area_trades).toEqual({ p_complex_id: 1, area_min: 80, area_max: 90.99, lim_per_area: 5 }); // LLM에는 면적별 5건만

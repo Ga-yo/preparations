@@ -32,7 +32,7 @@ async function favoriteIds(ctx: ToolContext): Promise<number[]> {
 export async function compareWith(l: ConditionContext, complexIds: number[], ctx: ToolContext): Promise<ToolResult> {
     const ids = [...new Set(complexIds)];
     const { area_min, area_max } = l.conditions;
-    const fit = fitScorer(l.conditions, l.rows);
+    const fit = fitScorer(l.conditions, l.rows, l.budgets);
 
     const inside = new Map(l.rows.filter((r) => ids.includes(r.complex_id)).map((r) => [r.complex_id, r]));
     const missing = ids.filter((id) => !inside.has(id));

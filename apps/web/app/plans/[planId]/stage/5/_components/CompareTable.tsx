@@ -51,7 +51,7 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
     { key: "far", title: "용적률", cell: (r) => num(r.floor_area_ratio, "%") },
     { key: "land", title: "대지지분(평균 근사)", metric: "land_share_m2", cell: (r) => num(r.land_share_m2, "㎡") },
     { key: "station", group: "입지", title: "가까운 역", metric: "nearest_station_m", cell: nearest ? near("subway_station") : (r) => (r.nearest_station_m === null ? "-" : placeText(r.nearest_station_name ?? "역", r.nearest_station_m)) },
-    { key: "school", title: "가까운 초등학교", metric: "nearest_elementary_m", cell: nearest ? near("elementary_school") : (r) => (r.nearest_elementary_m === null ? "-" : placeText("초등학교", r.nearest_elementary_m)) },
+    { key: "school", title: "가까운 초등학교", metric: "nearest_elementary_m", cell: nearest ? near("elementary_school") : (r) => (r.nearest_elementary_m === null ? "-" : placeText("가장 가까운 곳", r.nearest_elementary_m)) },
     ...(nearest ? [{ key: "middle", title: "가까운 중학교", cell: near("middle_school") }, { key: "high", title: "가까운 고등학교", cell: near("high_school") }] : []),
     ...(commute ? [{ key: "commute", title: "출퇴근", cell: (r: ComplexRow) => <Commute key={`${r.complex_id}:${commute.mode}:${commute.key}`} planId={planId} complexId={r.complex_id} target={commute} /> }] : []),
     { key: "park", title: "가까운 공원", cell: (r) => (r.nearest_park_m === null ? "-" : placeText(r.nearest_park_name ?? "공원", r.nearest_park_m)) },
@@ -87,7 +87,8 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
     dm("station_daily_riders", "역 하루 승하차"), dm("station_lines", "환승 노선"), dm("bus_stops_500m", "500m 안 버스 정류장"),
     pick("school", { group: "교육" }), ...(nearest ? [pick("middle"), pick("high")] : []), dm("academies_500m", "500m 안 입시·교과학원"),
     { key: "living", group: "생활", title: "500m 안 생활 시설", cell: shopsTotal }, pick("park"), pick("parking"),
-    dm("age_years", "연식", "투자"), dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
+    // 연식은 오래될수록 '유리'(재건축 관점)라 실거주에게는 거꾸로 읽힌다: 실거주면 배지를 뺀다
+    { ...dm("age_years", "연식", "투자"), ...(d.purpose === "live" && { best: () => false }) }, dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
   );
   const cols = data.items.length + 1;
   return (

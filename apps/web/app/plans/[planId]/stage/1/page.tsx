@@ -88,7 +88,7 @@ export default async function Stage1({
             <ChoiceCards name="purpose" legend="구매 목적" value={p?.purpose} cols="sm:grid-cols-3" tip={tip("purpose")} options={[
               ["live", "실거주", "직접 거주할 편한 집을 찾고 있어요"],
               ["invest", "투자", "당장은 불편하더라도 시세차익이 목적이에요"],
-              ["both", "실거주 및 투자", "당장은 불편하더라도 시세차익이 목적이에요"],
+              ["both", "실거주 및 투자", "직접 살면서 시세 상승도 함께 기대해요"],
             ]} />
             <ChoiceCards name="timeline" legend="구매 희망 시기" value={p?.timeline} cols="grid-cols-2 sm:grid-cols-4" tip={tip("timeline")} options={[
               ["6m", "6개월 이내"], ["1y", "1년 이내"], ["2_3y", "2~3년 이내"], ["undecided", "미정"],

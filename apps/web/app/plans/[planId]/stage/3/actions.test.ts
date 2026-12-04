@@ -44,12 +44,14 @@ describe("distance fields parse", () => {
     expect(v.elementary_distance_max_m).toBeNull();
     expect(v.priorities).toEqual({ station_distance_max: "must" });
   });
-  test("슬라이더: 0~2000m, 100m 단위", () => {
-    expect(stage3Schema.parse({ station_distance_max_m: "0" }).station_distance_max_m).toBe(0);
+  test("슬라이더: 100~2000m, 100m 단위", () => {
+    expect(stage3Schema.parse({ station_distance_max_m: "100" }).station_distance_max_m).toBe(100);
     expect(stage3Schema.parse({ station_distance_max_m: "2000" }).station_distance_max_m).toBe(2000);
   });
-  test("150(100m 단위 아님)·2100(범위 밖) 거부", () => {
-    for (const bad of ["150", "2100", "75"]) {
+  // Regression: ISSUE-001 — 슬라이더 맨 왼쪽(0m)으로 저장하면 DB check(100~5000)에 걸려 서버 오류 화면
+  // Found by /qa on 2026-12-02
+  test("150(100m 단위 아님)·2100(범위 밖)·0(DB 하한 100 미만) 거부", () => {
+    for (const bad of ["150", "2100", "75", "0"]) {
       const r = stage3Schema.safeParse({ elementary_distance_max_m: bad });
       expect(r.success).toBe(false);
     }

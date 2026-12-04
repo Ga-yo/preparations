@@ -40,7 +40,7 @@ export async function setFavorite(planId: string, complexId: number, favorite: b
     return { ok: false, error: plan ? "conditions_required" : "not_found" };
   }
   const x = l.rows.find((r) => r.complex_id === complexId);
-  const fit = x ? fitScorer(l.conditions, l.rows)(x, maxBudgetFor(l.budgets, x)) : null;
+  const fit = x ? fitScorer(l.conditions, l.rows, l.budgets)(x, maxBudgetFor(l.budgets, x)) : null;
   const { error } = await supabase.from("candidates").upsert({
     condition_set_id: l.conditionSetId, complex_id: complexId, is_favorite: true,
     fit_score: fit?.score ?? null, pros: fit?.met ?? [], cons: fit?.unmet ?? [],

@@ -53,7 +53,7 @@ export async function loadComplexDetail(complexId: number, ctx: ToolContext, tra
   if (fresh?.error) throw new Error(fresh.error.message);
 
   const ownRow = own ?? ((nb.data ?? []) as ComplexRow[]).find((r) => r.complex_id === c.id); // 사용자 지역 밖 단지는 같은 동 행으로 보충
-  const fit = ok && own ? fitScorer(l.conditions, l.rows)(own, maxBudgetFor(l.budgets, own)) : null;
+  const fit = ok && own ? fitScorer(l.conditions, l.rows, l.budgets)(own, maxBudgetFor(l.budgets, own)) : null;
   const near = { nearest_station_name: ownRow?.nearest_station_name ?? null, nearest_station_m: ownRow?.nearest_station_m ?? null, nearest_elementary_m: ownRow?.nearest_elementary_m ?? null,
     nearest_park_name: ownRow?.nearest_park_name ?? null, nearest_park_m: ownRow?.nearest_park_m ?? null, shop_count_500m: ownRow?.shop_count_500m ?? null, commute_m: ownRow?.commute_m ?? null };
   const nearbyRows = nearby.data ?? [];

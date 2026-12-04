@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AiCheck, ChatTurn, CheckError } from "./assistant";
+import { aiText } from "./format";
 
 // "AI가 확인한 것"에 보일 툴 이름 (M7-D2)
 const TOOL_LABELS: Record<string, string> = {
@@ -138,7 +139,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
             <div className="rounded-2xl bg-chb-soft p-4" aria-label="AI 점검 결과">
               <p className="mb-1 font-semibold">AI 점검</p>
               {!check.fresh && <p className="mb-2 text-xs text-chb-muted">입력이 바뀌었거나 날짜가 지나 예전 점검입니다. 다시 받아 보세요.</p>}
-              <p className="whitespace-pre-line">{check.summary}</p>
+              <p className="whitespace-pre-line">{aiText(check.summary)}</p>
               {check.tools.length > 0 && (
                 <p className="mt-2 text-xs text-chb-muted">AI가 확인한 것: {check.tools.map((t) => TOOL_LABELS[t] ?? t).join(" → ")}</p>
               )}
@@ -153,7 +154,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
               {log.map((m, i) => (
                 <li key={i}>
                   <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-chb-accent px-4 py-2.5 text-white"><span className="sr-only">나: </span>{m.q}</p>
-                  <p className="mt-2 w-fit max-w-[90%] whitespace-pre-line rounded-2xl rounded-bl-md bg-chb-soft2 px-4 py-2.5"><span className="sr-only">AI: </span>{m.a}</p>
+                  <p className="mt-2 w-fit max-w-[90%] whitespace-pre-line rounded-2xl rounded-bl-md bg-chb-soft2 px-4 py-2.5"><span className="sr-only">AI: </span>{aiText(m.a)}</p>
                 </li>
               ))}
             </ul>

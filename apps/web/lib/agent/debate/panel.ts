@@ -68,8 +68,8 @@ ${ROUND_ONE_FORMAT}`;
 // 스펙 6장 반박 라운드 원문. 다른 전문가는 익명 라벨로만 보여 준다
 export const rebuttalPrompt = (others: { alias: Alias; pick: string; claim: string }[]): string => `다른 전문가들의 1순위예요(누구인지는 가려요).
 ${others.map((o) => `- 전문가 ${o.alias}: 1순위 ${o.pick}, 확인된 근거: "${o.claim}"`).join("\n")}
-당신 1순위와 다른 단지를 고른 전문가 한 명을 골라, 당신 분야 지표로 반박해요.
-{"target":"P","complex":"C","metric":"<내 허용 지표 키>","direction":"worst|not_best","says":"'그런데'로 시작, 숫자 없이 40자 안"}
+당신 1순위와 다른 단지를 고른 전문가 한 명을 골라, 그 전문가의 1순위 단지를 당신 분야 지표로 반박해요. complex는 그 1순위 단지여야 해요.
+{"target":"P","complex":"<P의 1순위 단지>","metric":"<내 허용 지표 키>","direction":"worst|not_best","says":"'그런데'로 시작, 숫자 없이 40자 안"}
 모두 당신과 같은 단지를 골랐으면 {"target":null}`;
 
 // 스펙 6장 요약 원문

@@ -50,7 +50,8 @@ export function compareComplexes(inputs: CompareInput[], todayYear: number): Com
     const vals = inputs.map((x) => [x.row.complex_id, valueOf(x, m)] as const).filter((e): e is readonly [number, number] => e[1] !== null);
     if (vals.length < 2) continue;
     const target = LOWER_IS_BETTER.includes(m) ? Math.min(...vals.map((e) => e[1])) : Math.max(...vals.map((e) => e[1]));
-    best[m] = vals.filter((e) => e[1] === target).map((e) => e[0]);
+    const winners = vals.filter((e) => e[1] === target).map((e) => e[0]);
+    if (winners.length < vals.length) best[m] = winners; // 모두 같은 값이면 나은 단지가 없다
   }
   return { items, best };
 }

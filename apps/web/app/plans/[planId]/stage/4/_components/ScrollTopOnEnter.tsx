@@ -7,3 +7,13 @@ export function ScrollTopOnEnter() {
   useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, []);
   return null;
 }
+
+// 좁은 화면은 상세가 후보 목록(20곳) 아래에 있다. 상세는 스트리밍이라 이동 순간엔 #complex-detail이 없어 Next가 스크롤하지 못한다.
+// 로딩 칸과 상세에 두어 단지를 누르면 상세로 내려간다. 넓은 화면은 상세가 옆에 sticky라 그대로 둔다
+export function ScrollToDetail() {
+  useEffect(() => {
+    if (location.hash === "#complex-detail" && !window.matchMedia("(min-width: 64rem)").matches)
+      document.getElementById("detail-anchor")?.scrollIntoView({ block: "start" });
+  }, []);
+  return null;
+}

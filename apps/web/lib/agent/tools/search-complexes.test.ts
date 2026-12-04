@@ -63,3 +63,12 @@ test("예전 희망 최고가가 단지 중앙값보다 낮아도 후보를 거�
   expect(await ids(low)).toEqual(await ids(none));
   expect(await ids(low)).toHaveLength(2);
 });
+
+// Regression: ISSUE-003 — 후보가 모두 예산 밖이어도 4단계에 알릴 숫자가 없었다(목록 20곳만 내려옴)
+// Found by /qa on 2026-12-02
+test("필수 조건을 통과한 후보 전체 중 예산 안 단지 수를 돌려준다", async () => {
+  const { ctx } = mk({ rows: [complex(1), { ...complex(3), median_price: 300_000_000 }, complex(2, 300)] });
+  const d = (await searchComplexes.run({ limit: 1 }, ctx)).data as Data & { within_budget: number | null };
+  expect(d.total).toBe(2);
+  expect(d.within_budget).toBe(1);
+});

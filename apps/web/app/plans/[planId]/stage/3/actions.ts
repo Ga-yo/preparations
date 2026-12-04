@@ -11,8 +11,8 @@ const num = (min: number, max: number, int = true) =>
     .optional()
     .transform((s) => (s?.trim() ? Number(s) : null))
     .pipe((int ? z.number().int() : z.number()).min(min).max(max).nullable());
-// 0~2000m, 100m 단위 직선거리(슬라이더)
-const dist = num(0, 2000).refine((n) => n === null || n % 100 === 0, { message: "100m 단위로 입력하세요" });
+// 100~2000m, 100m 단위 직선거리(슬라이더). 하한은 DB check(100~5000)와 맞춘다
+const dist = num(100, 2000).refine((n) => n === null || n % 100 === 0, { message: "100m 단위로 입력하세요" });
 const check = z.string().optional().transform((s) => s === "on");
 
 // 단지 조건(준공·세대수·주차)은 입력하면 필수라 우선순위를 받지 않는다(lib/calc/conditions COMPLEX_KEYS)

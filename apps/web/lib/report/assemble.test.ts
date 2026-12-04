@@ -24,9 +24,17 @@ test("conditions summary keeps only report fields", () => {
   const names = { "1168000000": "서울특별시 강남구", "1114000000": "서울특별시 중구" };
   expect(conditionsSummary(row, names)).toEqual({
     region_names: ["서울특별시 강남구"], region_reason: "직장", commute_region_name: "서울특별시 중구",
-    area_min: 59, area_max: 85, redevelopment_interest: true,
+    area_min: 59, area_max: 85, redevelopment_interest: true, house_conditions: [],
   }); // 희망 최고가는 3단계에서 뺐다: DB에 예전 값이 있어도 리포트에 싣지 않는다
   expect(conditionsSummary(null, names)).toBeNull();
+});
+
+// Regression: ISSUE-008 — 리포트 '희망 조건'이 2·3단계 조건이라면서 3단계 값(연식·세대수·거리)을 싣지 않았다
+// Found by /qa on 2026-12-02
+test("3단계 단지·거리 조건을 값 문구로 싣는다", () => {
+  const row = { region_codes: [], region_reason: null, commute_region_code: null, commute_station: null, area_min: null, area_max: null, redevelopment_interest: null,
+    approval_year_min: 1996, household_count_min: 300, parking_per_household_min: 1, floor_area_ratio_max: 300, station_distance_max_m: 1000, elementary_distance_max_m: null };
+  expect(conditionsSummary(row, {})?.house_conditions).toEqual(["1996년 이후 준공", "300세대 이상", "세대당 주차 1대 이상", "용적률 300% 이하", "지하철역 1,000m 이내"]);
 });
 
 test("출퇴근 지역이 지하철역이면 'OO역'으로 보여 준다", () => {

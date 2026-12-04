@@ -33,7 +33,14 @@ describe("compareComplexes", () => {
     ], 2026);
     expect(r.best.median_price).toEqual([1, 2]);
     expect(r.best.approval_year).toEqual([1, 3]);
-    expect(r.best.nearest_station_m).toEqual([1, 2, 3]);
+    // Regression: ISSUE-006 — 모든 단지가 같은 값이면 셋 다 '유리'로 표시됐다(적합도 100점 셋)
+    // Found by /qa on 2026-12-02
+    expect(r.best.nearest_station_m).toBeUndefined();
+  });
+
+  it("모두 같은 적합도면 유리 표시를 하지 않는다", () => {
+    const r = compareComplexes([I(X(1), { fit: F(100) }), I(X(2), { fit: F(100) }), I(X(3), { fit: F(100) })], 2026);
+    expect(r.best.fit_score).toBeUndefined();
   });
 
   it("null values excluded from best", () => {

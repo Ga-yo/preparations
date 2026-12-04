@@ -27,6 +27,8 @@ export interface DebateInput {
   rate: { avg: number | null; count: number }; asOf: Record<string, string>;
   // 단지별 필요한 대출액(원): 5단계에서 고른 상품으로 월 상환액을 다시 보여 줄 때만 쓴다(sliceFor가 안 읽어 AI에 안 간다)
   loans?: Partial<Record<Label, number | null>>;
+  // 1단계 구매 목적: 비교표가 투자 방향 배지(연식)를 실거주에게 빼는 데만 쓴다(sliceFor가 안 읽어 AI에 안 간다)
+  purpose?: "live" | "invest" | "both" | null;
 }
 
 type CompareData = {
@@ -137,12 +139,13 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
     };
   });
   const w = budget?.profile.purpose;
+  const purpose = w === "live" || w === "invest" || w === "both" ? w : null;
   const weights = weightsFor({
     usesTransit: l.prefs.uses_transit, schoolImportance: l.prefs.school_importance, infraImportance: l.prefs.infra_importance,
-    purpose: w === "live" || w === "invest" || w === "both" ? w : null, redevelopmentInterest: l.redevelopmentInterest,
+    purpose, redevelopmentInterest: l.redevelopmentInterest,
   });
   return {
-    labels, ids: idsBy, names, values, weights, fitScore, trend, loans, rate: { avg: rate, count: products.length },
+    labels, ids: idsBy, names, values, weights, fitScore, trend, loans, purpose, rate: { avg: rate, count: products.length },
     asOf: { ...cmp.as_of, ...(budget?.as_of ?? {}), ...Object.fromEntries((must(fresh) ?? []).map((f) => [f.dataset, f.as_of])) },
   };
 }

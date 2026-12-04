@@ -130,7 +130,8 @@ export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onT
                 </ul>
                 {allWrong && <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{allWrongCopy(p.name, w)}</p>}
               </div>
-              {rebuttal && <Thread expert={expert} rebuttal={rebuttal} experts={experts} input={input} />}
+              {/* 2026-12-02 전에 저장된 토론에는 상대 1순위가 아닌 단지를 반박한 항목이 남아 있다(run-debate가 지금은 버린다) */}
+              {rebuttal && rebuttal.complex === experts[rebuttal.targetExpert]?.pick && <Thread expert={expert} rebuttal={rebuttal} experts={experts} input={input} />}
               {cleanSentence(outcome.concede) && <p className="text-sm text-chb-muted">아쉬운 점: {cleanSentence(outcome.concede)}</p>}
             </>
           )}
