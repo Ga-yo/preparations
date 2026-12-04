@@ -1,5 +1,6 @@
 "use client";
 import { createContext, use, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 
 export type Fav = { complex_id: number; name: string };
 type Save = (complexId: number, favorite: boolean) => Promise<string | null>;
@@ -46,14 +47,22 @@ export function CompareBar({ toStage5 }: { toStage5: () => Promise<void> }) {
   if (!n) return null;
   return (
     <form action={toStage5} className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2">
-      <button type="submit" disabled={n < 2}
-        className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:hover:translate-y-0">
-        <span>
-          <span className="block text-xs text-white/70">관심 단지 {n}개</span>
-          <span className="block text-lg font-bold">{n < 2 ? "1개 더 고르면 비교할 수 있어요" : "5단계에서 비교하기"}</span>
-        </span>
-        <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">→</span>
-      </button>
+      <CompareButton n={n} />
     </form>
+  );
+}
+
+// 5단계를 그리는 데 몇 초 걸려 누른 뒤 반응이 없으면 안 넘어가는 줄 안다: 기다리는 동안 문구를 바꾸고 다시 못 누르게 한다
+function CompareButton({ n }: { n: number }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={n < 2 || pending} aria-busy={pending}
+      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+      <span>
+        <span className="block text-xs text-white/70">관심 단지 {n}개</span>
+        <span className="block text-lg font-bold">{n < 2 ? "1개 더 고르면 비교할 수 있어요" : pending ? "5단계 여는 중…" : "5단계에서 비교하기"}</span>
+      </span>
+      <span aria-hidden="true" className={`grid size-11 place-items-center rounded-full bg-white/15 text-lg ${pending ? "animate-pulse" : ""}`}>→</span>
+    </button>
   );
 }
