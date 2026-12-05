@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { z } from "zod";
+import { debateLimitOff } from "@/lib/dev-flags";
 import { loadDebateInput } from "@/lib/agent/debate/input";
 import { debateKey } from "@/lib/agent/debate/key";
 import { DebateQuotaError, runDebate, type DebateEvent, type DebateResult } from "@/lib/agent/debate/run-debate";
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
   if (!partial) {
     const { data: used, error: usageErr } = await supabase.rpc("bump_debate_usage");
     if (usageErr) return Response.json({ error: "db_error" }, { status: 500 });
-    if (used > DAILY_DEBATE_LIMIT) return Response.json({ error: "debate_limited", limit: DAILY_DEBATE_LIMIT }, { status: 429 });
+    if (used > DAILY_DEBATE_LIMIT && !debateLimitOff()) return Response.json({ error: "debate_limited", limit: DAILY_DEBATE_LIMIT }, { status: 429 });
   }
 
   const save = (status: "partial" | "done", result: DebateResult) =>

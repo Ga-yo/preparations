@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AiLoader } from "./AiLoader";
 import type { AiCheck, ChatTurn, CheckError } from "./assistant";
 import { aiText } from "./format";
 
@@ -133,7 +134,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
               이 단계에서 궁금한 것을 물어보세요. &lsquo;AI 점검 받기&rsquo;를 누르면 AI가 {stage}단계 입력을 살펴보고 확인할 점을 알려 드려요.
             </p>
           )}
-          {checking && <p role="status" className="text-sm text-chb-muted">AI가 {stage}단계 입력을 보고 필요한 계산을 직접 골라 확인하고 있어요. 30초쯤 걸릴 수 있어요.</p>}
+          {checking && <AiLoader size="lg" text="입력을 살펴보고 있어요" hint={`AI가 ${stage}단계 입력을 보고 필요한 계산을 직접 골라 확인하고 있어요. 30초쯤 걸릴 수 있어요.`} />}
           {checkError && <p role="alert" className="text-sm text-red-700">{checkError}</p>}
           {check && (
             <div className="rounded-2xl bg-chb-soft p-4" aria-label="AI 점검 결과">
@@ -159,7 +160,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
               ))}
             </ul>
           )}
-          {pending && <p role="status" className="w-fit rounded-2xl rounded-bl-md bg-chb-soft2 px-4 py-2.5 text-chb-muted">답변을 준비하고 있어요…</p>}
+          {pending && <div className="w-fit rounded-2xl rounded-bl-md bg-chb-soft2 px-4 py-2.5"><AiLoader text="답변을 준비하고 있어요" /></div>}
         </div>
         <div className="shrink-0 space-y-3 border-t border-chb-line px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5">
           {suggestions.length > 0 && (

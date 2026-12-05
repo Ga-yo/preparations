@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { debateLimitOff } from "@/lib/dev-flags";
 import { kstToday } from "@/lib/agent/orchestrator";
 import type { ToolResult } from "@/lib/agent/tool";
 import { compareWith } from "@/lib/agent/tools/compare-complexes";
@@ -48,6 +49,7 @@ export async function savedDebateForPlan(planId: string, ids: number[]): Promise
 
 // 오늘 토론을 몇 번 했는지(채팅과 별도 카운터, RLS로 본인 것만 보인다)
 export async function debateUsedToday(): Promise<number> {
+  if (debateLimitOff()) return 0; // 로컬 테스트: 화면의 남은 횟수·시작 버튼도 한도 없이
   const { data, error } = await (await client()).from("debate_usage").select("count").eq("day", kstToday()).maybeSingle();
   if (error) throw new Error(error.message);
   return data?.count ?? 0;
