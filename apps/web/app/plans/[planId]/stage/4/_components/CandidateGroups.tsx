@@ -6,7 +6,7 @@ import { FavoriteButton } from "./FavoriteButton";
 import { useFavorites } from "./Favorites";
 import { LinkPending } from "./LinkPending";
 
-const rowClass = (on: boolean) => `rounded-3xl border-2 bg-white p-5 text-sm transition ${on ? "border-chb-accent bg-chb-soft2" : "border-transparent hover:border-chb-line"}`;
+const rowClass = (on: boolean) => `rounded-3xl border-2 bg-white p-6 text-[15px] transition ${on ? "border-chb-accent bg-chb-soft2" : "border-transparent hover:border-chb-line"}`;
 
 export type CandidateItem = { id: number; node: ReactNode };
 
@@ -46,7 +46,7 @@ export function CandidateGroups({ planId, items: first, total = 0, loadMore }: {
       {favs.length > 0 && (
         <section aria-label="관심 단지">
           <h3 className="mb-2 font-bold"><span className="text-chb-accent">★</span> 관심 단지</h3>
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {items.filter((x) => favIds.has(x.id)).map(row)}
             {outside.map((f) => (
               <li key={f.complex_id} className={rowClass(f.complex_id === selected)} aria-current={f.complex_id === selected || undefined}>
@@ -63,7 +63,7 @@ export function CandidateGroups({ planId, items: first, total = 0, loadMore }: {
           </ul>
         </section>
       )}
-      {items.length > 0 && <ul className="space-y-2">{items.filter((x) => !favIds.has(x.id)).map(row)}</ul>}
+      {items.length > 0 && <ul className="space-y-3">{items.filter((x) => !favIds.has(x.id)).map(row)}</ul>}
       {hasMore && (
         <div ref={sentinel} className="py-4 text-center text-sm text-chb-muted" aria-live="polite">
           {state === "error"

@@ -14,6 +14,7 @@ import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
 import { getBudgetForPlan, saveFinancialProfile } from "./actions";
+import { IfOwnsHome } from "./_components/IfOwnsHome";
 
 const LABELS: Record<string, string> = {
   purpose: "구매 목적", timeline: "구매 희망 시기", cash_assets: "보유 현금·자기자본", annual_income: "연 소득",
@@ -56,14 +57,14 @@ export default async function Stage1({
   const b = budget.data as { maxRatePrice?: number; minRatePrice?: number };
   const resultLabel = b.maxRatePrice != null && b.minRatePrice != null ? `${formatEokShort(b.maxRatePrice)} ~ ${formatEokShort(b.minRatePrice)}` : undefined;
 
-  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} />;
+  // TIP은 칸 이름 옆에 붙인다(한 줄을 따로 차지하지 않게)
+  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} inline />;
   const money = (name: string, text: string, v: number | null | undefined, tag?: string) => (
     <div>
       <label htmlFor={name} className={labelClass}>
-        {text}{tag && <span className="rounded-md bg-chb-soft2 px-1.5 py-0.5 text-xs font-medium text-chb-muted">{tag}</span>}
+        {text}{tag && <span className="rounded-md bg-chb-soft2 px-1.5 py-0.5 text-xs font-medium text-chb-muted">{tag}</span>}{tip(name)}
       </label>
       <MoneyInput id={name} name={name} defaultMan={MAN(v)} />
-      {tip(name)}
     </div>
   );
   const checkbox = (name: string, text: string, v: boolean | null | undefined) => (
@@ -83,7 +84,7 @@ export default async function Stage1({
           pendingText="저장하고 예산을 계산하는 중이에요…"
           resultTitle="예산 계산 결과" resultCaption="내 예산 보기"
         >
-          <p className="-mt-4 text-lg text-chb-muted">입력한 내용으로 무리 없는 예산을 계산하고, 받을 수 있는 대출을 찾아 드려요.</p>
+          <p className="-mt-4 text-base text-chb-muted">입력한 내용으로 무리 없는 예산을 계산하고, 받을 수 있는 대출을 찾아 드려요.</p>
           <Section n={1} heading="주택 구매 목적" desc="목적과 시기에 따라 맞는 대출과 준비 일정이 달라져요.">
             <ChoiceCards name="purpose" legend="구매 목적" value={p?.purpose} cols="sm:grid-cols-3" tip={tip("purpose")} options={[
               ["live", "실거주", "직접 거주할 편한 집을 찾고 있어요"],
@@ -100,26 +101,31 @@ export default async function Stage1({
               {money("annual_income", "연 소득", p?.annual_income, "세전")}
               {money("extra_funds", "추가 가용 자금", p?.extra_funds, "선택")}
               <div>
-                <label htmlFor="owned_house_count" className={labelClass}>보유 주택 수</label>
+                <label htmlFor="owned_house_count" className={labelClass}>보유 주택 수{tip("owned_house_count")}</label>
                 <input id="owned_house_count" name="owned_house_count" type="number" min={0} step={1} defaultValue={p?.owned_house_count ?? 0} className={inputClass} />
-                {tip("owned_house_count")}
               </div>
             </div>
-            {checkbox("selling_existing_home", "신규 매수 시 처분 예정입니다(갈아타기)", p?.selling_existing_home)}
+            {/* 붙어 있는 체크 카드끼리는 8px만 띄운다 */}
+            <div className="space-y-2">
+            {/* 갈아타기는 집이 있을 때만 의미가 있다 */}
+            <IfOwnsHome formId={FORM_ID} initial={(p?.owned_house_count ?? 0) > 0}>{checkbox("selling_existing_home", "신규 매수 시 처분 예정입니다(갈아타기)", p?.selling_existing_home)}</IfOwnsHome>
             {checkbox("income_is_combined", "연 소득은 부부 합산 소득입니다", p?.income_is_combined)}
             {/* 체크할 때만 부채 입력칸을 보여 준다. 체크 안 하면 서버가 0으로 저장한다 */}
-            <div className="group/debt space-y-6">
+            <div className="group/debt">
               {checkbox("has_debt", "기존 대출·부채가 있습니다", hasDebt)}
-              <div className="hidden gap-6 group-has-[input[type=checkbox]:checked]/debt:grid sm:grid-cols-2">
+              <div className="hidden gap-6 pt-4 group-has-[input[type=checkbox]:checked]/debt:grid sm:grid-cols-2">
                 {money("existing_debt", "기존 대출·부채 총액", p?.existing_debt)}
                 {money("existing_debt_annual_payment", "기존 대출 연간 원리금 상환액", p?.existing_debt_annual_payment)}
               </div>
             </div>
+            </div>
           </Section>
           <Section n={3} heading="금융 관련 정보" desc="해당하면 정책대출 자격과 세금 감면을 함께 따져 볼게요.">
-            {checkbox("is_first_time", "생애 최초 주택 구입입니다", p?.is_first_time)}
-            {checkbox("is_newlywed", "신혼부부입니다", p?.is_newlywed)}
-            {checkbox("has_newborn", "2년 내 출산(예정) 가구입니다", p?.has_newborn)}
+            <div className="space-y-2">
+              {checkbox("is_first_time", "생애 최초 주택 구입입니다", p?.is_first_time)}
+              {checkbox("is_newlywed", "신혼부부입니다", p?.is_newlywed)}
+              {checkbox("has_newborn", "2년 내 출산(예정) 가구입니다", p?.has_newborn)}
+            </div>
           </Section>
         </StageForm>
       </main>

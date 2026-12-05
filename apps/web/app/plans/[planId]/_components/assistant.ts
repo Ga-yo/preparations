@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import OpenAI from "openai";
 import { z } from "zod";
 import { DAILY_CHAT_LIMIT } from "@/app/api/chat/route";
-import { pickBlindspots, type Blindspot } from "@/lib/agent/blindspots";
+import { isShowable, pickBlindspots, type Blindspot } from "@/lib/agent/blindspots";
 import type { BlindspotFacts } from "@/lib/calc/blindspots";
 import { inputHash, runCheck, type CheckAction } from "@/lib/agent/check";
 import { kstToday, LLM_BASE_URL } from "@/lib/agent/orchestrator";
@@ -111,7 +111,8 @@ export async function stageBlindspots(planId: string, facts: BlindspotFacts): Pr
   if (cached.error) throw new Error(cached.error.message);
   const base = inputHash({ profile: inputs.profile, cond: inputs.cond, favoriteIds: [], today: "" }); // 관심 단지·날짜는 놓친 점과 무관
   const hash = createHash("sha256").update(base + JSON.stringify(facts)).digest("hex");
-  if (cached.data?.input_hash === hash) return cached.data.items as Blindspot[];
+  // 예전에 캐시된 항목도 지금 기준(변수명·facts 밖 숫자 금지)으로 다시 거른다
+  if (cached.data?.input_hash === hash) return (cached.data.items as Blindspot[]).filter((b) => isShowable(b, facts));
 
   const { data: used, error: usageErr } = await supabase.rpc("bump_chat_usage");
   if (usageErr) throw new Error(usageErr.message);

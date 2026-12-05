@@ -46,7 +46,7 @@ export function CompareBar({ toStage5 }: { toStage5: () => Promise<void> }) {
   const n = useFavorites().favs.length;
   if (!n) return null;
   return (
-    <form action={toStage5} className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2">
+    <form action={toStage5} className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 lg:left-[calc(50%-236px)]">
       <CompareButton n={n} />
     </form>
   );

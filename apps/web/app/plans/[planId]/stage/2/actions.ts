@@ -34,7 +34,6 @@ export const stage2Schema = z
     household_size: num(1, 20),
     area_min: num(10, 300, false),
     area_max: num(10, 300, false),
-    region_reason: text(200),
   })
   .refine((v) => v.area_min === null || v.area_max === null || v.area_min <= v.area_max, {
     path: ["area_max"],
@@ -124,6 +123,7 @@ export async function saveStage2Conditions(
     region_codes: regions.region_codes,
     commute_region_code: regions.commute_region_code,
     commute_station: regions.commute_station,
+    region_reason: null, // 선호 이유 입력은 2026-12-05 삭제. 이전 행 값을 이어받지 않게 비운다
     plan_id: planId,
     user_id: user.id,
   });

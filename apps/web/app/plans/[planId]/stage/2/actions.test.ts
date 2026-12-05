@@ -21,7 +21,7 @@ describe("stage2Schema", () => {
     expect(stage2Schema.parse({ sigungu_codes: [] })).toEqual({
       sigungu_codes: [], dong_names: [], commute_region_name: null, commute_minutes_max: null,
       uses_transit: false, parking_required: false, school_importance: null, infra_importance: null,
-      household_size: null, area_min: null, area_max: null, region_reason: null,
+      household_size: null, area_min: null, area_max: null,
     });
   });
   test("area_min > area_max → area_max 오류", () => {

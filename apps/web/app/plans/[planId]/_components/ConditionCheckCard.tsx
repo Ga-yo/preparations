@@ -1,5 +1,6 @@
 import type { ToolResult } from "@/lib/agent/tool";
 import type { Conflict } from "@/lib/calc/conditions";
+import { AsOf } from "./AsOf";
 
 type Data =
   | { conflicts: Conflict[]; notices: string[]; counts: { total: number; must: number; prefer: Record<string, number> } }
@@ -48,7 +49,6 @@ export function ConditionCheckCard({ result, flat = false }: { result: ToolResul
   const asOf = Object.entries(result.as_of);
   return (
     <section className={flat ? "p-4" : "rounded-3xl border border-chb-line bg-white p-6"} aria-label="조건 점검">
-      <h2 className="mb-3 font-display text-2xl font-black tracking-tight">조건 점검</h2>
       {!!result.stale?.length && (
         <p role="alert" className="mb-3 rounded-xl bg-amber-50 p-3 text-amber-900">
           오래된 데이터가 포함되어 있습니다: {result.stale.map((k) => DATASETS[k] ?? k).join(", ")}
@@ -93,11 +93,7 @@ export function ConditionCheckCard({ result, flat = false }: { result: ToolResul
           )}
         </div>
       )}
-      {asOf.length > 0 && (
-        <p className="mt-4 text-xs text-chb-muted">
-          데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}
-        </p>
-      )}
+      <AsOf asOf={asOf} names={DATASETS} />
     </section>
   );
 }

@@ -5,11 +5,11 @@ export const labelClass = "mb-2 flex items-center gap-2 font-semibold text-chb-i
 
 export function Section({ n, heading, desc, children }: { n: number; heading: string; desc: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-chb-line bg-white p-6 sm:p-8">
+    <section className="rounded-3xl border border-chb-line bg-white p-5 sm:p-6">
       <div className="mb-6 flex items-start gap-4">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-chb-soft font-bold text-chb-accent">{n}</span>
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">{heading}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{heading}</h2>
           <p className="mt-1 text-chb-muted">{desc}</p>
         </div>
       </div>
@@ -24,9 +24,9 @@ export function CheckCard({ name, text, defaultChecked, value, tip }: {
   return (
     <div>
       <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-chb-line bg-white px-4 py-3 has-checked:border-chb-accent has-checked:bg-chb-soft2">
-        <input name={name} type="checkbox" value={value} defaultChecked={defaultChecked} className="size-5 accent-chb-accent" /> {text}
+        <input name={name} type="checkbox" value={value} defaultChecked={defaultChecked} className="size-5 accent-chb-accent" />
+        <span className="flex flex-wrap items-center gap-2">{text}{tip}</span>
       </label>
-      {tip}
     </div>
   );
 }
@@ -37,10 +37,10 @@ export function ChoiceCards({ name, legend, value, options, cols, tip }: {
 }) {
   return (
     <fieldset>
-      <legend className={labelClass}>{legend}</legend>
+      <legend className={labelClass}>{legend}{tip}</legend>
       <div className={`grid gap-3 ${cols}`}>
         {options.map(([v, text, desc]) => (
-          <label key={v} className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-chb-line bg-white p-4 transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-soft2 has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
+          <label key={v} className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-chb-line bg-white px-3.5 py-3 transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-soft2 has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
             <input type="radio" name={name} value={v} defaultChecked={value === v} className="mt-0.5 size-5 shrink-0 accent-chb-accent" />
             <span>
               <span className="block font-bold">{text}</span>
@@ -49,7 +49,6 @@ export function ChoiceCards({ name, legend, value, options, cols, tip }: {
           </label>
         ))}
       </div>
-      {tip}
     </fieldset>
   );
 }
@@ -58,7 +57,7 @@ export function ChoiceCards({ name, legend, value, options, cols, tip }: {
 export function ScaleChoice({ name, legend, value, tip }: { name: string; legend: string; value: number | null | undefined; tip?: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className={labelClass}>{legend}</legend>
+      <legend className={labelClass}>{legend}{tip}</legend>
       {/* 375px 화면에서 gap-2면 줄이 카드보다 넓어져 페이지가 옆으로 밀린다(동그라미 44px는 터치 크기라 유지) */}
       <div className="flex items-center gap-1 sm:gap-2">
         {/* 320px 화면에서는 글자까지 들어가면 페이지가 옆으로 밀려 글자만 화면 읽기용으로 남긴다 */}
@@ -70,7 +69,6 @@ export function ScaleChoice({ name, legend, value, tip }: { name: string; legend
         ))}
         <span className="text-sm text-chb-muted max-[359px]:sr-only">높음</span>
       </div>
-      {tip}
     </fieldset>
   );
 }
@@ -81,7 +79,7 @@ export function ToggleChips({ name, legend, values, options, tip }: {
 }) {
   return (
     <fieldset>
-      <legend className={labelClass}>{legend}</legend>
+      <legend className={labelClass}>{legend}{tip}</legend>
       <div className="flex flex-wrap gap-2">
         {Object.entries(options).map(([v, text]) => (
           <label key={v} className="cursor-pointer rounded-full border-2 border-chb-line bg-white px-4 py-2 font-semibold transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-soft has-checked:text-chb-accent has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
@@ -89,7 +87,6 @@ export function ToggleChips({ name, legend, values, options, tip }: {
           </label>
         ))}
       </div>
-      {tip}
     </fieldset>
   );
 }
