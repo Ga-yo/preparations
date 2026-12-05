@@ -53,8 +53,8 @@ const absent = (k: DistanceKey, rows: ComplexRow[]) => rows.length > 0 && rows.e
 // 상관없음으로 둔 조건은 거르지도 점수에 넣지도 않는다
 export const activeKeys = (c: Conditions, rows?: ComplexRow[]) =>
   KEYS.filter((k) => isSet(c, k) && priorityOf(c, k) !== "ignore" && !(rows && DISTANCE.includes(k) && absent(k as DistanceKey, rows)));
-// 단지 조건(준공·세대수·주차)은 입력하면 필수로 본다(2026-12-01 결정, 3단계에 우선순위 선택 없음). 예전에 저장한 우선순위보다 앞선다
-export const COMPLEX_KEYS: ConditionKey[] = ["approval_year_min", "household_count_min", "parking_per_household_min"];
+// 단지 조건(준공·세대수·주차)과 용적률(2026-12-04)은 입력하면 필수로 본다(3단계에 우선순위 선택 없음). 예전에 저장한 우선순위보다 앞선다
+export const COMPLEX_KEYS: ConditionKey[] = ["approval_year_min", "household_count_min", "parking_per_household_min", "floor_area_ratio_max"];
 export const priorityOf = (c: Conditions, k: ConditionKey): Priority =>
   COMPLEX_KEYS.includes(k) && !c.soft?.includes(k) ? "must" : c.priorities[k] ?? "prefer";
 

@@ -108,10 +108,13 @@ export default async function Stage3({
                 {unitField("parking_per_household_min", "세대당 주차 대수 (선택)", "대 이상", c?.parking_per_household_min, 0, 5, 0.1)}
               </div>
             </Section>
-            <Section n={3} heading="주택 가치 조건" desc="재건축·재개발 가능성을 볼 때 참고하는 지표예요.">
+            <Section n={3} heading="주택 가치 조건" desc="재건축·재개발 가능성을 볼 때 참고하는 지표예요. 용적률을 정하면 꼭 맞아야 하는 필수 조건으로 후보를 걸러요.">
               <RangeOrAny name="floor_area_ratio_max" label="용적률" unit="% 이하" min={0} max={800} step={100} anyAtMax value={c?.floor_area_ratio_max ?? null}
                 ticks={[0, 100, 300, 500, 700].map((at) => ({ at, text: `${at}%` })).concat({ at: 800, text: "최대" })}>
-                {prio("floor_area_ratio_max")}
+                {/* 출처: 서울시 도시계획조례 일부개정 공포·시행(2025.3.27), 내 손안에 서울 2025.3.27 보도 */}
+                <p className="mt-2 rounded-xl bg-chb-soft2 p-3 text-sm text-chb-ink">
+                  서울 준공업지역은 2025년 3월 조례 개정으로 아파트 용적률 상한이 최대 400%로 올랐어요. 흔히 말하는 &lsquo;용적률 200%대 초반&rsquo; 기준은 일반주거지역 이야기라, 준공업 단지까지 보려면 400% 이하로 두는 걸 추천해요.
+                </p>
                 {tip("floor_area_ratio_max")}
               </RangeOrAny>
               <div>

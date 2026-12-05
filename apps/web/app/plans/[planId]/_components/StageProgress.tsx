@@ -6,11 +6,10 @@ type Progress = { filled: number; total: number };
 
 const filledText = (v: FormDataEntryValue | null) => String(v ?? "").replace(/,/g, "").trim() !== "";
 
-// 1단계: 목적·시기·현금·소득·부채·부채 상환액·추가 자금·주택 수 8개. 부채 체크를 안 했으면 부채 두 칸은 0으로 본다(저장 규칙과 같음)
+// 1단계: 사용자가 직접 채워야 하는 칸만 센다(목적·시기·현금·소득, 부채 체크 시 부채 두 칸). 추가 자금(선택)과 기본값 0인 주택 수는 빼서 처음 0, 다 채우면 꽉 찬다
 function stage1(f: FormData): Progress {
-  const debt = (k: string) => !f.has("has_debt") || filledText(f.get(k));
-  const items = [filledText(f.get("purpose")), filledText(f.get("timeline")), filledText(f.get("cash_assets")), filledText(f.get("annual_income")),
-    debt("existing_debt"), debt("existing_debt_annual_payment"), filledText(f.get("extra_funds")), filledText(f.get("owned_house_count"))];
+  const keys = ["purpose", "timeline", "cash_assets", "annual_income", ...(f.has("has_debt") ? ["existing_debt", "existing_debt_annual_payment"] : [])];
+  const items = keys.map((k) => filledText(f.get(k)));
   return { filled: items.filter(Boolean).length, total: items.length };
 }
 
@@ -43,7 +42,7 @@ export function StageProgress({ formId, stage, areaText = null }: { formId: stri
     return () => { clearTimeout(t); form.removeEventListener("input", update); form.removeEventListener("change", update); };
   }, [formId, stage, areaText]);
 
-  const filled = p?.filled ?? 0, total = p?.total ?? (stage === 1 ? 8 : stage === 2 ? 7 : STAGE3_TOTAL);
+  const filled = p?.filled ?? 0, total = p?.total ?? (stage === 1 ? 4 : stage === 2 ? 7 : STAGE3_TOTAL);
   const label = stage === 3 ? `조건 ${filled}개 입력${p?.must ? ` · 필수 ${p.must}개` : ""}` : `입력 진행 ${filled}/${total}`;
   return (
     <div>

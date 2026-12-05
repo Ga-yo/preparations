@@ -34,15 +34,14 @@ test("빼도 여전히 0개인 must는 blocking에 없음", () => {
 });
 
 test("prefer는 must 수에 영향 없고 counts.prefer에만, 우선순위 미지정은 prefer", () => {
-  const rows = [cx({ floor_area_ratio: 150 }), cx({ floor_area_ratio: 300 }), cx({ floor_area_ratio: 400 }),
-    cx({ floor_area_ratio: 500 }), cx({ floor_area_ratio: 600 })];
-  const r = findConflicts(cond({ floor_area_ratio_max: 200 }), rows, false);
-  expect(r.counts).toEqual({ total: 5, must: 5, prefer: { floor_area_ratio_max: 1 } });
+  const rows = [150, 300, 400, 500, 600].map((m) => cx({ nearest_station_m: m }));
+  const r = findConflicts(cond({ station_distance_max_m: 200 }), rows, false);
+  expect(r.counts).toEqual({ total: 5, must: 5, prefer: { station_distance_max: 1 } });
   expect(r.conflicts).toEqual([]);
 });
 
 test("ignore 조건은 계산하지 않음", () => {
-  const r = findConflicts(cond({ floor_area_ratio_max: 10, priorities: { floor_area_ratio_max: "ignore" } }), [cx()], false);
+  const r = findConflicts(cond({ station_distance_max_m: 100, priorities: { station_distance_max: "ignore" } }), [cx()], false);
   expect(r.counts.prefer).toEqual({});
   expect(r.counts.must).toBe(1);
 });
