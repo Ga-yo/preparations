@@ -26,3 +26,8 @@ body {
   font-family: var(--font-sans);
   word-break: keep-all;
 }
+
+/* AI 로더(AiLoader): 도는 빛 고리와 글자가 차례로 밝아지는 물결 */
+@keyframes chb-orbit { to { transform: rotate(360deg); } }
+@keyframes chb-wave { 0%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+@keyframes chb-breathe { 0%, 100% { transform: scale(0.96); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
