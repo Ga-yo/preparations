@@ -1,9 +1,15 @@
-import Image from "next/image";
+// AI가 답을 만드는 동안 보여 주는 로더. 흐릿한 빛 덩어리가 섞이며 일렁이는 구슬(스타일은 globals.css의 .chb-orb).
+// 계산 코드처럼 금방 끝나는 곳에는 쓰지 않는다.
+// size="lg": 큰 구슬 + 물결 문구(토론·점검). size="sm": 작은 구슬 + 물결 문구(채팅 말풍선·전문가 줄).
+// 움직임 줄이기 설정이면 구슬·물결을 멈추고 문구만 보인다
 
-// AI가 답을 만드는 동안 보여 주는 로더(채비 초록 톤). 계산 코드처럼 금방 끝나는 곳에는 쓰지 않는다.
-// size="lg": 도는 빛 고리 안에 채비 로봇, 아래에 물결 문구. size="sm": 작은 고리 + 물결 문구(채팅 말풍선·버튼 옆).
-// 움직임 줄이기 설정이면 고리·물결을 멈추고 문구만 보인다
-const RING = "conic-gradient(from 0deg, transparent 0deg, #9fd6b8 90deg, #2e7d5b 200deg, #a7e0c3 290deg, transparent 360deg)";
+function Orb({ className, blur }: { className: string; blur: string }) {
+  return (
+    <span aria-hidden="true" className={`chb-orb block shrink-0 ${className}`} style={{ "--orb-blur": blur } as React.CSSProperties}>
+      <i /><i /><i /><i /><i />
+    </span>
+  );
+}
 
 function Wave({ text, className = "" }: { text: string; className?: string }) {
   return (
@@ -21,26 +27,15 @@ export function AiLoader({ text, size = "sm", hint }: { text: string; size?: "sm
   if (size === "sm") {
     return (
       <span role="status" className="inline-flex items-center gap-2 text-chb-muted">
-        <span aria-hidden="true" className="relative size-4 shrink-0">
-          <span className="absolute inset-0 rounded-full motion-safe:animate-[chb-orbit_1.1s_linear_infinite]" style={{ background: RING }} />
-          <span className="absolute inset-[3px] rounded-full bg-white" />
-        </span>
+        <Orb className="size-4 [box-shadow:inset_1px_1px_2px_rgba(255,255,255,0.8)]" blur="2px" />
         <Wave text={text} />
         <span className="sr-only">{text}</span>
       </span>
     );
   }
   return (
-    <div role="status" className="flex flex-col items-center gap-5 py-8 text-center">
-      <div aria-hidden="true" className="relative size-40">
-        {/* 번지는 빛 */}
-        <div className="absolute -inset-4 rounded-full opacity-60 blur-2xl motion-safe:animate-[chb-orbit_3s_linear_infinite]" style={{ background: RING }} />
-        {/* 도는 고리 */}
-        <div className="absolute inset-0 rounded-full motion-safe:animate-[chb-orbit_1.8s_linear_infinite]" style={{ background: RING }} />
-        <div className="absolute inset-[6px] grid place-items-center overflow-hidden rounded-full bg-[#fbfbfc]">
-          <Image src="/chaebi-robot-still.png" alt="" width={512} height={343} className="h-auto w-[150%] max-w-none motion-safe:animate-[chb-breathe_2.4s_ease-in-out_infinite]" />
-        </div>
-      </div>
+    <div role="status" className="flex flex-col items-center gap-6 py-8 text-center">
+      <Orb className="size-36 motion-safe:animate-[chb-orb-pulse_3.2s_ease-in-out_infinite]" blur="10px" />
       <div>
         <Wave text={text} className="text-lg font-bold text-chb-ink" />
         <span className="sr-only">{text}</span>

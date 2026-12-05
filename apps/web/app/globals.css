@@ -27,7 +27,23 @@ body {
   word-break: keep-all;
 }
 
-/* AI 로더(AiLoader): 도는 빛 고리와 글자가 차례로 밝아지는 물결 */
-@keyframes chb-orbit { to { transform: rotate(360deg); } }
+/* AI 로더(AiLoader): 글자가 차례로 밝아지는 물결 */
 @keyframes chb-wave { 0%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-@keyframes chb-breathe { 0%, 100% { transform: scale(0.96); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
+
+/* AI 구슬(AiLoader): 흐릿한 빛 덩어리들이 서로 다른 속도로 떠돌며 섞이고, 왼쪽 위 가장자리에 흰 테두리 빛 */
+.chb-orb {
+  position: relative; border-radius: 9999px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 45% 60%, #2a17c9 0%, #1d0f8f 55%, #3b1fb4 100%);
+  box-shadow: inset 7px 4px 14px rgba(255, 255, 255, 0.75), inset -5px -8px 18px rgba(255, 210, 255, 0.35), 0 12px 40px -10px rgba(92, 60, 230, 0.55);
+}
+.chb-orb > i { position: absolute; border-radius: 9999px; filter: blur(var(--orb-blur, 16px)); mix-blend-mode: screen; }
+.chb-orb > i:nth-child(1) { inset: -10% 20% 40% -5%; background: radial-gradient(circle, #c9a8ff 0%, transparent 70%); animation: chb-drift-a 7s ease-in-out infinite; }
+.chb-orb > i:nth-child(2) { inset: -5% -10% 45% 35%; background: radial-gradient(circle, #d6f1ff 0%, #8fd3ff 35%, transparent 72%); animation: chb-drift-b 9s ease-in-out infinite; }
+.chb-orb > i:nth-child(3) { inset: 30% -15% -5% 45%; background: radial-gradient(circle, #e48bff 0%, #b04dff 40%, transparent 72%); animation: chb-drift-c 8s ease-in-out infinite; }
+.chb-orb > i:nth-child(4) { inset: 45% 35% -15% 0%; background: radial-gradient(circle, #0b0640 0%, transparent 70%); mix-blend-mode: multiply; animation: chb-drift-b 11s ease-in-out infinite reverse; }
+.chb-orb > i:nth-child(5) { inset: 25% 25% 25% 25%; background: radial-gradient(circle, #ff8fd8 0%, transparent 70%); opacity: 0.6; animation: chb-drift-a 6s ease-in-out infinite reverse; }
+@keyframes chb-drift-a { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(18%, 12%) scale(1.15); } 66% { transform: translate(-10%, 20%) scale(0.9); } }
+@keyframes chb-drift-b { 0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(-22%, 18%) rotate(40deg) scale(1.2); } }
+@keyframes chb-drift-c { 0%, 100% { transform: translate(0, 0) scale(1); } 40% { transform: translate(-25%, -15%) scale(1.1); } 75% { transform: translate(-5%, -28%) scale(0.95); } }
+@keyframes chb-orb-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .chb-orb, .chb-orb > i { animation: none !important; } }
