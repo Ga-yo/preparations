@@ -45,6 +45,12 @@ body {
 .chb-orb i:nth-child(3) { inset: 45% 0% 10% 50%; background: radial-gradient(circle, #d9f7a8 0%, #3fb37c 42%, transparent 72%); animation: chb-drift-c 4s ease-in-out infinite; }
 .chb-orb i:nth-child(4) { inset: 55% 45% 5% 10%; background: radial-gradient(circle, #03140d 0%, transparent 70%); mix-blend-mode: multiply; animation: chb-drift-b 5.2s ease-in-out infinite reverse; }
 .chb-orb i:nth-child(5) { inset: 35% 30% 30% 30%; background: radial-gradient(circle, #5fd6c4 0%, transparent 70%); opacity: 0.75; animation: chb-drift-a 3.2s ease-in-out infinite reverse; }
+/* 큰 구슬은 테두리 빛을 빼고 가장자리를 마스크로 흐려 페이지 배경에 번지게 한다 */
+.chb-orb--soft {
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
 @keyframes chb-swirl { to { transform: rotate(360deg); } }
 @keyframes chb-drift-a {
   0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
