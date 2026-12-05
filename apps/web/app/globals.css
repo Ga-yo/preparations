@@ -26,3 +26,43 @@ body {
   font-family: var(--font-sans);
   word-break: keep-all;
 }
+
+/* 4단계 '놓친 점 짚기': 살피는 동안 테두리에 오로라가 천천히 돌고, 찾으면 한 번 크게 돌며 항목이 안개에서 떠오른다 */
+@property --blind-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.blind-card {
+  position: relative; border-radius: 1.5rem; padding: 1.5px;
+  background: conic-gradient(from var(--blind-angle), #e2f1e9, #7fc8a4, #b9a7f0, #2e7d5b, #e2f1e9);
+}
+.blind-inner { position: relative; border-radius: calc(1.5rem - 1.5px); background: #fff; overflow: hidden; }
+.blind-searching { animation: blind-spin 6s linear infinite; }
+.blind-searching .blind-inner { background: linear-gradient(110deg, #fff 30%, #f3faf6 50%, #fff 70%) 0 0 / 250% 100%; animation: blind-mist 2.8s ease-in-out infinite; }
+.blind-revealed { animation: blind-spin 1.6s cubic-bezier(.2, .7, .2, 1) 1 both, blind-glow 2.4s ease-out 1 both; }
+.blind-orb {
+  width: .75rem; height: .75rem; flex: none; border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff, #7fc8a4 45%, #2e7d5b);
+  animation: blind-breathe 1.8s ease-in-out infinite;
+}
+.blind-whisper {
+  background: linear-gradient(90deg, #5a6760 0%, #5a6760 40%, #2e7d5b 50%, #5a6760 60%, #5a6760 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: blind-shine 2.4s linear infinite;
+}
+.blind-eyebrow { animation: blind-emerge .9s cubic-bezier(.2, .7, .2, 1) .15s both; }
+.blind-spark { display: inline-block; animation: blind-twinkle 2.6s ease-in-out 1s infinite; }
+.blind-item { animation: blind-emerge 1.1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.5s + var(--i, 0) * .55s); }
+.blind-title {
+  background: linear-gradient(90deg, #14201a 0%, #14201a 42%, #7fc8a4 50%, #14201a 58%, #14201a 100%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: blind-shine 1.6s ease-out 1 both; animation-delay: inherit;
+}
+@keyframes blind-spin { from { --blind-angle: 0deg; } to { --blind-angle: 360deg; } }
+@keyframes blind-mist { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes blind-breathe { 0%, 100% { transform: scale(.8); opacity: .55; box-shadow: 0 0 0 0 rgba(127, 200, 164, .5); } 50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 8px rgba(127, 200, 164, 0); } }
+@keyframes blind-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes blind-glow { 0% { box-shadow: 0 0 0 0 rgba(127, 200, 164, 0); } 30% { box-shadow: 0 0 36px 4px rgba(127, 200, 164, .45); } 100% { box-shadow: 0 0 0 0 rgba(127, 200, 164, 0); } }
+@keyframes blind-emerge { from { opacity: 0; filter: blur(10px); transform: translateY(8px); letter-spacing: .08em; } to { opacity: 1; filter: blur(0); transform: none; letter-spacing: normal; } }
+@keyframes blind-twinkle { 0%, 70%, 100% { opacity: 1; transform: scale(1) rotate(0); } 80% { opacity: .35; transform: scale(.7) rotate(20deg); } 90% { opacity: 1; transform: scale(1.25) rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .blind-card, .blind-card *, .blind-searching .blind-inner { animation: none !important; }
+  .blind-whisper, .blind-title { color: inherit; background: none; }
+}

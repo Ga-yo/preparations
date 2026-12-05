@@ -1,9 +1,12 @@
 // M7 AI 점검·추천 질문·채팅 기록을 읽고 쓰는 서버 함수. 페이지의 인라인 "use server"에서 부른다(기존 actions.ts와 같은 방식)
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@repo/db-types";
+import { createHash } from "node:crypto";
 import OpenAI from "openai";
 import { z } from "zod";
 import { DAILY_CHAT_LIMIT } from "@/app/api/chat/route";
+import { pickBlindspots, type Blindspot } from "@/lib/agent/blindspots";
+import type { BlindspotFacts } from "@/lib/calc/blindspots";
 import { inputHash, runCheck, type CheckAction } from "@/lib/agent/check";
 import { kstToday, LLM_BASE_URL } from "@/lib/agent/orchestrator";
 import { ruleQuestions } from "@/lib/agent/suggestions";
@@ -92,6 +95,40 @@ export async function stageTipPicks(planId: string, stage: number): Promise<TipP
   const { error } = await supabase.from("tip_picks").upsert({ plan_id: planId, stage, input_hash: hash, tips: tips as NonNullable<Json> });
   if (error) throw new Error(error.message);
   return orNull(tips);
+}
+
+// 4단계를 열 때 AI가 고른 '놓친 점'. facts는 서버의 search_complexes 결과다(클라이언트 값이 아님).
+// 입력·사실이 같으면 저장해 둔 결과를 쓰고, 새로 부를 때만 채팅과 같은 하루 한도를 쓴다. 실패하면 빈 배열(카드를 띄우지 않는다)
+export async function stageBlindspots(planId: string, facts: BlindspotFacts): Promise<Blindspot[]> {
+  z.uuid().parse(planId);
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return [];
+  const supabase = await client();
+  const [inputs, cached] = await Promise.all([
+    planInputs(supabase, planId),
+    supabase.from("blindspot_picks").select("input_hash, items").eq("plan_id", planId).maybeSingle(),
+  ]);
+  if (cached.error) throw new Error(cached.error.message);
+  const base = inputHash({ profile: inputs.profile, cond: inputs.cond, favoriteIds: [], today: "" }); // 관심 단지·날짜는 놓친 점과 무관
+  const hash = createHash("sha256").update(base + JSON.stringify(facts)).digest("hex");
+  if (cached.data?.input_hash === hash) return cached.data.items as Blindspot[];
+
+  const { data: used, error: usageErr } = await supabase.rpc("bump_chat_usage");
+  if (usageErr) throw new Error(usageErr.message);
+  if (used > DAILY_CHAT_LIMIT) return [];
+  let items: Blindspot[];
+  try {
+    items = await pickBlindspots({
+      client: new OpenAI({ apiKey, baseURL: LLM_BASE_URL, timeout: 20_000, maxRetries: 0 }),
+      facts, situation: tipSituation([inputs.profile, inputs.cond]), // 금액은 '입력함'만(원칙 9)
+    });
+  } catch (e) {
+    console.error("blindspots llm failed", e instanceof OpenAI.APIError ? e.status : e);
+    return [];
+  }
+  const { error } = await supabase.from("blindspot_picks").upsert({ plan_id: planId, input_hash: hash, items: items as NonNullable<Json> });
+  if (error) throw new Error(error.message);
+  return items;
 }
 
 export async function loadAssistant(planId: string, stage: number): Promise<{ check: AiCheck | null; suggestions: string[]; history: ChatTurn[] }> {

@@ -3,14 +3,16 @@ import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
+import type { BlindspotFacts } from "@/lib/calc/blindspots";
 import type { RankedComplex } from "@/lib/calc/fit";
 import { AssistantPanel } from "../../_components/AssistantPanel";
-import { stageTipPicks } from "../../_components/assistant";
+import { stageBlindspots, stageTipPicks } from "../../_components/assistant";
 import { TipPicks } from "../../_components/TipPanel";
 import { StageTabs } from "../../_components/StageTabs";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { favoriteComplexIds, investMapForPlan, searchForPlan, setFavorite } from "./actions";
 import { enterStage5 } from "../5/actions";
+import { Blindspots } from "./_components/Blindspots";
 import { CandidateList, candidateItems } from "./_components/CandidateList";
 import { CompareBar, FavoriteError, FavoritesProvider, type Fav } from "./_components/Favorites";
 import { Stage4Views } from "./_components/ViewToggle";
@@ -18,7 +20,7 @@ import { ScrollTopOnEnter } from "./_components/ScrollTopOnEnter";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
-type SearchData = { candidates: RankedComplex[]; total: number; within_budget?: number | null; blocking?: string[]; criteria: { months: number } } | { error: string };
+type SearchData = { candidates: RankedComplex[]; total: number; within_budget?: number | null; blocking?: string[]; facts?: BlindspotFacts; criteria: { months: number } } | { error: string };
 
 // 후보 목록은 layout에 둔다: 주소의 ?complex=만 바뀌면 layout은 다시 그리지 않아, 단지를 골라도 검색을 다시 하지 않는다
 export default async function Stage4Layout({ children, params }: { children: ReactNode; params: Promise<{ planId: string }> }) {
@@ -76,6 +78,9 @@ export default async function Stage4Layout({ children, params }: { children: Rea
   const box = "rounded-3xl border border-chb-line bg-white p-6 text-chb-muted";
   // 기다리지 않는다: TIP만 나중에 나타난다. layout이라 단지를 바꿔도 다시 고르지 않는다
   const tipPicks = stageTipPicks(planId, 4).catch((e): null => (logError(e), null));
+  // 놓친 점도 기다리지 않는다: 후보 목록이 먼저 보이고, AI가 고른 점이 나중에 떠오른다
+  const facts = data && !("error" in data) && data.candidates.length ? data.facts : undefined;
+  const blindspots = facts && stageBlindspots(planId, facts).catch((e): [] => (logError(e), []));
   return (
     <TipPicks value={tipPicks}>
     <FavoritesProvider initial={favorites} save={save}>
@@ -101,6 +106,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
             ) : (
               <>
                 {search?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {search.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
+                {blindspots && <Blindspots planId={planId} value={blindspots} />}
                 <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} months={data.criteria.months} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
                   list={<CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />} />
                 {!!search?.notices?.filter((n) => NOTICES[n]).length && (
