@@ -73,6 +73,25 @@ test("하루 한도를 넘으면 429 debate_limited", async () => {
   expect(runDebate).not.toHaveBeenCalled();
 });
 
+test("로컬 개발에서 DEBATE_LIMIT_OFF=1이면 한도를 넘어도 토론을 돌린다", async () => {
+  used = DAILY_DEBATE_LIMIT + 1;
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("DEBATE_LIMIT_OFF", "1");
+  const res = await call({});
+  expect(res.status).toBe(200);
+  await res.text();
+  expect(runDebate).toHaveBeenCalled();
+});
+
+test("배포(production)에서는 DEBATE_LIMIT_OFF가 있어도 한도를 지킨다", async () => {
+  used = DAILY_DEBATE_LIMIT + 1;
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("DEBATE_LIMIT_OFF", "1");
+  const res = await call({});
+  expect(res.status).toBe(429);
+  expect(runDebate).not.toHaveBeenCalled();
+});
+
 test("끝까지 돌면 done으로 저장하고 이벤트를 줄마다 보낸다", async () => {
   runDebate.mockImplementation(async ({ onEvent }) => { onEvent({ type: "summary", text: "요약" }); return { input: INPUT, experts: {}, rebuttals: {}, summary: "요약" }; });
   const out = await lines(await call({}));
