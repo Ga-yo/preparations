@@ -5,27 +5,17 @@ import type { Blindspot } from "@/lib/agent/blindspots";
 
 const CTA: Record<1 | 2 | 3, string> = { 1: "1단계에서 예산 보기", 2: "2단계에서 바꾸기", 3: "3단계에서 바꾸기" };
 
-// 4단계 '놓친 점 짚기'. AI가 고르는 동안은 안개 속을 살피는 듯한 카드가 떠 있다가, 고른 점이 하나씩 떠오른다.
-// 짚을 점이 없거나 AI가 실패하면 카드가 조용히 사라진다(입력을 막지 않는다)
+// 4단계 '놓친 점 짚기'. 짚을 점이 없을 수도 있어 기다리는 동안은 아무것도 보이지 않는다.
+// AI가 점을 찾았을 때만 카드가 펼쳐지며 나타나고, 항목이 하나씩 떠오른다. 없거나 실패하면 끝까지 나타나지 않는다
 export function Blindspots({ planId, value }: { planId: string; value: Promise<Blindspot[]> }) {
-  return <Suspense fallback={<Searching />}><Revealed planId={planId} value={value} /></Suspense>;
-}
-
-function Searching() {
-  return (
-    <section aria-label="놓친 점 짚기" aria-busy="true" className="blind-card blind-searching">
-      <div className="blind-inner flex items-center gap-3 px-5 py-4">
-        <span aria-hidden className="blind-orb" />
-        <p className="blind-whisper text-sm">AI가 지금까지의 선택을 되짚어 보고 있어요</p>
-      </div>
-    </section>
-  );
+  return <Suspense fallback={null}><Revealed planId={planId} value={value} /></Suspense>;
 }
 
 function Revealed({ planId, value }: { planId: string; value: Promise<Blindspot[]> }) {
   const items = use(value);
   if (!items.length) return null;
   return (
+    <div className="blind-unfold"><div className="min-h-0">
     <section aria-label="놓친 점 짚기" aria-live="polite" className="blind-card blind-revealed">
       <div className="blind-inner p-5">
         <p className="blind-eyebrow flex items-center gap-1.5 text-xs font-semibold tracking-wide text-chb-accent">
@@ -49,5 +39,6 @@ function Revealed({ planId, value }: { planId: string; value: Promise<Blindspot[
         </p>
       </div>
     </section>
+    </div></div>
   );
 }
