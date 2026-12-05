@@ -14,6 +14,7 @@ export type CommuteArgs = { commute_code?: string; commute_station?: string };
 export type ConditionContext = {
   conditions: Conditions; conditionSetId: string; regionCodes: string[]; commute: CommuteArgs; commuteTarget: CommuteTarget | null; redevelopmentInterest: boolean;
   prefs: LifePrefs; // 2단계 생활 선호(토론 발언권)
+  householdSize: number | null; areaMaxInput: number | null; // 2단계 예상 거주 인원·입력한 면적 상한(넓히기 전). 4단계 놓친 점 짚기
   budgets: RegionBudget[]; rows: ComplexRow[]; truncated: boolean;
   as_of: Record<string, string>; stale?: string[]; notices?: string[];
 };
@@ -74,7 +75,7 @@ export async function loadConditionContext(ctx: ToolContext, offset = 0): Promis
     commute,
     commuteTarget: commuteTarget({ uses_transit: c.uses_transit ?? null, commute_station: c.commute_station ?? null, commute_region_code: c.commute_region_code ?? null }),
     redevelopmentInterest: c.redevelopment_interest ?? false,
-    prefs,
+    prefs, householdSize: c.household_size ?? null, areaMaxInput: c.area_max,
     rows: all.slice(0, MAX_ROWS), truncated: all.length > MAX_ROWS,
     as_of: { ...prices.as_of, ...Object.fromEntries((fresh.data ?? []).map((f) => [f.dataset, f.as_of])) },
     ...(prices.stale?.length && { stale: prices.stale }),

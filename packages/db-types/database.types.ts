@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"blindspot_picks": {
+                  Row: {
+                    "created_at": string,"input_hash": string,"items": NonNullable<Json>,"plan_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"input_hash": string,"items"?: NonNullable<Json>,"plan_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"input_hash"?: string,"items"?: NonNullable<Json>,"plan_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blindspot_picks_plan_id_user_id_fkey"
+      columns: ["plan_id","user_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"candidates": {
                   Row: {
                     "complex_id": number,"condition_set_id": string,"cons": NonNullable<Json>,"created_at": string,"fit_score": number | null,"id": string,"is_favorite": boolean,"pros": NonNullable<Json>,"user_id": string

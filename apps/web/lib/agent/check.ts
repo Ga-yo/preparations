@@ -10,7 +10,7 @@ export const STAGE_GOALS: Record<number, string> = {
   1: "구매 상황과 예산. get_budget으로 예산·대출·월 상환액·부대비용을 확인하고 diagnoses(대출이 묶인 이유, 생애최초·정책대출 등)를 짚으세요.",
   2: "희망 지역과 생활 조건. get_region_prices로 희망 지역(없으면 출퇴근 지역 시·도) 시세와 예산 적합성(affordable)을 확인하세요. 거래가 적은 지역(low_sample)도 짚으세요.",
   3: "주택 조건. check_conditions로 조건 충돌(conflicts)과 예산 대비 최고가를 확인하고, 후보가 적으면 compare_condition_changes나 blocking 조건을 근거로 어떤 조건의 우선순위를 '선호'로 바꾸면 좋은지 제안하세요. 데이터가 없어 거르지 못하는 조건도 알리세요.",
-  4: "후보 탐색. search_complexes로 후보 수, 예산 안 후보, 맞지 않는 조건(fit.unmet·missing)을 확인하세요. 후보가 없으면 3단계 조건 조정을 안내하세요.",
+  4: "후보 탐색. search_complexes로 후보 수, 예산 안 후보, 맞지 않는 조건(fit.unmet·missing)을 확인하세요. facts(법정 최소 주거면적, 예산 초과·준공 30년 이상·거래 적은·준공업 후보 수)를 보고 사용자가 미처 생각지 못했을 점이 있으면 짚으세요(숫자는 facts 값만, 비율은 직접 계산하지 말 것). 후보가 없으면 3단계 조건 조정을 안내하세요.",
   5: "비교와 구매 판단. compare_complexes를 complex_ids 없이 불러 저장된 관심 단지의 예산 적합성·위험(risks)·지표별 유리한 단지(best)를 정리하고 계약 전 확인할 점을 get_tip으로 덧붙이세요. 어느 단지를 사라고 정하지 마세요.",
 };
 
