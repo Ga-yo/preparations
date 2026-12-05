@@ -55,7 +55,7 @@ export function LoanProductsDialog({ products, loanAmount, dummy, asOf }: {
     <dialog ref={dialog} aria-label="상품별 월 상환액" onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       className="m-auto max-h-[85vh] w-[min(720px,calc(100%-32px))] overflow-auto rounded-3xl bg-white p-0 text-sm text-chb-ink shadow-2xl backdrop:bg-chb-ink/40 backdrop:backdrop-blur-sm">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-chb-line bg-white px-6 py-4">
-        <p className="font-display text-lg font-black">상품별 월 상환액 <span className="font-sans text-sm font-normal text-chb-muted">· {products.length}개, 적은 순</span></p>
+        <p className="font-display text-lg font-bold">상품별 월 상환액 <span className="font-sans text-sm font-normal text-chb-muted">· {products.length}개, 적은 순</span></p>
         <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 text-xl text-chb-muted hover:text-chb-ink">×</button>
       </div>
       <div className="space-y-3 px-6 py-4">

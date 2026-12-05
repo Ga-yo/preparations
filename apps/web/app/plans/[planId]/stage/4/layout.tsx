@@ -87,9 +87,9 @@ export default async function Stage4Layout({ children, params }: { children: Rea
       <div className="flex-1 bg-chb-soft2 pb-28">
         <ScrollTopOnEnter />
         <StageTabs planId={planId} current={4} />
-        <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 text-[15px] lg:grid-cols-[minmax(0,1fr)_440px]">
           <section className="min-w-0 space-y-4" aria-label="후보 단지">
-            <h1 className="font-display text-3xl font-black tracking-tight text-chb-ink">4단계. 후보 단지</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">4단계. 후보 단지</h1>
             <FavoriteError />
             {!data ? (
               <p role="alert" className={box}>후보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>

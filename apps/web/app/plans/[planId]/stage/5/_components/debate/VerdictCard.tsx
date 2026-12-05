@@ -54,7 +54,7 @@ export function VerdictCard({ planId, input, result, running, remaining }: {
       <div>
         <p className="text-xs text-chb-muted">토론 결과</p>
         <p className="mt-1 text-sm text-chb-muted">내 우선순위로 보면</p>
-        <p className="mt-1 flex items-center gap-2 font-display text-2xl font-black text-chb-ink"><Badge label={winner} size={7} />{shortName(input.names[winner])}</p>
+        <p className="mt-1 flex items-center gap-2 font-display text-xl font-extrabold text-chb-ink"><Badge label={winner} size={7} />{shortName(input.names[winner])}</p>
         {t.breakdown[winner].length > 0 && <p className="mt-1 text-sm text-chb-muted">{t.breakdown[winner].map((e) => PANEL[e].name).join("·")} 전문가가 {winner}를 1순위로 골랐어요.</p>}
       </div>
       <Bars input={input} scores={t.scores} order={t.ranking} />

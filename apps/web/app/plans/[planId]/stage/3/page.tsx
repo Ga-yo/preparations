@@ -6,9 +6,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { kstToday } from "@/lib/agent/orchestrator";
 import { AssistantPanel } from "../../_components/AssistantPanel";
-import { ChoiceCards, CheckCard, labelClass, PrioritySwitch, Section, ToggleChips, UnitInput } from "../../_components/Field";
+import { CheckCard, labelClass, PrioritySwitch, Section, ToggleChips, UnitInput } from "../../_components/Field";
 import { RangeOrAny } from "../../_components/RangeOrAny";
-import { ageOptions, HOUSEHOLD_OPTIONS, looserOption } from "./_components/options";
 import { CONDITION_LABELS, ConditionCheckCard } from "../../_components/ConditionCheckCard";
 import { StageForm } from "../../_components/StageForm";
 import { StageProgress } from "../../_components/StageProgress";
@@ -38,10 +37,11 @@ export default async function Stage3({
   const prefill = parsePrefill((await searchParams).prefill);
   if (!z.uuid().safeParse(planId).success) notFound();
   const supabase = await createClient();
-  const [{ data: c }, { data: tips }, check] = await Promise.all([
+  const [{ data: c }, { data: tips }, check, { data: plan }] = await Promise.all([
     supabase.from("condition_sets").select("*").eq("plan_id", planId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("tips").select("slug, field_key, title, body, caution").eq("stage", 3).order("sort_order"),
     checkConditionsForPlan(planId),
+    supabase.from("plans").select("current_stage").eq("id", planId).maybeSingle(),
   ]);
   const t = tips ?? [];
   const priorities = { ...(c?.priorities ?? {}) as Record<string, string>, ...(prefill && { [prefill.key]: prefill.value }) };
@@ -55,21 +55,22 @@ export default async function Stage3({
   }
 
   const FORM_ID = "stage3-form";
-  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} />;
+  // TIP은 칸 이름 옆에 붙인다(한 줄을 따로 차지하지 않게)
+  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} inline />;
   const prio = (key: string) => <PrioritySwitch name={`priority.${key}`} label={`${CONDITION_LABELS[key]} 우선순위`} value={priorities[key]} />;
   const unitField = (name: string, label: string, unit: string, v: number | null | undefined, min: number, max: number, step = 1, priorityKey?: string) => (
     <div>
-      <label htmlFor={name} className={labelClass}>{label}</label>
+      <label htmlFor={name} className={labelClass}>{label}{tip(name)}</label>
       <UnitInput id={name} unit={unit} defaultValue={v} min={min} max={max} step={step} />
       {priorityKey && prio(priorityKey)}
-      {tip(name)}
     </div>
   );
-  const ages = ageOptions(Number(kstToday().slice(0, 4)));
+  const thisYear = Number(kstToday().slice(0, 4));
   const areaText = c?.area_min == null && c?.area_max == null ? null : `전용 ${c?.area_min ?? ""}~${c?.area_max ?? ""}㎡`;
 
   const cd = check.data as { conflicts?: unknown[]; counts?: { must: number } };
-  const resultLabel = cd.counts ? `충돌 ${cd.conflicts?.length ? `${cd.conflicts.length}건` : "없음"} · 필수 충족 ${cd.counts.must.toLocaleString("ko-KR")}곳` : undefined;
+  // 점검은 2단계 조건만으로도 돌아가므로, 3단계를 한 번 저장(current_stage ≥ 3)하기 전에는 결과 패널을 띄우지 않는다(1·2단계처럼)
+  const resultLabel = cd.counts && (plan?.current_stage ?? 0) >= 3 ? `충돌 ${cd.conflicts?.length ? `${cd.conflicts.length}건` : "없음"} · 필수 충족 ${cd.counts.must.toLocaleString("ko-KR")}곳` : undefined;
 
   const tipPicks = stageTipPicks(planId, 3).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
   return (
@@ -84,7 +85,7 @@ export default async function Stage3({
           next={{ href: `/plans/${planId}/stage/4`, label: "4단계" }}
           pendingText="저장하고 조건을 점검하는 중이에요…"
         >
-          <p className="-mt-4 text-lg text-chb-muted">조건마다 필수·선호·상관없음을 고르세요. 필수 조건끼리 부딪히면 점검 결과에서 알려 드려요.</p>
+          <p className="-mt-4 text-base text-chb-muted">조건마다 필수·선호·상관없음을 고르세요. 필수 조건끼리 부딪히면 점검 결과에서 알려 드려요.</p>
           {prefill && (
             <p role="status" className="rounded-2xl bg-amber-50 p-4 text-amber-900">
               AI 점검 제안으로 「{CONDITION_LABELS[prefill.key]}」 우선순위를 「{({ must: "필수", prefer: "선호", ignore: "상관없음" } as const)[prefill.value]}」으로 미리 골라 두었어요. 저장해야 반영됩니다.
@@ -100,35 +101,31 @@ export default async function Stage3({
               </div>
             </Section>
             <Section n={2} heading="단지 조건" desc="단지의 나이와 규모, 주차 여건을 정해요. 입력한 조건은 꼭 맞아야 하는 필수 조건으로 보고 후보를 걸러요.">
-              <ChoiceCards name="approval_year_min" legend="연식" cols="grid-cols-2 sm:grid-cols-3" tip={tip("approval_year_min")}
-                value={String(looserOption(c?.approval_year_min, ages.slice(1).map(([y]) => Number(y))) ?? "")} options={ages} />
-              <ChoiceCards name="household_count_min" legend="세대수 (이상)" cols="grid-cols-2 sm:grid-cols-3" tip={tip("household_count_min")}
-                value={String(looserOption(c?.household_count_min, HOUSEHOLD_OPTIONS.slice(1).map(([n]) => Number(n))) ?? "")} options={HOUSEHOLD_OPTIONS} />
+              {/* 연식은 "n년 이하"로 보이고 준공 연도(올해−n 이후)로 저장한다 */}
+              <RangeOrAny name="approval_year_min" label="연식" unit="년 이하" min={5} max={40} step={5} yearsBefore={thisYear} value={c?.approval_year_min ?? null}
+                tip={tip("approval_year_min")} ticks={[5, 10, 20, 30, 40].map((at) => ({ at, text: `${at}년` }))} />
+              <RangeOrAny name="household_count_min" label="세대수" unit="세대 이상" min={100} max={1000} step={100} atLeast value={c?.household_count_min ?? null}
+                tip={tip("household_count_min")} ticks={[100, 300, 500, 700, 1000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}` }))} />
               <div className="sm:w-1/2">
                 {unitField("parking_per_household_min", "세대당 주차 대수 (선택)", "대 이상", c?.parking_per_household_min, 0, 5, 0.1)}
               </div>
             </Section>
             <Section n={3} heading="주택 가치 조건" desc="재건축·재개발 가능성을 볼 때 참고하는 지표예요. 용적률을 정하면 꼭 맞아야 하는 필수 조건으로 후보를 걸러요.">
-              <RangeOrAny name="floor_area_ratio_max" label="용적률" unit="% 이하" min={0} max={800} step={100} anyAtMax value={c?.floor_area_ratio_max ?? null}
+              <RangeOrAny name="floor_area_ratio_max" label="용적률" unit="% 이하" min={0} max={800} step={100} anyAtMax value={c?.floor_area_ratio_max ?? null} tip={tip("floor_area_ratio_max")}
                 ticks={[0, 100, 300, 500, 700].map((at) => ({ at, text: `${at}%` })).concat({ at: 800, text: "최대" })}>
                 {/* 출처: 서울시 도시계획조례 일부개정 공포·시행(2025.3.27), 내 손안에 서울 2025.3.27 보도 */}
                 <p className="mt-2 rounded-xl bg-chb-soft2 p-3 text-sm text-chb-ink">
                   서울 준공업지역은 2025년 3월 조례 개정으로 아파트 용적률 상한이 최대 400%로 올랐어요. 흔히 말하는 &lsquo;용적률 200%대 초반&rsquo; 기준은 일반주거지역 이야기라, 준공업 단지까지 보려면 400% 이하로 두는 걸 추천해요.
                 </p>
-                {tip("floor_area_ratio_max")}
               </RangeOrAny>
-              <div>
-                <p className="text-sm text-chb-muted">대지지분은 조건으로 거르지 않고 4·5단계에서 단지 평균값으로 보여 드려요.</p>
-                {tip("land_share")}
-              </div>
+              <p className="flex flex-wrap items-center gap-2 text-sm text-chb-muted">대지지분은 조건으로 거르지 않고 4·5단계에서 단지 평균값으로 보여 드려요.{tip("land_share")}</p>
               <CheckCard name="redevelopment_interest" text="재건축·재개발 가능성에 관심이 있습니다" defaultChecked={!!c?.redevelopment_interest} tip={tip("redevelopment_interest")} />
             </Section>
             <Section n={4} heading="교통·교육 조건" desc="단지에서 직선거리로 따져요. 실제 걷는 거리는 더 길어요.">
               {([["station_distance_max", "지하철역까지", c?.station_distance_max_m], ["elementary_distance_max", "초등학교까지", c?.elementary_distance_max_m]] as const).map(([key, label, v]) => (
-                <RangeOrAny key={key} name={`${key}_m`} label={label} unit="m 이내" min={100} max={2000} step={100} value={v ?? null}
+                <RangeOrAny key={key} name={`${key}_m`} label={label} tip={tip(`${key}_m`)} unit="m 이내" min={100} max={2000} step={100} value={v ?? null}
                   ticks={[100, 500, 1000, 1500, 2000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}m` }))}>
                   {prio(key)}
-                  {tip(`${key}_m`)}
                 </RangeOrAny>
               ))}
             </Section>

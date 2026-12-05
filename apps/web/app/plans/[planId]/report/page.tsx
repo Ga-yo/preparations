@@ -96,7 +96,6 @@ export default async function Report({ params }: { params: Promise<{ planId: str
                   {fact("희망 지역", c.region_names.join(", ") || "-")}
                   {fact("희망 전용면적", `${c.area_min ?? "-"} ~ ${c.area_max ?? "-"}㎡`)}
                   {c.commute_region_name && fact("직장·주요 이동 지역", c.commute_region_name)}
-                  {c.region_reason && fact("선호 이유", c.region_reason)}
                   {!!c.house_conditions?.length && fact("단지·거리 조건", c.house_conditions.join(" · "))}
                   {c.redevelopment_interest && fact("재건축·재개발", "관심 있음")}
                 </dl>

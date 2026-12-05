@@ -23,7 +23,7 @@ function RowBody({ x, rank, planId }: { x: RankedComplex; rank: number; planId: 
         <FavoriteButton complexId={x.complex_id} name={x.name} />
       </div>
       <p className="mt-3 text-chb-muted">
-        <span className="mr-1 font-display text-lg font-black text-chb-ink">{x.median_price === null ? "최근 거래 없음" : formatWon(x.median_price)}</span>
+        <span className="mr-1 font-display text-lg font-extrabold text-chb-ink">{x.median_price === null ? "최근 거래 없음" : formatWon(x.median_price)}</span>
         최근 12개월 중위가 · 거래 {x.deal_count}건 · {x.approval_year ?? "-"}년 승인 · {x.household_count?.toLocaleString("ko-KR") ?? "-"}세대 · 용적률 {x.floor_area_ratio === null ? "-" : `${Math.round(x.floor_area_ratio)}%`}
       </p>
       <div className="mt-3"><FitChips fit={x.fit} /></div>

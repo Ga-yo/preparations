@@ -30,7 +30,7 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
       {text}
     </button>
   );
-  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("list", "리스트로 보기")}{btn("invest", "투자지표로 보기")}</div>;
+  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("invest", "투자지표로 보기")}{btn("list", "리스트로 보기")}</div>;
 }
 
 export function Stage4Views({ planId, total, withinBudget = null, months, list, loadInvest, loadInvestRows }: {
@@ -56,7 +56,7 @@ export function Stage4Views({ planId, total, withinBudget = null, months, list, 
   const n = <b className="text-chb-ink">{total.toLocaleString("ko-KR")}곳</b>;
   return (
     <>
-      <p className="-mt-2 text-lg text-chb-muted">
+      <p className="-mt-2 text-base text-chb-muted">
         {view === "list"
           ? <>필수 조건을 통과한 {n} 중 적합도 순으로 보여 드려요. 적합도는 예산 여유, 선호 조건, 2단계에서 고른 중요도로 후보끼리 비교한 점수예요. 아래로 내리면 더 불러와요. 마음에 드는 단지는 ☆를 눌러 관심 단지로 모아 두세요.</>
           : <>필수 조건을 통과한 {n}이에요. 투자지표로 보면 용적률과 연식으로 나눠, 재건축 여유가 큰 순서로 보여 드려요.</>}
