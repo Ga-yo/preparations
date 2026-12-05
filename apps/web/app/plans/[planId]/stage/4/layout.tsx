@@ -17,6 +17,8 @@ import { CandidateList, candidateItems } from "./_components/CandidateList";
 import { CompareBar, FavoriteError, FavoritesProvider, type Fav } from "./_components/Favorites";
 import { Stage4Views } from "./_components/ViewToggle";
 import { ScrollTopOnEnter } from "./_components/ScrollTopOnEnter";
+import { AiButton, HideFloatingAi } from "../../_components/AiButton";
+import { AsOf } from "../../_components/AsOf";
 
 const logError = (e: unknown) => console.error("stage4", e instanceof Error ? `${e.name}: ${e.message}` : e);
 
@@ -89,7 +91,11 @@ export default async function Stage4Layout({ children, params }: { children: Rea
         <StageTabs planId={planId} current={4} />
         <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 text-[15px] lg:grid-cols-[minmax(0,1fr)_440px]">
           <section className="min-w-0 space-y-4" aria-label="후보 단지">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">4단계. 후보 단지</h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">4단계. 후보 단지</h1>
+              <HideFloatingAi />
+              <AiButton className="hidden px-3.5 py-2 text-sm lg:flex" />
+            </div>
             <FavoriteError />
             {!data ? (
               <p role="alert" className={box}>후보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>
@@ -107,21 +113,20 @@ export default async function Stage4Layout({ children, params }: { children: Rea
               <>
                 {search?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {search.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
                 {blindspots && <Blindspots planId={planId} value={blindspots} />}
-                <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} months={data.criteria.months} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
+                <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} months={data.criteria.months} asOf={<AsOf bare asOf={asOf} names={DATASETS} />} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
                   list={<CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />} />
                 {!!search?.notices?.filter((n) => NOTICES[n]).length && (
                   <ul className="list-disc space-y-1 pl-5 text-xs text-chb-muted">
                     {search.notices.filter((n) => NOTICES[n]).map((n) => <li key={n}>{NOTICES[n]}</li>)}
                   </ul>
                 )}
-                {asOf.length > 0 && <p className="text-xs text-chb-muted">데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}</p>}
               </>
             )}
             {/* 후보가 없거나 불러오지 못해도 저장한 관심 단지는 열고 해제할 수 있어야 한다 */}
             {!(data && !("error" in data) && data.candidates.length) && <CandidateList planId={planId} candidates={[]} />}
           </section>
-          {/* 목록을 내리며 여러 단지를 번갈아 볼 수 있게 상세는 따라오고, 길면 탭 내용만 패널 안에서 스크롤한다. 아래는 떠 있는 AI 버튼 자리를 비운다 */}
-          <div className="min-w-0 lg:sticky lg:top-[81px] lg:flex lg:max-h-[calc(100dvh-81px-5.5rem)] lg:flex-col">{children}</div>
+          {/* 목록을 내리며 여러 단지를 번갈아 볼 수 있게 상세는 따라오고, 길면 탭 내용만 패널 안에서 스크롤한다. 넓은 화면에서 AI 버튼은 제목 옆이라 아래는 1~3단계 결과 패널과 같은 1.5rem만 비운다 */}
+          <div className="min-w-0 lg:sticky lg:top-[81px] lg:flex lg:max-h-[calc(100dvh-81px-1.5rem)] lg:flex-col">{children}</div>
         </main>
         <CompareBar toStage5={toStage5} />
         <AssistantPanel planId={planId} stage={4} />

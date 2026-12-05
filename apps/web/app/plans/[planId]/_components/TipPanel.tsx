@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { createContext, Suspense, use, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export type Tip = { slug: string; field_key: string | null; title: string; body: string; caution: string | null };
@@ -83,7 +84,8 @@ function TipList({ tips, inline }: { tips: (Tip & { note?: string })[]; inline: 
 
   if (!tips.length) return null;
   return (
-    <div className={inline ? "inline-flex text-sm font-normal" : "mt-2 text-sm"}>
+    // 제목·문단 안에도 들어가니 겉은 span, 떠 있는 카드는 body로 보낸다(p 안 div 금지)
+    <span className={inline ? "inline-flex text-sm font-normal" : "mt-2 block text-sm"}>
       <button
         ref={chip} type="button" aria-expanded={open} aria-controls={id} aria-label="TIP 보기"
         onPointerEnter={hoverIn} onPointerLeave={hoverOut}
@@ -92,12 +94,12 @@ function TipList({ tips, inline }: { tips: (Tip & { note?: string })[]; inline: 
       >
         TIP<span aria-hidden="true" className={`transition ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
-      {open && (
+      {open && createPortal(
         <div
           ref={card} id={id} role="dialog" aria-label={tips.map((t) => t.title).join(", ")}
           onPointerEnter={hoverIn} onPointerLeave={hoverOut}
           style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: `min(${CARD_W}px, calc(100vw - 32px))` }}
-          className="fixed z-[60] max-h-[50vh] space-y-3 overflow-y-auto rounded-2xl border border-chb-line bg-white p-4 leading-relaxed text-chb-ink shadow-[0_18px_44px_-12px_rgba(20,50,36,0.3)]"
+          className="fixed z-[60] max-h-[50vh] text-sm font-normal space-y-3 overflow-y-auto rounded-2xl border border-chb-line bg-white p-4 leading-relaxed text-chb-ink shadow-[0_18px_44px_-12px_rgba(20,50,36,0.3)]"
         >
           {tips.map((t) => (
             <div key={t.slug}>
@@ -107,8 +109,9 @@ function TipList({ tips, inline }: { tips: (Tip & { note?: string })[]; inline: 
               {t.caution && <p className="mt-2 text-chb-muted">알아두기: {t.caution}</p>}
             </div>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
-    </div>
+    </span>
   );
 }

@@ -119,7 +119,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
       </button>
       {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-40 bg-chb-ink/30 sm:hidden" />}
       <section id="ai-chat" hidden={!open} aria-label="AI 상담"
-        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border border-chb-line bg-white shadow-[0_24px_60px_-12px_rgba(20,32,26,0.35)] transition-[width] duration-300 [&[hidden]]:hidden sm:inset-x-auto sm:right-6 sm:bottom-24 sm:max-h-[min(720px,calc(100vh-8rem))] sm:rounded-3xl print:hidden ${grown ? "sm:w-[460px] lg:w-[500px]" : "sm:w-[380px]"}`}>
+        className={`chb-ai-window fixed inset-x-0 bottom-0 z-50 lg:[html[data-stage-form]_&]:bottom-6 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border border-chb-line bg-white shadow-[0_24px_60px_-12px_rgba(20,32,26,0.35)] transition-[width] duration-300 [&[hidden]]:hidden sm:inset-x-auto sm:right-6 sm:bottom-24 sm:max-h-[min(720px,calc(100vh-8rem))] sm:rounded-3xl print:hidden ${grown ? "sm:w-[460px] lg:w-[500px]" : "sm:w-[380px]"}`}>
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-chb-line px-6 py-4">
           <h2 className="flex items-center gap-2 text-lg font-bold"><span aria-hidden="true" className="size-2 rounded-full bg-chb-accent" />AI 상담</h2>
           <div className="flex items-center gap-1">

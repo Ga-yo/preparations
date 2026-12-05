@@ -33,8 +33,8 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
   return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("invest", "투자지표로 보기")}{btn("list", "리스트로 보기")}</div>;
 }
 
-export function Stage4Views({ planId, total, withinBudget = null, months, list, loadInvest, loadInvestRows }: {
-  planId: string; total: number; withinBudget?: number | null; months: number; list: ReactNode;
+export function Stage4Views({ planId, total, withinBudget = null, months, list, asOf, loadInvest, loadInvestRows }: {
+  planId: string; total: number; withinBudget?: number | null; months: number; list: ReactNode; asOf?: ReactNode;
   loadInvest: (favoriteIds: number[]) => Promise<InvestMap | null>; loadInvestRows: (offset: number) => Promise<RankedComplex[]>;
 }) {
   // 서버 렌더는 list, 브라우저에서는 기억한 보기
@@ -70,7 +70,7 @@ export function Stage4Views({ planId, total, withinBudget = null, months, list, 
         <p className="-mt-2 text-sm text-chb-muted">그중 중위가가 예산 안인 단지는 <b className="text-chb-ink">{withinBudget.toLocaleString("ko-KR")}곳</b>이에요.</p>
       )}
       {/* 목록이 무한 스크롤이라 아래에 두면 닿지 않는다 */}
-      <p className="-mt-2 text-xs text-chb-muted">중위가는 최근 {months}개월 이 단지 아파트 매매 실거래가(희망 면적, 해제 신고·직거래 제외) 기준입니다.</p>
+      <p className="-mt-2 text-xs text-chb-muted">중위가는 최근 {months}개월 이 단지 아파트 매매 실거래가(희망 면적, 해제 신고·직거래 제외) 기준입니다.{asOf}</p>
       <ViewToggle view={view} onChange={change} />
       {view === "list" ? list
         : invest === null ? <p className="rounded-3xl border border-chb-line bg-white p-6 text-chb-muted" aria-live="polite">투자 관점 지도를 그리는 중이에요…</p>

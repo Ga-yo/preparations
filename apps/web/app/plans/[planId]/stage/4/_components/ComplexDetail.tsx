@@ -11,8 +11,9 @@ import type { RedevelopmentInfo } from "@/lib/agent/redevelopment";
 import { DetailTabs } from "./DetailTabs";
 import { FavoriteButton } from "./FavoriteButton";
 import { fitText } from "@/lib/calc/fit";
-import { FitChips } from "./FitChips";
+import { FitSummary } from "./FitChips";
 import { PriceTab, type AreaPrices } from "./PriceTab";
+import { AsOf } from "../../../_components/AsOf";
 
 type Data = {
   complex: {
@@ -113,13 +114,9 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
           {c.median_price === null
             ? <span className="font-display text-2xl font-extrabold text-chb-ink">최근 거래 없음</span>
             : <><span className="mr-2 font-display text-2xl font-extrabold text-chb-ink">{formatWon(c.median_price)}</span>최근 12개월 중위가 · 거래 {c.deal_count}건</>}
+          <AsOf bare asOf={asOf} names={DATASETS} />
         </p>
-        {fit && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-chb-accent px-2.5 py-1 text-xs font-bold text-white">적합도 {fitText(fit)}</span>
-            <FitChips fit={fit} />
-          </div>
-        )}
+        {fit && <FitSummary fit={fit} score={fitText(fit)} />}
       </div>
       <DetailTabs tabs={[
         { key: "prices", label: "시세·실거래", content: prices },
@@ -127,7 +124,6 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
         { key: "around", label: "주변·교통", content: around },
         { key: "redevelopment", label: "정비사업", content: redev },
       ]} />
-      {asOf.length > 0 && <p className="shrink-0 border-t border-chb-line pt-3 text-xs text-chb-muted">데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}</p>}
     </section>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { AiButton, useHideFloatingAi } from "./AiButton";
 
 // <form action>은 제출 후 입력을 초기화하고, 오류 리다이렉트는 DB 값으로 다시 그려 입력이 사라진다.
 // onSubmit으로 직접 호출해 검증 오류 때는 입력을 그대로 두고, 성공하면 action 안의 redirect로 새로 그린다.
@@ -69,11 +70,8 @@ export function StageForm({
     return () => { clearTimeout(t); events.forEach((e) => form.removeEventListener(e, later)); };
   }, []);
 
-  // 넓은 화면에서 AI 상담 버튼은 결과 패널 머리(계산 후)나 계산 버튼 옆(계산 전)에 있다. 떠 있는 버튼은 숨긴다(globals.css)
-  useEffect(() => {
-    document.documentElement.setAttribute("data-stage-form", "");
-    return () => document.documentElement.removeAttribute("data-stage-form");
-  }, []);
+  // 넓은 화면에서 AI 상담 버튼은 결과 패널 머리(계산 후)나 계산 버튼 옆(계산 전)에 있다
+  useHideFloatingAi();
 
   // 새 결과가 오면 패널을 맨 위(저장 알림·요약)부터 보여 준다
   useEffect(() => {
@@ -149,16 +147,19 @@ export function StageForm({
         </div>
       </div>
       {panel && (
-        <aside id={`${id}-result`} aria-label={resultTitle}
+        <aside id={`${id}-result`} aria-label={resultTitle} data-asof-host=""
           className={`hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex ${waiting ? "" : "lg:h-[calc(100dvh-105px-1.5rem)]"}`}>
           {/* 계산하는 동안은 안내 한 줄만 있으니 화면 높이를 채우지 않는다 */}
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-chb-line px-6 pt-4 pb-3">
             <div className="min-w-0">
               <h2 className="font-display text-lg font-bold tracking-tight">{resultTitle}</h2>
-              <p role="status" className={`mt-1 flex items-center gap-1.5 text-xs ${stale ? "text-amber-800" : "text-chb-muted"}`}>
+              <div className="mt-1 flex items-center gap-1.5">
+              <p role="status" className={`flex items-center gap-1.5 text-xs ${stale ? "text-amber-800" : "text-chb-muted"}`}>
                 <span aria-hidden="true" className={`size-1.5 rounded-full ${stale ? "bg-amber-600" : "bg-chb-accent"}`} />
                 {waiting ? "계산하는 중이에요" : stale ? "입력이 바뀌었어요 · 다시 계산하면 반영돼요" : "지금 입력으로 계산한 결과예요"}
               </p>
+              {!waiting && <span data-asof-slot="" className="contents" />}
+              </div>
             </div>
             <AiButton className="flex px-3.5 py-2 text-sm" />
           </div>
@@ -195,12 +196,13 @@ export function StageForm({
         <dialog
           ref={dialog}
           aria-label={resultTitle}
+          data-asof-host=""
           onClose={close}
           onClick={(e) => { if (e.target === e.currentTarget) close(); }}
           className={`m-auto max-h-[85vh] ${wide ? "w-[min(960px,calc(100%-32px))]" : "w-[min(560px,calc(100%-32px))]"} overflow-auto rounded-3xl bg-white p-0 text-chb-ink shadow-2xl backdrop:bg-chb-ink/40 backdrop:backdrop-blur-sm`}
         >
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-chb-line bg-white px-6 py-4">
-            <p className="font-semibold">{resultTitle}</p>
+            <p className="flex items-center gap-2 font-semibold">{resultTitle}<span data-asof-slot="" className="contents" /></p>
             <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 text-xl text-chb-muted hover:text-chb-ink">×</button>
           </div>
           {stale && <p className="mx-6 mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">입력이 바뀌었어요. 다시 계산하면 반영돼요.</p>}
@@ -230,14 +232,6 @@ export function StageForm({
 }
 
 // 결과 패널 머리·계산 버튼 옆의 AI 상담 버튼. 창은 ChatPanel이 연다
-function AiButton({ className }: { className: string }) {
-  return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("chb:open-chat"))}
-      className={`shrink-0 items-center gap-1.5 rounded-full bg-chb-soft font-semibold text-chb-accent hover:brightness-95 ${className}`}>
-      <span aria-hidden="true">💬</span>AI 상담
-    </button>
-  );
-}
 
 const serialize = (f: FormData) => JSON.stringify([...f.entries()].map(([k, v]) => [k, String(v)]));
 

@@ -15,18 +15,18 @@ function RowBody({ x, rank, planId }: { x: RankedComplex; rank: number; planId: 
         <Link href={`/plans/${planId}/stage/4?complex=${x.complex_id}#complex-detail`} className="flex min-w-0 items-start gap-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-chb-soft text-sm font-bold text-chb-accent">{rank}</span>
           <span className="min-w-0">
-            <span className="block text-base font-bold text-chb-ink">{x.name}</span>
+            <span className="block text-lg font-bold text-chb-ink">{x.name}</span>
             <span className="text-chb-muted">적합도 <b className="text-chb-accent">{fitText(x.fit)}</b></span>
             <LinkPending />
           </span>
         </Link>
         <FavoriteButton complexId={x.complex_id} name={x.name} />
       </div>
-      <p className="mt-3 text-chb-muted">
-        <span className="mr-1 font-display text-lg font-extrabold text-chb-ink">{x.median_price === null ? "최근 거래 없음" : formatWon(x.median_price)}</span>
+      <p className="mt-4 text-sm leading-relaxed text-chb-muted">
+        <span className="mr-1.5 font-display text-xl font-extrabold text-chb-ink">{x.median_price === null ? "최근 거래 없음" : formatWon(x.median_price)}</span>
         최근 12개월 중위가 · 거래 {x.deal_count}건 · {x.approval_year ?? "-"}년 승인 · {x.household_count?.toLocaleString("ko-KR") ?? "-"}세대 · 용적률 {x.floor_area_ratio === null ? "-" : `${Math.round(x.floor_area_ratio)}%`}
       </p>
-      <div className="mt-3"><FitChips fit={x.fit} /></div>
+      <div className="mt-4"><FitChips fit={x.fit} /></div>
     </>
   );
 }

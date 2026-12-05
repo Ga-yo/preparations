@@ -136,7 +136,7 @@ function BudgetHeadline({ data, income }: { data: Budget; income?: number | null
     <div>
       <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-chb-ink">
         살 수 있는 집값은<br />
-        <span className="text-chb-accent"><span className="whitespace-nowrap">{formatWon(data.maxRatePrice)}</span>{!same && <> ~ <span className="whitespace-nowrap">{formatWon(data.minRatePrice)}</span></>}</span>이에요
+        <span className="text-[length:min(1.5rem,5.4cqw)] whitespace-nowrap"><span className="text-chb-accent">{formatWon(data.maxRatePrice)}{!same && <> ~ {formatWon(data.minRatePrice)}</>}</span>이에요</span>
       </h2>
       <p className="mt-3 text-base leading-relaxed text-chb-muted">
         {basis} 기준이에요.{!same && " 금리가 높으면 낮은 쪽, 낮으면 높은 쪽까지 살 수 있어요."}
@@ -145,12 +145,12 @@ function BudgetHeadline({ data, income }: { data: Budget; income?: number | null
         <dl className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-chb-soft2 p-4">
             <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">안정 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">높은 금리 기준</span></dt>
-            <dd className="mt-1 whitespace-nowrap text-chb-ink">{formatWon(data.maxRatePrice)}</dd>
+            <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.maxRatePrice)}</dd>
             <dd className="text-xs text-chb-muted">{loanText(data.maxRateLoan)}</dd>
           </div>
           <div className="rounded-2xl bg-chb-soft2 p-4">
             <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">최대 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">낮은 금리 기준</span></dt>
-            <dd className="mt-1 whitespace-nowrap text-chb-ink">{formatWon(data.minRatePrice)}</dd>
+            <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.minRatePrice)}</dd>
             <dd className="text-xs text-chb-muted">
               {loanText(data.loan.amount)}
               {data.loan.binding && data.loan.amount > 0 && <> · {BINDING[data.loan.binding]} 적용</>}

@@ -21,6 +21,7 @@ import { CompareTable, type CompareData } from "./_components/CompareTable";
 import { ShowAfter } from "./_components/ShowAfter";
 import { LoanProductsDialog } from "./_components/LoanProducts";
 import { DetailTabs } from "../4/_components/DetailTabs";
+import { AsOf } from "../../_components/AsOf";
 
 const BAR_MARKER = "report-bar"; // 떠 있는 리포트 바는 토론을 지나간 뒤에 보인다(토론 시작 버튼을 가리지 않게). 표 탭은 표가 보이면 바로
 
@@ -91,7 +92,6 @@ export default async function Stage5({
           {compare.notices.filter((n) => COMPARE_NOTICES[n]).map((n) => <li key={n}>{COMPARE_NOTICES[n]}</li>)}
         </ul>
       )}
-      {asOf.length > 0 && <p className="text-xs text-chb-muted">데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}</p>}
     </>
   );
   const tipPicks = stageTipPicks(planId, 5).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
@@ -104,7 +104,7 @@ export default async function Stage5({
           <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">5단계. 비교하고 결정하기</h1>
           {favorites.length >= 2 && (
             <p className="-mt-2 text-base text-chb-muted">
-              관심 단지 <b className="text-chb-ink">{favorites.length}곳</b>{compared ? <>{compared < favorites.length && <> 중 {compared}곳</>}을 나란히 비교해요</> : null}.
+              관심 단지 <b className="text-chb-ink">{favorites.length}곳</b>{compared ? <>{compared < favorites.length && <> 중 {compared}곳</>}을 나란히 비교해요</> : null}.<AsOf bare asOf={asOf} names={DATASETS} />
               {compared > 0 && compared < favorites.length && <> 다른 단지를 보려면 {stage(4)}에서 관심 단지를 정리하세요.</>}
             </p>
           )}
