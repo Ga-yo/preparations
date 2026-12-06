@@ -1,5 +1,5 @@
 // 토론 입력: 관심 단지 2~4곳의 지표 값(코드가 계산)과 전문가별 순위 데이터 조각(AI에 보내는 것, 스펙 6장)
-import { computeBudget, DEFAULT_TERM_YEARS, eligibleProducts } from "@/lib/calc/budget";
+import { DEFAULT_TERM_YEARS, eligibleProducts } from "@/lib/calc/budget";
 import type { ComplexRow } from "@/lib/calc/conditions";
 import {
   METRICS, METRIC_KEYS, rankSlice, weightsFor, type DebateValues, type ExpertId, type Label, type MetricKey,
@@ -33,7 +33,7 @@ export interface DebateInput {
 
 type CompareData = {
   error?: string;
-  items: { complex_id: number; fit: { score: number } | null; costs: { total: number } | null; redevelopment: { status: string } }[];
+  items: { complex_id: number; fit: { score: number } | null; costs: { total: number } | null; redevelopment: { status: string }; risks: string[] }[];
   rows: ComplexRow[];
   criteria: { area_min: number | null; area_max: number | null };
 };
@@ -98,7 +98,6 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
   const area = area_max ?? DEFAULT_AREA_M2;
   const input = budget ? budgetInput(budget, ctx.today, null, area) : null;
   const own = budget ? ownFunds(budget.profile.cash_assets, budget.profile.extra_funds) : null;
-  const loanLimit = input ? computeBudget(input).loan.amount : null;
   const topPrice = Math.max(...found.map((id) => rowById.get(id)!.median_price ?? 0));
   const products = input && own !== null ? eligibleProducts(input.products, {
     date: ctx.today, price: topPrice, annualIncome: input.annualIncome, buyerType: buyerTypeOf(input),
@@ -126,7 +125,8 @@ export async function loadDebateInput(ctx: ToolContext, ids: number[], pre?: { l
     values[l] = {
       station_daily_riders: st?.riders ?? null, nearest_station_m: r.nearest_station_m, station_lines: st?.lines ?? null,
       bus_stops_500m: num(x?.bus_stop_count_500m),
-      over_budget: loan !== null && loanLimit !== null ? Number(loan > loanLimit) : null,
+      // 비교표 위험 요소와 같은 기준(단지 지역 규제를 반영한 예산 대비 중위가). 비규제 기준 대출액과 비교하면 규제지역 단지가 예산 안으로 보였다
+      over_budget: !item || r.median_price === null || item.risks.includes("budget_unknown") ? null : Number(item.risks.includes("over_budget")),
       monthly_payment: loan !== null && rate !== null ? Math.round(monthlyPayment(loan, rate, DEFAULT_TERM_YEARS)) : null,
       total_needed: total, vs_neighborhood: vsNeighborhood(perM2, areaPrice[i]),
       nearest_elementary_m: r.nearest_elementary_m, academies_500m: num(shops?.academy),
