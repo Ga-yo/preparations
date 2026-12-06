@@ -11,8 +11,9 @@ import type { RedevelopmentInfo } from "@/lib/agent/redevelopment";
 import { DetailTabs } from "./DetailTabs";
 import { FavoriteButton } from "./FavoriteButton";
 import { fitText } from "@/lib/calc/fit";
-import { FitChips } from "./FitChips";
+import { FitSummary } from "./FitChips";
 import { PriceTab, type AreaPrices } from "./PriceTab";
+import { AsOf } from "../../../_components/AsOf";
 
 type Data = {
   complex: {
@@ -51,7 +52,7 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
     : `같은 동 가격이 있는 ${n.priced}개 단지 중 중위가 낮은 순 ${n.rank}위, 동 중위값 ${formatWon(n.dong_median)}`} (같은 법정동 기준, 거리 기준 아님)`;
   const prices = (
     <PriceTab key={c.id} areas={areas} defaultArea={default_area} areaText={area} neighborsText={neighborsText}
-      tips={{ trades: <TipPanel tips={tips} fieldKey="trades" />, monthly: <TipPanel tips={tips} fieldKey="monthly" />, neighbors: <TipPanel tips={tips} fieldKey="neighbors" /> }} />
+      tips={{ trades: <TipPanel tips={tips} fieldKey="trades" inline />, monthly: <TipPanel tips={tips} fieldKey="monthly" inline />, neighbors: <TipPanel tips={tips} fieldKey="neighbors" inline /> }} />
   );
 
   const info = (
@@ -97,8 +98,7 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
 
   const redev = (
     <>
-      <p className={redevelopment?.status === "in_zone" ? "font-medium" : "text-chb-muted"}>정비사업: {redevelopmentText(redevelopment)}</p>
-      <TipPanel tips={tips} fieldKey="redevelopment" />
+      <p className={`flex flex-wrap items-center gap-2 ${redevelopment?.status === "in_zone" ? "font-medium" : "text-chb-muted"}`}>정비사업: {redevelopmentText(redevelopment)}<TipPanel tips={tips} fieldKey="redevelopment" inline /></p>
     </>
   );
 
@@ -106,21 +106,17 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
     <section id="complex-detail" className="flex min-h-0 flex-1 flex-col rounded-3xl border border-chb-line bg-white p-6 pb-4 text-sm" aria-label="단지 상세">
       <div className="shrink-0 space-y-2 pb-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-2xl font-black tracking-tight">{c.name}</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{c.name}</h2>
           <FavoriteButton complexId={c.id} name={c.name} />
         </div>
         <p className="text-chb-muted">{c.road_address ?? c.jibun_address ?? "주소 정보 없음"}</p>
         <p className="text-chb-muted">
           {c.median_price === null
-            ? <span className="font-display text-3xl font-black text-chb-ink">최근 거래 없음</span>
-            : <><span className="mr-2 font-display text-3xl font-black text-chb-ink">{formatWon(c.median_price)}</span>최근 12개월 중위가 · 거래 {c.deal_count}건</>}
+            ? <span className="font-display text-2xl font-extrabold text-chb-ink">최근 거래 없음</span>
+            : <><span className="mr-2 font-display text-2xl font-extrabold text-chb-ink">{formatWon(c.median_price)}</span>최근 12개월 중위가 · 거래 {c.deal_count}건</>}
+          <AsOf bare asOf={asOf} names={DATASETS} />
         </p>
-        {fit && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-chb-accent px-2.5 py-1 text-xs font-bold text-white">적합도 {fitText(fit)}</span>
-            <FitChips fit={fit} />
-          </div>
-        )}
+        {fit && <FitSummary fit={fit} score={fitText(fit)} />}
       </div>
       <DetailTabs tabs={[
         { key: "prices", label: "시세·실거래", content: prices },
@@ -128,7 +124,6 @@ export function ComplexDetail({ planId, result, tips }: { planId: string; result
         { key: "around", label: "주변·교통", content: around },
         { key: "redevelopment", label: "정비사업", content: redev },
       ]} />
-      {asOf.length > 0 && <p className="shrink-0 border-t border-chb-line pt-3 text-xs text-chb-muted">데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}</p>}
     </section>
   );
 }

@@ -15,3 +15,20 @@ export function FitChips({ fit }: { fit: Fit }) {
     </div>
   );
 }
+
+// 단지 상세 머리: 칩 전부는 목록 카드에 있으니 한 줄로 적합도·예산·맞지 않는 조건 수만
+export function FitSummary({ fit, score }: { fit: Fit; score: string }) {
+  const b = budgetBadge(fit.within_budget);
+  const unmet = unmetKeys(fit).map(label);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold whitespace-nowrap sm:flex-nowrap">
+      <span className="rounded-full bg-chb-accent px-2.5 py-1 font-bold text-white">적합도 {score}</span>
+      <span className={`rounded-full px-2.5 py-1 ${b.cls}`}>{b.text}</span>
+      {unmet.length > 0 && (
+        <span title={unmet.join(", ")} className="rounded-full bg-chb-line px-2.5 py-1 text-chb-muted">
+          맞지 않음 {unmet.length}개<span className="sr-only">: {unmet.join(", ")}</span>
+        </span>
+      )}
+    </div>
+  );
+}

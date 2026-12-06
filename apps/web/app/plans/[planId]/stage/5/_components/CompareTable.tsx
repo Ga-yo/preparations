@@ -102,7 +102,7 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
               {data.items.map((i) => (
                 <th key={i.complex_id} scope="col" className="p-4 text-left align-bottom" style={labelOf.get(i.complex_id) ? { background: `${COMPLEX_COLOR[labelOf.get(i.complex_id) as Label]}14` } : undefined}>
                   {labelOf.get(i.complex_id) && <span className="mb-1 grid size-5 place-items-center rounded-full text-xs font-bold text-white" style={{ background: COMPLEX_COLOR[labelOf.get(i.complex_id) as Label] }}>{labelOf.get(i.complex_id)}</span>}
-                  <Link href={`/plans/${planId}/stage/4?complex=${i.complex_id}#complex-detail`} className="group inline-flex items-start gap-1 font-display text-base font-black text-chb-ink hover:text-chb-accent">
+                  <Link href={`/plans/${planId}/stage/4?complex=${i.complex_id}#complex-detail`} className="group inline-flex items-start gap-1 font-display text-base font-bold text-chb-ink hover:text-chb-accent">
                     {i.name}<span aria-hidden="true" className="text-chb-muted transition group-hover:translate-x-0.5 group-hover:text-chb-accent">›</span>
                   </Link>
                 </th>
@@ -120,11 +120,11 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
                   </tr>
                 )}
                 <tr className="border-t border-chb-line align-top first:border-t-0">
-                  <th scope="row" className="sticky left-0 z-10 border-r border-chb-line bg-white p-4 text-left font-normal text-chb-muted">{l.title}{l.extra}</th>
+                  <th scope="row" className="sticky left-0 z-10 border-r border-chb-line bg-white p-4 text-left font-normal text-chb-muted">{l.title}{l.extra}{l.key === "risks" && <span className="ml-1.5"><TipPanel tips={tips} fieldKey="risks" inline /></span>}</th>
                   {data.items.map((i) => {
                     const best = l.best ? l.best(i.complex_id) : l.metric !== undefined && !!data.best[l.metric]?.includes(i.complex_id);
                     return (
-                      <td key={i.complex_id} className={`p-4 ${l.key === "price" ? "font-display text-lg font-black text-chb-ink" : "text-chb-ink"} ${best && l.key !== "price" ? "font-bold" : ""}`}>
+                      <td key={i.complex_id} className={`p-4 ${l.key === "price" ? "font-display text-lg font-extrabold text-chb-ink" : "text-chb-ink"} ${best && l.key !== "price" ? "font-bold" : ""}`}>
                         {l.cell(byId.get(i.complex_id)!, i)}
                         {best && <span className="ml-1.5 inline-block rounded-full bg-chb-accent px-2 py-0.5 align-middle font-sans text-xs font-semibold text-white">{l.best ? "가장 유리" : "유리"}</span>}
                         {l.below?.(byId.get(i.complex_id)!)}
@@ -143,7 +143,6 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
         <li>&lsquo;유리&rsquo;는 항목마다 나은 단지를 표시한 것으로, 종합 순위가 아니에요.</li>
         <li>도보 시간은 직선거리로 추정했어요.</li>
       </ul>
-      <TipPanel tips={tips} fieldKey="risks" />
     </div>
   );
 }

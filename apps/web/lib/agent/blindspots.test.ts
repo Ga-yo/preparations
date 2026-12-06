@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BlindspotFacts } from "@/lib/calc/blindspots";
-import { onlyFactNumbers, parseBlindspots } from "./blindspots";
+import { noKeyNames, onlyFactNumbers, parseBlindspots } from "./blindspots";
 
 const facts: BlindspotFacts = {
   household_size: 4, min_area_m2: 43, area_min: null, area_max: 40, redevelopment_interest: false,
@@ -14,6 +14,13 @@ describe("onlyFactNumbers", () => {
   });
   it("AI가 계산한 숫자(비율 등)가 있으면 막는다", () => {
     expect(onlyFactNumbers("후보의 80%가 예산을 넘어요", facts)).toBe(false);
+  });
+});
+
+describe("noKeyNames", () => {
+  it("facts 키 이름(영어 변수명)이 글에 있으면 막는다", () => {
+    expect(noKeyNames("희망 면적이 household_size 가구의 법정 최소인 min_area_m2 m²보다 작아요.", facts)).toBe(false);
+    expect(noKeyNames("4인 가구 법정 최소 43㎡보다 작아요.", facts)).toBe(true);
   });
 });
 

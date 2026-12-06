@@ -21,6 +21,7 @@ import { CompareTable, type CompareData } from "./_components/CompareTable";
 import { ShowAfter } from "./_components/ShowAfter";
 import { LoanProductsDialog } from "./_components/LoanProducts";
 import { DetailTabs } from "../4/_components/DetailTabs";
+import { AsOf } from "../../_components/AsOf";
 
 const BAR_MARKER = "report-bar"; // 떠 있는 리포트 바는 토론을 지나간 뒤에 보인다(토론 시작 버튼을 가리지 않게). 표 탭은 표가 보이면 바로
 
@@ -91,7 +92,6 @@ export default async function Stage5({
           {compare.notices.filter((n) => COMPARE_NOTICES[n]).map((n) => <li key={n}>{COMPARE_NOTICES[n]}</li>)}
         </ul>
       )}
-      {asOf.length > 0 && <p className="text-xs text-chb-muted">데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}</p>}
     </>
   );
   const tipPicks = stageTipPicks(planId, 5).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
@@ -99,35 +99,23 @@ export default async function Stage5({
     <TipPicks value={tipPicks}>
     <div className="flex-1 bg-chb-soft2 pb-28">
       <StageTabs planId={planId} current={5} />
-      <main className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10 text-[15px]">
         <section className="space-y-4" aria-label="관심 단지 비교">
-          <h1 className="font-display text-3xl font-black tracking-tight text-chb-ink">5단계. 비교하고 결정하기</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">5단계. 비교하고 결정하기</h1>
           {favorites.length >= 2 && (
-            <p className="-mt-2 text-lg text-chb-muted">
-              관심 단지 <b className="text-chb-ink">{favorites.length}곳</b>{compared ? <>{compared < favorites.length && <> 중 {compared}곳</>}을 나란히 비교해요</> : null}.
+            <p className="-mt-2 text-base text-chb-muted">
+              관심 단지 <b className="text-chb-ink">{favorites.length}곳</b>{compared ? <>{compared < favorites.length && <> 중 {compared}곳</>}을 나란히 비교해요</> : null}.<AsOf bare asOf={asOf} names={DATASETS} />
+              {compared > 0 && compared < favorites.length && <> 다른 단지를 보려면 {stage(4)}에서 관심 단지를 정리하세요.</>}
             </p>
           )}
 
           {favorites.length < 2 ? (
             <div className={box}>
-              <p className="font-display text-2xl font-black text-chb-ink">{ERROR_COPY.need_two_or_more.title}</p>
+              <p className="font-display text-xl font-extrabold text-chb-ink">{ERROR_COPY.need_two_or_more.title}</p>
               <p className="mt-2">{ERROR_COPY.need_two_or_more.body}</p>
               <Link href={`/plans/${planId}/stage/4`} className="mt-4 inline-block rounded-full bg-chb-accent px-6 py-3 font-bold text-white hover:bg-chb-accent/90">{ERROR_COPY.need_two_or_more.cta}</Link>
             </div>
-          ) : (
-            <form method="get" className="rounded-3xl border border-chb-line bg-white p-6" aria-label="비교할 관심 단지 선택">
-              <p className="font-semibold text-chb-ink">비교할 관심 단지 <span className="font-normal text-chb-muted">· 최대 4곳, 더 고르면 앞의 4곳만 비교해요</span></p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {favorites.map((f) => (
-                  <label key={f.complex_id} className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-chb-line bg-white px-4 py-2 text-sm font-semibold transition hover:border-chb-accent/50 has-checked:border-chb-accent has-checked:bg-chb-soft2 has-focus-visible:ring-4 has-focus-visible:ring-chb-accent-soft">
-                    <input type="checkbox" name="ids" value={f.complex_id} defaultChecked={ids.includes(f.complex_id)} className="size-4 accent-chb-accent" />
-                    {f.name}
-                  </label>
-                ))}
-                <button type="submit" className="rounded-full bg-chb-accent px-5 py-2 text-sm font-bold text-white transition hover:bg-chb-accent/90">비교하기</button>
-              </div>
-            </form>
-          )}
+          ) : null}
 
           {favorites.length >= 2 && (
             compare === undefined ? (
