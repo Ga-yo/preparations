@@ -218,7 +218,7 @@ export function StageForm({
       {result && (resultLabel || waiting) && (
         <button
           type="button" onClick={() => setOpen(true)} disabled={waiting}
-          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-5 lg:hidden whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 disabled:cursor-progress"
+          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-5 lg:hidden whitespace-nowrap rounded-full bg-chb-accent py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(46,125,91,0.6)] transition hover:-translate-y-0.5 disabled:cursor-progress"
         >
           <span>
             <span className="block text-xs text-white/70">{waiting ? "잠시만요" : resultCaption}</span>
