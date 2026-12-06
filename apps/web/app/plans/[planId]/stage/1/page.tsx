@@ -79,12 +79,22 @@ export default async function Stage1({
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm
           id={FORM_ID} submitLabel={resultLabel ? "다시 계산하기" : "예산 계산하기"} progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
+          heading={
+            <header className="space-y-3">
+              <p className="inline-flex items-center gap-2 rounded-full border border-chb-accent/30 bg-white/70 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-chb-ink">
+                <span aria-hidden="true" className="size-2 rounded-full bg-chb-accent" />STEP 01 / 05
+              </p>
+              <h1 className="font-display text-[2.5rem] leading-[1.15] font-black tracking-tight text-chb-ink">
+                <span className="sr-only">1단계. </span>내 집 마련, <span className="text-chb-accent">예산</span>부터 시작해요.
+              </h1>
+              <p className="text-base text-chb-muted">구매 계획과 자금 상황을 바탕으로 나에게 맞는 예산을 가늠해 보세요.</p>
+            </header>
+          }
           wide result={<BudgetCard result={budget} flat income={p?.annual_income} />} resultKey={p?.updated_at} resultLabel={resultLabel}
           next={{ href: `/plans/${planId}/stage/2`, label: "2단계" }}
           pendingText="저장하고 예산을 계산하는 중이에요…"
           resultTitle="예산 계산 결과" resultCaption="내 예산 보기"
         >
-          <p className="-mt-4 text-base text-chb-muted">입력한 내용으로 무리 없는 예산을 계산하고, 받을 수 있는 대출을 찾아 드려요.</p>
           <Section n={1} heading="주택 구매 목적" desc="목적과 시기에 따라 맞는 대출과 준비 일정이 달라져요.">
             <ChoiceCards name="purpose" legend="구매 목적" value={p?.purpose} cols="sm:grid-cols-3" tip={tip("purpose")} options={[
               ["live", "실거주", "직접 거주할 편한 집을 찾고 있어요"],
