@@ -134,7 +134,7 @@ export async function runDebate(p: {
     `점수 순위: ${t.ranking.join(" > ")}`,
     ...input.labels.map((l) => `${l}를 1순위로 고르고 근거가 확인된 전문가: ${t.breakdown[l].map((e) => PANEL[e].name).join(", ") || "없음"}`),
     `예산을 빼고 보면 1위: ${tallyResult.withoutBudget}`,
-    `1위의 아쉬운 점: ${weak || "없음"}`,
+    `1위 ${winner}의 아쉬운 점: ${weak || "없음"}`, // 단지를 밝힌다: "1위"만 쓰면 바로 위 '예산을 빼고 보면 1위' 단지의 약점으로 읽었다
     ...outcomes.flatMap((o) => o.claims.filter((c) => c.check.ok && c.says).map((c) => `${PANEL[o.expert].name} 전문가 확인된 주장(${c.complex}): ${c.says}`)),
   ].join("\n");
   let summary = "";
