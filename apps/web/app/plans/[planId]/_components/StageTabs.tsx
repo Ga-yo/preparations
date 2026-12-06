@@ -13,10 +13,10 @@ export function StageTabs({ planId, current }: { planId: string; current: number
   return (
     <header className="sticky top-0 z-20 border-b border-chb-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-4 py-3 sm:gap-3 sm:px-6 md:gap-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-black tracking-tight">
-          {/* 집 마련을 돕는 서비스라는 걸 보여 주는 로고 표식: 민트 둥근 네모 안의 집 */}
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-chb-accent-soft text-chb-accent">
-            <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <Link href="/" className="flex shrink-0 items-center gap-1.5 font-display text-xl font-black tracking-tight">
+          {/* 집 마련을 돕는 서비스라는 걸 보여 주는 로고 표식: 바탕 없이 글자 크기에 맞춘 초록 집 */}
+          <span aria-hidden="true" className="text-chb-accent">
+            <svg viewBox="0 0 24 24" className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
             </svg>
           </span>채비
