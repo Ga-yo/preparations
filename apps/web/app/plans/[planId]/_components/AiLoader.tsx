@@ -37,8 +37,8 @@ export function AiLoader({ text, size = "sm", hint }: { text: string; size?: "sm
     <div role="status" className="flex flex-col items-center gap-4 py-6 text-center">
       <span aria-hidden="true" className="relative grid place-items-center">
         {/* 구슬 뒤로 번지는 초록 빛: 경계 없이 페이지에 스며들게 */}
-        <span className="absolute size-40 rounded-full bg-[radial-gradient(circle,rgba(63,179,124,0.28)_0%,transparent_70%)] blur-xl" />
-        <Orb className="chb-orb--soft size-28" blur="7px" />
+        <span className="absolute size-32 rounded-full bg-[radial-gradient(circle,rgba(63,179,124,0.28)_0%,transparent_70%)] blur-xl" />
+        <Orb className="chb-orb--soft size-24" blur="6px" />
       </span>
       <div>
         <Wave text={text} className="text-lg font-bold text-chb-ink" />
