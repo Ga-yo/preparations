@@ -47,7 +47,7 @@
   margin: clamp(16px, 3vh, 28px) 0 0;
   font-family: var(--hx-display);
   font-weight: 900;
-  font-size: clamp(44px, min(6vw, 10.5vh), 88px);
+  font-size: clamp(34px, min(4.4vw, 7.6vh), 64px);
   line-height: 1.06;
   letter-spacing: -0.055em;
   text-wrap: balance;
