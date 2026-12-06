@@ -52,7 +52,7 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.chb-lede { margin: clamp(16px, 3vh, 28px) 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.75; color: var(--hx-muted); max-width: 30em; }
+.chb-lede { margin: clamp(16px, 3vh, 28px) 0 0; font-size: clamp(14px, calc(1.3vw - 2px), 17px); line-height: 1.75; color: var(--hx-muted); max-width: 30em; }
 .chb-nowrap { white-space: nowrap; }
 .chb-ctas { margin-top: clamp(24px, 4.5vh, 40px); }
 .chb-btn {
