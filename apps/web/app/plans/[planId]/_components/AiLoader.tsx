@@ -6,7 +6,7 @@
 function Orb({ className, blur }: { className: string; blur: string }) {
   return (
     <span aria-hidden="true" className={`chb-orb block shrink-0 ${className}`} style={{ "--orb-blur": blur } as React.CSSProperties}>
-      <b><i /><i /><i /><i /><i /></b>
+      <b><i /><i /><i /><i /><i /><i /></b>
     </span>
   );
 }
@@ -38,7 +38,7 @@ export function AiLoader({ text, size = "sm", hint }: { text: string; size?: "sm
       <span aria-hidden="true" className="relative grid place-items-center">
         {/* 구슬 뒤로 번지는 초록 빛: 경계 없이 페이지에 스며들게 */}
         <span className="absolute size-40 rounded-full bg-[radial-gradient(circle,rgba(63,179,124,0.28)_0%,transparent_70%)] blur-xl" />
-        <Orb className="chb-orb--soft size-28 motion-safe:animate-[chb-orb-pulse_3.2s_ease-in-out_infinite]" blur="9px" />
+        <Orb className="chb-orb--soft size-28" blur="7px" />
       </span>
       <div>
         <Wave text={text} className="text-lg font-bold text-chb-ink" />
