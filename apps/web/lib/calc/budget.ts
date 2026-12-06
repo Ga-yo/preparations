@@ -153,8 +153,10 @@ export function computeBudget(input: BudgetInput): BudgetResult {
   };
 
   // 가격대별 한도가 계단식이라 단조성이 없으므로 위에서 아래로 스캔한다.
+  // 자기자본이 많으면 그만큼 위에서 시작한다(50억에서 잘려 예산이 줄어 보이지 않게). 대출로 더할 수 있는 몫은 SCAN_TOP까지
+  const top = SCAN_TOP + Math.ceil(ownFunds / SCAN_STEP) * SCAN_STEP;
   const scan = (pick: "min" | "max") => {
-    for (let p = SCAN_TOP; p >= SCAN_STEP; p -= SCAN_STEP) {
+    for (let p = top; p >= SCAN_STEP; p -= SCAN_STEP) {
       const e = at(p, pick);
       if (e.need <= ownFunds) return e;
     }
