@@ -100,10 +100,15 @@ export default async function Stage2({
               </fieldset>
             </Section>
             <Section n={2} heading="생활 환경" desc="출퇴근과 생활 인프라는 지역을 고를 때 가장 많이 따지는 조건이에요.">
-              {/* 이동 지역과 출퇴근 시간을 반반으로, 제목 위치(위쪽)를 맞춘다 */}
-              <div className="grid items-start gap-6 sm:grid-cols-2">
+              {/* 이동 지역과 출퇴근 시간을 반반으로. 제목은 위쪽, 출퇴근 시간 입력칸은 왼쪽 '직접 입력' 칸과 같은 줄(아래쪽)에 맞춘다 */}
+              <div className="grid gap-6 sm:grid-cols-2">
                 <CommutePicker defaultValue={commuteText} tip={tip("commute_region_name")} />
-                {unitField("commute_minutes_max", "희망 출퇴근 시간 (편도)", "분", c?.commute_minutes_max, 10, 180)}
+                <div className="flex flex-col">
+                  <label htmlFor="commute_minutes_max" className={labelClass}>희망 출퇴근 시간 (편도){tip("commute_minutes_max")}</label>
+                  <div className="mt-auto">
+                    <UnitInput id="commute_minutes_max" unit="분" defaultValue={c?.commute_minutes_max} min={10} max={180} />
+                  </div>
+                </div>
               </div>
               <CheckCard name="uses_transit" text="대중교통으로 출퇴근합니다" defaultChecked={!!c?.uses_transit} tip={tip("uses_transit")} />
               <ScaleChoice name="school_importance" legend="학교·교육 환경 중요도" value={c?.school_importance} tip={tip("school_importance")} />
