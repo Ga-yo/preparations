@@ -48,8 +48,8 @@
   font-family: var(--hx-display);
   font-weight: 900;
   font-size: clamp(34px, min(4.4vw, 7.6vh), 64px);
-  line-height: 1.06;
-  letter-spacing: -0.055em;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .chb-lede { margin: clamp(16px, 3vh, 28px) 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.75; color: var(--hx-muted); max-width: 30em; }
