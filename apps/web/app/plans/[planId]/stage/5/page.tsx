@@ -73,7 +73,7 @@ export default async function Stage5({
   const compared = data && !("error" in data) ? data.items.length : 0;
   const reportBar = (
     <Link href={`/plans/${planId}/report`}
-      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5">
+      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-accent py-2.5 pr-2.5 pl-7 text-white shadow-[0_18px_40px_-12px_rgba(46,125,91,0.6)] transition hover:-translate-y-0.5">
       <span>
         <span className="block text-xs text-white/70">확인 서류와 구매 절차까지 담아요</span>
         <span className="block text-lg font-bold">구매 검토 리포트 만들기</span>
