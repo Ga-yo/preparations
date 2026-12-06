@@ -74,7 +74,7 @@ export default async function Stage1({
   const tipPicks = stageTipPicks(planId, 1).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
   return (
     <TipPicks value={tipPicks}>
-    <div className="flex-1 bg-chb-soft2 pb-28">
+    <div className="chb-stage-bg flex-1 pb-28">
       <StageTabs planId={planId} current={1} />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm

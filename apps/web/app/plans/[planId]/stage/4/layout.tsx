@@ -86,7 +86,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
   return (
     <TipPicks value={tipPicks}>
     <FavoritesProvider initial={favorites} save={save}>
-      <div className="flex-1 bg-chb-soft2 pb-28">
+      <div className="chb-stage-bg flex-1 pb-28">
         <ScrollTopOnEnter />
         <StageTabs planId={planId} current={4} />
         <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 text-[15px] lg:grid-cols-[minmax(0,1fr)_440px]">
