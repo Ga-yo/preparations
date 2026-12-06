@@ -60,6 +60,14 @@ export const getRegionPrices = defineTool({
     ]);
     const stats = statsBy.flat();
     if (fresh.error) throw new Error(fresh.error.message);
+    // 고른 시군구 중 거래가 없는 곳은 RPC가 행을 주지 않는다. 말없이 빠지지 않게 이름을 알린다(저장된 지역만)
+    const empty = args.region_name ? [] : prefixes.filter((_, i) => !statsBy[i].length).map((p) => `${p}00000`);
+    let no_trade_regions: string[] = [];
+    if (empty.length) {
+      const { data: names, error } = await supabase.from("regions").select("code, full_name").in("code", empty);
+      if (error) throw new Error(error.message);
+      no_trade_regions = empty.map((c) => names?.find((n) => n.code === c)?.full_name ?? c);
+    }
 
     const rows = stats.map((s) => {
       const row = {
@@ -82,7 +90,7 @@ export const getRegionPrices = defineTool({
     const notices = [...(budget?.notices ?? []), ...(budget ? [] : ["profile_missing"]), ...(rows.length ? [] : ["no_transactions"])];
 
     return {
-      data: { regions: rows, criteria: { months, area_min: areaMin ?? null, area_max: areaMax ?? null } },
+      data: { regions: rows, ...(no_trade_regions.length && { no_trade_regions }), criteria: { months, area_min: areaMin ?? null, area_max: areaMax ?? null } },
       as_of,
       ...(stale.length && { stale }),
       ...(notices.length && { notices }),
