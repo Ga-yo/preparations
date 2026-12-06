@@ -98,3 +98,6 @@ body {
   .blind-unfold, .blind-card, .blind-card * { animation: none !important; }
   .blind-title { color: inherit; background: none; }
 }
+
+/* 1~3단계 넓은 화면에서는 AI 상담 버튼이 결과 패널 머리·계산 바 안에 있어, 겹치던 떠 있는 버튼을 숨긴다(StageForm) */
+@media (min-width: 64rem) { html[data-stage-form] .chb-ai-toggle { display: none; } }

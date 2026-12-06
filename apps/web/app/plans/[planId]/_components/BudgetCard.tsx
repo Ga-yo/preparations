@@ -2,6 +2,7 @@ import type { BudgetResult, Diagnosis } from "@/lib/calc/budget";
 import type { ToolResult } from "@/lib/agent/tool";
 import { formatWon } from "./format";
 import { byMonthly, type ProductPayment } from "./products";
+import { AsOf } from "./AsOf";
 
 const DIAGNOSES: Record<Diagnosis, string> = {
   region_unspecified: "지역 미지정: 비규제 지방 기준으로 계산한 값입니다. 서울·수도권·규제지역은 대출 한도가 크게 낮아질 수 있습니다.",
@@ -94,11 +95,7 @@ export function BudgetCard({ result, flat = false, income, detail = false }: { r
           </div>
         </div>
       )}
-      {asOf.length > 0 && (
-        <p className="mt-4 text-xs text-chb-muted">
-          데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}
-        </p>
-      )}
+      <AsOf asOf={asOf} names={DATASETS} open={detail} />
     </section>
   );
 }
@@ -130,33 +127,37 @@ const taxRangeText = (r: Budget["taxRange"] | undefined) =>
   !r ? "-" : r.low === r.high ? formatWon(r.low) : `${formatWon(r.low)}~${formatWon(r.high)}`;
 const loanText = (n: number) => (n > 0 ? <>대출 <span className="whitespace-nowrap">{formatWon(n)}</span></> : "대출 없이 내 돈으로만");
 
-// 두 금리 조건의 예산을 나란히: 안정 = 가장 높은 금리 기준(maxRatePrice), 최대 = 가장 낮은 금리 기준(minRatePrice)
+// 답(집값 범위)은 헤드라인에 한 번만 크게. 아래 두 칸은 범위의 양 끝이 어떤 조건인지(금리·대출)를 작게 설명한다
+// 안정 = 가장 높은 금리 기준(maxRatePrice), 최대 = 가장 낮은 금리 기준(minRatePrice)
 function BudgetHeadline({ data, income }: { data: Budget; income?: number | null }) {
   const basis = [income ? `연소득 ${formatWon(income)}` : null, `구매에 쓸 수 있는 내 돈 ${formatWon(data.ownFunds)}`].filter(Boolean).join(", ");
+  const same = data.maxRatePrice === data.minRatePrice;
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl leading-tight font-black tracking-tight text-chb-ink">
-        금리가 올라도 살 수 있는 집값은<br />
-        <span className="whitespace-nowrap text-chb-accent">{formatWon(data.maxRatePrice)}</span>까지예요
+      <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-chb-ink">
+        살 수 있는 집값은<br />
+        <span className="text-[length:min(1.5rem,5.4cqw)] whitespace-nowrap"><span className="text-chb-accent">{formatWon(data.maxRatePrice)}{!same && <> ~ {formatWon(data.minRatePrice)}</>}</span>이에요</span>
       </h2>
       <p className="mt-3 text-base leading-relaxed text-chb-muted">
-        {basis} 기준이에요.
+        {basis} 기준이에요.{!same && " 금리가 높으면 낮은 쪽, 낮으면 높은 쪽까지 살 수 있어요."}
       </p>
-      <dl className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-chb-soft2 p-4">
-          <dt className="flex flex-wrap items-baseline gap-x-2 text-chb-muted">안정 예산 <span className="text-xs whitespace-nowrap">높은 금리 기준</span></dt>
-          <dd className="mt-1 font-display text-lg sm:text-xl font-black whitespace-nowrap">{formatWon(data.maxRatePrice)}</dd>
-          <dd className="text-chb-muted">{loanText(data.maxRateLoan)}</dd>
-        </div>
-        <div className="rounded-2xl bg-chb-soft2 p-4">
-          <dt className="flex flex-wrap items-baseline gap-x-2 text-chb-muted">최대 예산 <span className="text-xs whitespace-nowrap">낮은 금리 기준</span></dt>
-          <dd className="mt-1 font-display text-lg sm:text-xl font-black whitespace-nowrap">{formatWon(data.minRatePrice)}</dd>
-          <dd className="text-chb-muted">
-            {loanText(data.loan.amount)}
-            {data.loan.binding && data.loan.amount > 0 && <span className="block text-xs">{BINDING[data.loan.binding]} 적용</span>}
-          </dd>
-        </div>
-      </dl>
+      {!same && (
+        <dl className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-chb-soft2 p-4">
+            <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">안정 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">높은 금리 기준</span></dt>
+            <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.maxRatePrice)}</dd>
+            <dd className="text-xs text-chb-muted">{loanText(data.maxRateLoan)}</dd>
+          </div>
+          <div className="rounded-2xl bg-chb-soft2 p-4">
+            <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">최대 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">낮은 금리 기준</span></dt>
+            <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.minRatePrice)}</dd>
+            <dd className="text-xs text-chb-muted">
+              {loanText(data.loan.amount)}
+              {data.loan.binding && data.loan.amount > 0 && <> · {BINDING[data.loan.binding]} 적용</>}
+            </dd>
+          </div>
+        </dl>
+      )}
     </div>
   );
 }

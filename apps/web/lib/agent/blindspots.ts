@@ -9,6 +9,7 @@ export type Blindspot = { title: string; body: string; stage: 1 | 2 | 3 | null }
 
 const PROMPT = `당신은 집을 처음 사는 사람 곁의 조언자입니다. 사용자의 입력 상태와 후보 단지 사실(facts)을 보고, 사용자가 미처 생각하지 못했을 점을 0~2개 고르세요. 뻔하거나 이미 입력에서 고려한 점은 고르지 마세요. 짚을 것이 없으면 빈 배열이 정답입니다.
 facts 뜻: min_area_m2는 household_size 가구의 법정 최소 주거면적(최저주거기준), area_min·area_max는 사용자가 정한 희망 전용면적, candidates는 필수 조건을 통과한 후보 수, priced는 그중 시세와 예산을 둘 다 아는 후보 수, over_budget은 시세가 최대 예산을 넘는 후보 수, older_than_old_years는 준공 old_years년 이상 후보 수, thin_trades는 최근 months개월 거래가 thin_max_deals건 이하인 후보 수, semi_industrial은 준공업지역 후보 수.
+- facts의 키 이름(household_size, min_area_m2 같은 영어 변수명)은 글에 절대 쓰지 말고 뜻으로 풀어 쓰세요(예: "4인 가구", "최소 43㎡").
 - 숫자는 facts의 값을 그대로만 쓰세요. 비율·차이·합계를 직접 계산하지 마세요(예: "절반", "더 많아요"처럼 말로만).
 - 면적을 말할 때는 최저주거기준이라는 법정 최소라고 밝히세요.
 - title은 15자 안팎 질문형(예: "혹시 면적이 좁진 않을까요?"), body는 '~해요' 말투 1~2문장입니다.
@@ -29,13 +30,22 @@ export function onlyFactNumbers(text: string, facts: BlindspotFacts): boolean {
   return (text.match(/\d[\d,]*(\.\d+)?/g) ?? []).every((n) => allowed.has(Number(n.replace(/,/g, ""))));
 }
 
+// AI가 facts의 키 이름(영어 변수명)을 그대로 글에 넣으면 사용자에게 변수명이 보인다. 그런 항목은 버린다
+export function noKeyNames(text: string, facts: BlindspotFacts): boolean {
+  return !/[a-z]+_[a-z0-9_]+/i.test(text) && !Object.keys(facts).some((k) => text.includes(k));
+}
+
+// 화면에 보여도 되는 항목인지: facts 밖 숫자도, 변수명도 없어야 한다. 캐시에서 꺼낸 예전 항목에도 쓴다
+export const isShowable = (b: Blindspot, facts: BlindspotFacts) =>
+  onlyFactNumbers(`${b.title} ${b.body}`, facts) && noKeyNames(`${b.title} ${b.body}`, facts);
+
 export function parseBlindspots(text: string, facts: BlindspotFacts): Blindspot[] {
   const s = text.indexOf("{"), e = text.lastIndexOf("}");
   if (s < 0 || e <= s) return [];
   try {
     const r = Reply.safeParse(JSON.parse(text.slice(s, e + 1)));
     if (!r.success) return [];
-    return r.data.items.filter((b) => onlyFactNumbers(`${b.title} ${b.body}`, facts));
+    return r.data.items.filter((b) => isShowable(b, facts));
   } catch { return []; }
 }
 

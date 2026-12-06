@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { createContext, Suspense, use, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export type Tip = { slug: string; field_key: string | null; title: string; body: string; caution: string | null };
@@ -17,17 +18,18 @@ export function pickTips(tips: Tip[], picks: Picks): (Tip & { note?: string })[]
   return tips.filter((t) => note.has(t.slug)).map((t) => ({ ...t, note: note.get(t.slug) }));
 }
 
-export function TipPanel({ tips, fieldKey }: { tips: Tip[]; fieldKey: string }) {
+// inline: 칸 이름 옆에 붙일 때(위 여백 없이)
+export function TipPanel({ tips, fieldKey, inline = false }: { tips: Tip[]; fieldKey: string; inline?: boolean }) {
   const picks = useContext(PicksContext);
   const mine = tips.filter((t) => t.field_key === fieldKey);
   if (!mine.length) return null;
-  if (!picks) return <TipList tips={mine} />;
+  if (!picks) return <TipList tips={mine} inline={inline} />;
   // AI가 고르는 동안은 아무것도 보이지 않다가, 고른 TIP만 나타난다
-  return <Suspense fallback={null}><Picked tips={mine} picks={picks} /></Suspense>;
+  return <Suspense fallback={null}><Picked tips={mine} picks={picks} inline={inline} /></Suspense>;
 }
 
-function Picked({ tips, picks }: { tips: Tip[]; picks: Promise<Picks> }) {
-  return <TipList tips={pickTips(tips, use(picks))} />;
+function Picked({ tips, picks, inline }: { tips: Tip[]; picks: Promise<Picks>; inline: boolean }) {
+  return <TipList tips={pickTips(tips, use(picks))} inline={inline} />;
 }
 
 const CARD_W = 420;
@@ -35,7 +37,7 @@ const CLOSE_DELAY = 150; // 칩에서 카드로 마우스를 옮기는 동안 �
 
 // TIP 칩: 마우스를 올리면 설명 카드를 띄우고(아래 내용을 밀지 않음), 칩·카드에서 벗어나면 닫는다.
 // 휴대폰·키보드는 눌러서 열고 다시 누르기·바깥·Esc로 닫는다. 카드는 스크롤 패널·팝업에 잘리지 않게 화면 기준(fixed)으로 둔다
-function TipList({ tips }: { tips: (Tip & { note?: string })[] }) {
+function TipList({ tips, inline }: { tips: (Tip & { note?: string })[]; inline: boolean }) {
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const [pinned, setPinned] = useState(false);
   const chip = useRef<HTMLButtonElement>(null);
@@ -82,7 +84,8 @@ function TipList({ tips }: { tips: (Tip & { note?: string })[] }) {
 
   if (!tips.length) return null;
   return (
-    <div className="mt-2 text-sm">
+    // 제목·문단 안에도 들어가니 겉은 span, 떠 있는 카드는 body로 보낸다(p 안 div 금지)
+    <span className={inline ? "inline-flex text-sm font-normal" : "mt-2 block text-sm"}>
       <button
         ref={chip} type="button" aria-expanded={open} aria-controls={id} aria-label="TIP 보기"
         onPointerEnter={hoverIn} onPointerLeave={hoverOut}
@@ -91,12 +94,12 @@ function TipList({ tips }: { tips: (Tip & { note?: string })[] }) {
       >
         TIP<span aria-hidden="true" className={`transition ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
-      {open && (
+      {open && createPortal(
         <div
           ref={card} id={id} role="dialog" aria-label={tips.map((t) => t.title).join(", ")}
           onPointerEnter={hoverIn} onPointerLeave={hoverOut}
           style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: `min(${CARD_W}px, calc(100vw - 32px))` }}
-          className="fixed z-[60] max-h-[50vh] space-y-3 overflow-y-auto rounded-2xl border border-chb-line bg-white p-4 leading-relaxed text-chb-ink shadow-[0_18px_44px_-12px_rgba(20,50,36,0.3)]"
+          className="fixed z-[60] max-h-[50vh] text-sm font-normal space-y-3 overflow-y-auto rounded-2xl border border-chb-line bg-white p-4 leading-relaxed text-chb-ink shadow-[0_18px_44px_-12px_rgba(20,50,36,0.3)]"
         >
           {tips.map((t) => (
             <div key={t.slug}>
@@ -106,8 +109,9 @@ function TipList({ tips }: { tips: (Tip & { note?: string })[] }) {
               {t.caution && <p className="mt-2 text-chb-muted">알아두기: {t.caution}</p>}
             </div>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
-    </div>
+    </span>
   );
 }

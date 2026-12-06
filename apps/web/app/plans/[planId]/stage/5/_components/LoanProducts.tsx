@@ -5,6 +5,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { productPaymentFor } from "@/lib/calc/loan";
 import { formatWon } from "../../../_components/format";
 import type { ProductPayment } from "../../../_components/products";
+import { AsOf } from "../../../_components/AsOf";
 
 let selected: ProductPayment | null = null;
 const subs = new Set<() => void>();
@@ -55,7 +56,7 @@ export function LoanProductsDialog({ products, loanAmount, dummy, asOf }: {
     <dialog ref={dialog} aria-label="상품별 월 상환액" onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       className="m-auto max-h-[85vh] w-[min(720px,calc(100%-32px))] overflow-auto rounded-3xl bg-white p-0 text-sm text-chb-ink shadow-2xl backdrop:bg-chb-ink/40 backdrop:backdrop-blur-sm">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-chb-line bg-white px-6 py-4">
-        <p className="font-display text-lg font-black">상품별 월 상환액 <span className="font-sans text-sm font-normal text-chb-muted">· {products.length}개, 적은 순</span></p>
+        <p className="font-display text-lg font-bold">상품별 월 상환액 <span className="font-sans text-sm font-normal text-chb-muted">· {products.length}개, 적은 순{asOf && <AsOf bare asOf={[["loan_products:bank", asOf]]} names={{ "loan_products:bank": "시중은행 상품" }} />}</span></p>
         <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 text-xl text-chb-muted hover:text-chb-ink">×</button>
       </div>
       <div className="space-y-3 px-6 py-4">
@@ -98,7 +99,6 @@ export function LoanProductsDialog({ products, loanAmount, dummy, asOf }: {
             </tbody>
           </table>
         </div>
-        {asOf && <p className="text-xs text-chb-muted">데이터 기준일: 시중은행 상품 {asOf}</p>}
       </div>
     </dialog>
   );

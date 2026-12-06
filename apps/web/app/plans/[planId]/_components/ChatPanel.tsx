@@ -53,8 +53,11 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
   // 5단계 토론의 "더 궁금한 점" 칩이 질문을 넘긴다: 상담 창을 열고 입력란에 채운다(보내기는 사용자가 누른다)
   useEffect(() => {
     const ask = (e: Event) => { setMessage((e as CustomEvent<string>).detail); setOpen(true); };
+    // 결과 패널 머리의 AI 상담 버튼(StageForm)은 창만 연다
+    const openChat = () => { setOpen(true); setSeen(true); };
     window.addEventListener("chb:ask", ask);
-    return () => window.removeEventListener("chb:ask", ask);
+    window.addEventListener("chb:open-chat", openChat);
+    return () => { window.removeEventListener("chb:ask", ask); window.removeEventListener("chb:open-chat", openChat); };
   }, []);
 
   function close() {
@@ -107,7 +110,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
     <>
       <button ref={toggleRef} type="button" aria-expanded={open} aria-controls="ai-chat"
         onClick={() => { if (open) close(); else { setOpen(true); setSeen(true); } }}
-        className="fixed right-4 bottom-24 z-40 flex items-center gap-2 rounded-full bg-chb-accent p-4 font-bold text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 sm:right-6 sm:bottom-6 sm:px-5 sm:py-3.5 print:hidden">
+        className="chb-ai-toggle fixed right-4 bottom-24 z-40 flex items-center gap-2 rounded-full bg-chb-accent p-4 font-bold text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 sm:right-6 sm:bottom-6 sm:px-5 sm:py-3.5 print:hidden">
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5Z" />
           <path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01" strokeWidth="2.4" />
@@ -117,7 +120,7 @@ export function ChatPanel({ planId, stage, initial, runCheck }: {
       </button>
       {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-40 bg-chb-ink/30 sm:hidden" />}
       <section id="ai-chat" hidden={!open} aria-label="AI 상담"
-        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border border-chb-line bg-white shadow-[0_24px_60px_-12px_rgba(20,32,26,0.35)] transition-[width] duration-300 [&[hidden]]:hidden sm:inset-x-auto sm:right-6 sm:bottom-24 sm:max-h-[min(720px,calc(100vh-8rem))] sm:rounded-3xl print:hidden ${grown ? "sm:w-[460px] lg:w-[500px]" : "sm:w-[380px]"}`}>
+        className={`chb-ai-window fixed inset-x-0 bottom-0 z-50 lg:[html[data-stage-form]_&]:bottom-6 flex max-h-[85vh] flex-col overflow-hidden rounded-t-3xl border border-chb-line bg-white shadow-[0_24px_60px_-12px_rgba(20,32,26,0.35)] transition-[width] duration-300 [&[hidden]]:hidden sm:inset-x-auto sm:right-6 sm:bottom-24 sm:max-h-[min(720px,calc(100vh-8rem))] sm:rounded-3xl print:hidden ${grown ? "sm:w-[460px] lg:w-[500px]" : "sm:w-[380px]"}`}>
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-chb-line px-6 py-4">
           <h2 className="flex items-center gap-2 text-lg font-bold"><span aria-hidden="true" className="size-2 rounded-full bg-chb-accent" />AI 상담</h2>
           <div className="flex items-center gap-1">

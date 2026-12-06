@@ -20,16 +20,16 @@ function Rows({ trades }: { trades: Trade[] }) {
   ));
 }
 
-function Latest({ series, latest }: { series: MonthPoint[]; latest: LatestChange | null }) {
+function Latest({ series, latest, tip }: { series: MonthPoint[]; latest: LatestChange | null; tip: ReactNode }) {
   const last = series.at(-1)!.month;
   const current = latest?.month === latest?.latest_month;
   return (
     <div className="space-y-1 rounded-2xl bg-chb-soft2 p-4">
-      <p className="text-chb-muted">{latest && current ? `${ym(latest.month)} 중위 거래가` : `${ym(latest?.latest_month ?? last)} 거래 없음`}</p>
+      <p className="flex flex-wrap items-center gap-2 text-chb-muted">{latest && current ? `${ym(latest.month)} 중위 거래가` : `${ym(latest?.latest_month ?? last)} 거래 없음`}{tip}</p>
       {latest && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            {current && <span className="font-display text-2xl font-black text-chb-ink">{formatWon(latest.median_price)}</span>}
+            {current && <span className="font-display text-xl font-extrabold text-chb-ink">{formatWon(latest.median_price)}</span>}
             {latest.change_pct !== null
               ? <span className="rounded-full bg-chb-line px-2.5 py-1 text-xs font-semibold text-chb-muted">{current ? "전월" : `${Number(latest.month.slice(5, 7))}월 거래 · ${Number(latest.prev_month.slice(5, 7))}월`} 대비 {pct(latest.change_pct)}</span>
               : <span className="rounded-full border border-dashed border-chb-muted/50 px-2.5 py-1 text-xs font-semibold text-chb-muted">전월 거래 없음</span>}
@@ -71,11 +71,10 @@ export function PriceTab({ areas, defaultArea, areaText, tips, neighborsText }: 
             </div>
             <p className="mt-2 text-xs text-chb-muted">전용면적 기준 · {areaText} 안의 거래만</p>
           </div>
-          <Latest series={a.monthly} latest={a.latest} />
+          <Latest series={a.monthly} latest={a.latest} tip={tips.monthly} />
           {a.latest && <PriceChart key={a.area} series={a.monthly} />}
-          {tips.monthly}
 
-          <h3 className={h3}>{a.trade_total > a.trades.length ? `최근 ${a.trades.length}건 (전체 ${a.trade_total}건)` : `최근 거래 ${open ? a.trades.length : Math.min(SHOWN, a.trades.length)}건`}</h3>
+          <h3 className={`${h3} flex flex-wrap items-center gap-2`}>{a.trade_total > a.trades.length ? `최근 ${a.trades.length}건 (전체 ${a.trade_total}건)` : `최근 거래 ${open ? a.trades.length : Math.min(SHOWN, a.trades.length)}건`}{tips.trades}</h3>
           {a.trades.length ? (
             <div className="overflow-x-auto rounded-2xl border border-chb-line"><table className={table}>
               <thead className="bg-chb-soft2 text-chb-muted"><tr><th scope="col">거래일</th><th scope="col">거래금액</th><th scope="col">층</th><th scope="col">전용면적</th></tr></thead>
@@ -88,13 +87,11 @@ export function PriceTab({ areas, defaultArea, areaText, tips, neighborsText }: 
               {open ? "접기 ▴" : `전체 거래내역 보기 (${a.trades.length}건) ▾`}
             </button>
           )}
-          {tips.trades}
         </>
       )}
 
-      <h3 className={h3}>같은 동 단지와 비교</h3>
+      <h3 className={`${h3} flex flex-wrap items-center gap-2`}>같은 동 단지와 비교{tips.neighbors}</h3>
       <p>{neighborsText}</p>
-      {tips.neighbors}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { ToolResult } from "@/lib/agent/tool";
 import { formatWon } from "./format";
+import { AsOf } from "./AsOf";
 
 type Row = {
   sigungu_code: string; name: string; median_price: number; deal_count: number;
@@ -21,7 +22,6 @@ export function RegionPriceCard({ result, flat = false }: { result: ToolResult; 
   const asOf = Object.entries(result.as_of);
   return (
     <section className={flat ? "p-4" : "rounded-3xl border border-chb-line bg-white p-6"} aria-label="지역별 시세">
-      <h2 className="mb-1 font-display text-2xl font-black tracking-tight">희망 지역 시세</h2>
       {!!result.stale?.length && (
         <p role="alert" className="mb-3 rounded-xl bg-amber-50 p-3 text-amber-900">
           오래된 데이터가 포함되어 있습니다 (7일 초과): {result.stale.map((k) => DATASETS[k] ?? k).join(", ")}
@@ -68,11 +68,7 @@ export function RegionPriceCard({ result, flat = false }: { result: ToolResult; 
           {result.notices?.includes("profile_missing") && <p className="text-chb-muted">1단계를 저장하면 예산과 비교해 드립니다.</p>}
         </div>
       )}
-      {asOf.length > 0 && (
-        <p className="mt-4 text-xs text-chb-muted">
-          데이터 기준일: {asOf.map(([k, v]) => `${DATASETS[k] ?? k} ${v}`).join(" · ")}
-        </p>
-      )}
+      <AsOf asOf={asOf} names={DATASETS} />
     </section>
   );
 }

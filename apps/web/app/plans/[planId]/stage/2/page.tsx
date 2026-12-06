@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { AssistantPanel } from "../../_components/AssistantPanel";
-import { CheckCard, inputClass, labelClass, ScaleChoice, Section, UnitInput } from "../../_components/Field";
+import { CheckCard, labelClass, ScaleChoice, Section, UnitInput } from "../../_components/Field";
 import { RegionPriceCard } from "../../_components/RegionPriceCard";
 import { StageForm } from "../../_components/StageForm";
 import { StageProgress } from "../../_components/StageProgress";
@@ -17,11 +17,11 @@ import { getRegionPricesForPlan, saveStage2Conditions } from "./actions";
 import { SigunguPicker } from "./_components/SigunguPicker";
 
 const LABELS: Record<string, string> = {
-  sigungu_codes: "희망 시군구", dong_names: "희망 동(지역명을 찾지 못했거나 여러 곳과 일치 — 시·구부터 입력해 주세요)",
+  sigungu_codes: "희망 시군구",
   commute_region_name: "직장·주요 이동 지역(지역명·역 이름을 찾지 못했거나 여러 곳과 일치 — 시·구부터 쓰거나 다른 역 이름을 입력해 주세요)",
   commute_minutes_max: "희망 출퇴근 시간(10~180분)", school_importance: "교육 환경 중요도", infra_importance: "편의시설 중요도",
   household_size: "거주 인원", area_min: "희망 전용면적", area_max: "희망 전용면적(최소 ≤ 최대)",
-  region_reason: "선호 이유(200자 이내)", plan: "계획(접근 권한 없음 또는 존재하지 않음)",
+  plan: "계획(접근 권한 없음 또는 존재하지 않음)",
 };
 // 요청마다 쿠키·DB로 렌더하는 페이지: cacheComponents 프리렌더 대신 요청 시 렌더
 export const instant = false;
@@ -43,9 +43,8 @@ export default async function Stage2({
   ]);
   const t = tips ?? [];
   const saved = new Set(c?.region_codes ?? []);
-  // 희망 동·통근 지역은 코드로 저장되어 있어 이름을 다시 조회해 채운다
-  const dongCodes = [...saved].filter((x) => !x.endsWith("00000"));
-  const nameCodes = [...dongCodes, ...(c?.commute_region_code ? [c.commute_region_code] : [])];
+  // 희망 동 입력은 2026-12-05 삭제(지도로 시군구를 고른다). 이름 조회는 통근 지역만
+  const nameCodes = c?.commute_region_code ? [c.commute_region_code] : [];
   const { data: named } = nameCodes.length
     ? await supabase.from("regions").select("code, full_name").in("code", nameCodes)
     : { data: [] };
@@ -60,25 +59,17 @@ export default async function Stage2({
   }
 
   const FORM_ID = "stage2-form";
-  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} />;
-  const textField = (name: string, label: string, defaultValue: string, placeholder?: string, maxLength?: number) => (
-    <div>
-      <label htmlFor={name} className={labelClass}>{label}</label>
-      <input id={name} name={name} defaultValue={defaultValue} placeholder={placeholder} maxLength={maxLength} className={inputClass} />
-      {tip(name)}
-    </div>
-  );
+  // TIP은 칸 이름 옆에 붙인다(한 줄을 따로 차지하지 않게)
+  const tip = (key: string) => <TipPanel tips={t} fieldKey={key} inline />;
   const unitField = (name: string, label: string, unit: string, v: number | null | undefined, min: number, max: number, step = 1) => (
     <div>
-      <label htmlFor={name} className={labelClass}>{label}</label>
+      <label htmlFor={name} className={labelClass}>{label}{tip(name)}</label>
       <UnitInput id={name} unit={unit} defaultValue={v} min={min} max={max} step={step} />
-      {tip(name)}
     </div>
   );
 
   const initialCodes = [...saved].filter((x) => x.endsWith("00000")).map((x) => x.slice(0, 5))
     .filter((code) => sigungu?.some((s) => s.sigungu_code === code)); // 비수도권·상위 코드는 지도에 없으니 뺀다
-  const dongText = dongCodes.map(nameOf).join(", ");
   const commuteText = c?.commute_station ? stationLabel(c.commute_station) : c?.commute_region_code ? nameOf(c.commute_region_code) : "";
   const pd = prices.data as { regions?: { affordable?: boolean }[] };
   const rows = pd.regions ?? [];
@@ -99,20 +90,18 @@ export default async function Stage2({
           next={{ href: `/plans/${planId}/stage/3`, label: "3단계" }}
           pendingText="저장하고 지역 시세를 불러오는 중이에요…"
         >
-          <p className="-mt-4 text-lg text-chb-muted">살고 싶은 지역과 생활 방식을 알려 주면, 예산과 비교한 지역 시세를 보여 드려요.</p>
+          <p className="-mt-4 text-base text-chb-muted">살고 싶은 지역과 생활 방식을 알려 주면, 예산과 비교한 지역 시세를 보여 드려요.</p>
           {/* 저장되면 새 condition_set으로 입력칸만 다시 마운트해 정규화된 지역명을 보여 준다(폼 상태·팝업은 유지) */}
           <div key={c?.id ?? "new"} className="space-y-8">
             <Section n={1} heading="희망 지역" desc="지도에서 최대 10곳까지 고를 수 있어요. 실거래가는 수도권만 제공해요.">
               <fieldset>
-                <legend className={labelClass}>희망 시군구</legend>
+                <legend className={labelClass}>희망 시군구{tip("sigungu_codes")}</legend>
                 <SigunguPicker rows={sigungu ?? []} initial={initialCodes} />
-                {tip("sigungu_codes")}
               </fieldset>
-              {textField("dong_names", "희망 동 (선택)", dongText, "쉼표로 구분, 예: 강남구 개포동")}
-              {textField("region_reason", "특정 지역을 선호하는 이유 (선택)", c?.region_reason ?? "", undefined, 200)}
             </Section>
             <Section n={2} heading="생활 환경" desc="출퇴근과 생활 인프라는 지역을 고를 때 가장 많이 따지는 조건이에요.">
-              <div className="grid gap-6 sm:grid-cols-2">
+              {/* 이동 지역과 출퇴근 시간을 반반으로, 제목 위치(위쪽)를 맞춘다 */}
+              <div className="grid items-start gap-6 sm:grid-cols-2">
                 <CommutePicker defaultValue={commuteText} tip={tip("commute_region_name")} />
                 {unitField("commute_minutes_max", "희망 출퇴근 시간 (편도)", "분", c?.commute_minutes_max, 10, 180)}
               </div>
