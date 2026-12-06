@@ -113,7 +113,7 @@ export default async function Stage4Layout({ children, params }: { children: Rea
               <>
                 {search?.stale?.length ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">오래된 데이터가 포함되어 있습니다: {search.stale.map((k) => DATASETS[k] ?? k).join(", ")}</p> : null}
                 {blindspots && <Blindspots planId={planId} value={blindspots} />}
-                <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} months={data.criteria.months} asOf={<AsOf bare asOf={asOf} names={DATASETS} />} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
+                <Stage4Views planId={planId} total={data.total} withinBudget={data.within_budget ?? null} priced={data.facts?.priced} months={data.criteria.months} asOf={<AsOf bare asOf={asOf} names={DATASETS} />} loadInvest={loadInvest} loadInvestRows={loadInvestRows}
                   list={<CandidateList planId={planId} candidates={data.candidates} total={data.total} loadMore={loadMore} />} />
                 {!!search?.notices?.filter((n) => NOTICES[n]).length && (
                   <ul className="list-disc space-y-1 pl-5 text-xs text-chb-muted">
