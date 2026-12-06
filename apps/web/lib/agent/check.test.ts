@@ -54,3 +54,10 @@ test("inputHash: 시각·id만 다르면 같고, 내용·날짜가 다르면 다
   expect(inputHash({ ...base, cond: { id: "x", price_max: 3 } })).not.toBe(h);
   expect(inputHash({ ...base, today: "2026-11-19" })).not.toBe(h);
 });
+
+// Regression: ISSUE-006 — AI 점검 브리핑에 툴 결과 영문 코드가 괄호로 섞여 보이던 문제("예산 초과(over_budget)")
+// Found by /qa on 2026-12-06
+test("parseCheckReply: 괄호 안 영문 코드는 지우고 우리말만 남긴다", () => {
+  const r = parseCheckReply('{"summary":"모든 단지가 예산 초과(over_budget)이고, 거래가 적은 점( few_trades )이 위험입니다. 용적률(FAR 250%)은 그대로.","questions":[]}');
+  expect(r.summary).toBe("모든 단지가 예산 초과이고, 거래가 적은 점이 위험입니다. 용적률(FAR 250%)은 그대로.");
+});
