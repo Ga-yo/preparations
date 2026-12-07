@@ -10,6 +10,7 @@ import { CheckCard, ChoiceCards, inputClass, labelClass, Section } from "../../_
 import { formatEokShort } from "../../_components/format";
 import { MoneyInput } from "../../_components/MoneyInput";
 import { StageForm } from "../../_components/StageForm";
+import { StageHeading } from "../../_components/StageHeading";
 import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
@@ -80,14 +81,9 @@ export default async function Stage1({
         <StageForm
           id={FORM_ID} submitLabel={resultLabel ? "다시 계산하기" : "예산 계산하기"} progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
           heading={
-            <header className="space-y-3">
-              {/* 상단 탭과 겹치지 않게 테두리·배경 없이 말로만 몇 번째 단계인지 알린다 */}
-              <p aria-hidden="true" className="text-sm font-bold text-chb-accent">첫 번째 단계 · 예산 산정</p>
-              <h1 className="mb-2 font-display text-[1.875rem] leading-[1.25] font-black tracking-tight text-chb-ink">
-                <span className="sr-only">1단계. </span>내 집 마련, <span className="text-chb-accent">예산</span>부터 시작해요.
-              </h1>
-              <p className="text-base text-chb-muted">구매 계획과 자금 상황을 바탕으로 나에게 맞는 예산을 가늠해 보세요.</p>
-            </header>
+            <StageHeading n={1} name="예산 산정" desc="구매 계획과 자금 상황을 바탕으로 나에게 맞는 예산을 가늠해 보세요.">
+              내 집 마련, <em>예산</em>부터 시작해요.
+            </StageHeading>
           }
           wide result={<BudgetCard result={budget} flat income={p?.annual_income} />} resultKey={p?.updated_at} resultLabel={resultLabel}
           next={{ href: `/plans/${planId}/stage/2`, label: "2단계" }}
