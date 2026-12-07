@@ -6,6 +6,7 @@ import type { DebateInput } from "@/lib/agent/debate/input";
 import type { DebateResult } from "@/lib/agent/debate/run-debate";
 import { PANEL } from "@/lib/agent/debate/panel";
 import { EXPERTS, type ExpertId } from "@/lib/calc/debate";
+import { AiLoader } from "../../../../_components/AiLoader";
 import { ASK_CHIPS, ERROR_COPY, LEGEND, remainingCopy, STEPS, WEIGHT_SOURCE } from "./copy";
 import { Dots, ExpertRow } from "./ExpertRow";
 import { applyEvent, readNdjson, type StreamLine } from "./stream";
@@ -79,7 +80,12 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
         <div className="space-y-4 lg:order-1">
           {error && <ErrorBox code={error} onResume={() => start(true)} running={running} />}
 
-          {!result ? (
+          {!result && running ? (
+            // 첫 의견이 올 때까지(길게는 수십 초) 시작 카드 대신 로더를 보여 준다
+            <div className="rounded-3xl border border-chb-line bg-white p-6">
+              <AiLoader size="lg" text="전문가 5명이 생각하고 있어요" hint="먼저 끝난 의견부터 보여 드려요. 30초쯤 걸려요." />
+            </div>
+          ) : !result ? (
             <div className="space-y-5 rounded-3xl border border-chb-line bg-white p-6">
               <h3 className="text-xl font-bold text-chb-ink">전문가별 발언권</h3>
               <p className="text-sm text-chb-muted">1~3단계에서 고른 구매 목적·중요도·정비사업 관심만큼 발언권을 줘요. 예산 전문가는 늘 보통 발언권이에요.</p>

@@ -57,7 +57,7 @@ function CompareButton({ n }: { n: number }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={n < 2 || pending} aria-busy={pending}
-      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-ink py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(20,32,26,0.55)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+      className="flex items-center gap-5 whitespace-nowrap rounded-full bg-chb-accent py-2.5 pr-2.5 pl-7 text-left text-white shadow-[0_18px_40px_-12px_rgba(46,125,91,0.6)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0">
       <span>
         <span className="block text-xs text-white/70">관심 단지 {n}개</span>
         <span className="block text-lg font-bold">{n < 2 ? "1개 더 고르면 비교할 수 있어요" : pending ? "5단계 여는 중…" : "5단계에서 비교하기"}</span>

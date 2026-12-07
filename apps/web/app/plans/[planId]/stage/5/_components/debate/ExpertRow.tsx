@@ -4,6 +4,7 @@ import type { DebateInput } from "@/lib/agent/debate/input";
 import type { ExpertResult, RebuttalResult } from "@/lib/agent/debate/run-debate";
 import { cleanSentence, METRICS, METRIC_KEYS, type ExpertId, type Label } from "@/lib/calc/debate";
 import { classifyQuadrant, type InvestPoint } from "@/lib/calc/quadrant";
+import { AiLoader } from "../../../../_components/AiLoader";
 import { COMPLEX_COLOR, InvestMap } from "../../../../_components/InvestMap";
 import { PANEL } from "@/lib/agent/debate/panel";
 import { LoanProductsButton, ProductPaymentLine } from "../LoanProducts";
@@ -102,7 +103,7 @@ export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onT
         </span>
         <span className="col-span-3 text-sm text-chb-ink sm:col-span-1">{outcome ? (outcome.failed ? "의견을 받지 못했어요" : cleanSentence(key)) : running ? "1순위를 고르고 있어요…" : ""}</span>
         <span className="col-start-3 row-start-1 text-xs whitespace-nowrap text-chb-muted sm:col-start-auto sm:row-start-auto">
-          {outcome ? <>✓ {ok} · ✗ {bad} <span aria-hidden="true">{open ? "▴" : "▾"}</span></> : running ? "생각 중" : ""}
+          {outcome ? <>✓ {ok} · ✗ {bad} <span aria-hidden="true">{open ? "▴" : "▾"}</span></> : running ? <AiLoader text="생각 중" /> : ""}
         </span>
       </button>
       {open && outcome && (
