@@ -11,6 +11,7 @@ import { byMonthly, type ProductPayment } from "../../_components/products";
 import { getBudgetForPlan } from "../1/actions";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { StageTabs } from "../../_components/StageTabs";
+import { StageHeading } from "../../_components/StageHeading";
 import { favoriteComplexIds } from "../4/actions";
 import { compareForPlan, debateUsedToday, parseIds, savedDebateForPlan } from "./actions";
 import { DebatePanel } from "./_components/debate/DebatePanel";
@@ -101,7 +102,7 @@ export default async function Stage5({
       <StageTabs planId={planId} current={5} />
       <main className="mx-auto w-full max-w-6xl space-y-8 px-6 py-10 text-[15px]">
         <section className="space-y-4" aria-label="관심 단지 비교">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">5단계. 비교하고 결정하기</h1>
+          <StageHeading n={5} name="비교·결정">마지막으로 <em>비교</em>하고 결정해요.</StageHeading>
           {favorites.length >= 2 && (
             <p className="-mt-2 text-base text-chb-muted">
               관심 단지 <b className="text-chb-ink">{favorites.length}곳</b>{compared ? <>{compared < favorites.length && <> 중 {compared}곳</>}을 나란히 비교해요</> : null}.<AsOf bare asOf={asOf} names={DATASETS} />

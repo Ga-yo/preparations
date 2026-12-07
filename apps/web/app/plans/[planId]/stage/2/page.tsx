@@ -8,6 +8,7 @@ import { AssistantPanel } from "../../_components/AssistantPanel";
 import { CheckCard, labelClass, ScaleChoice, Section, UnitInput } from "../../_components/Field";
 import { RegionPriceCard } from "../../_components/RegionPriceCard";
 import { StageForm } from "../../_components/StageForm";
+import { StageHeading } from "../../_components/StageHeading";
 import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
@@ -85,12 +86,16 @@ export default async function Stage2({
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm
           id={FORM_ID} submitLabel="저장하고 시세 보기" progress={<StageProgress formId={FORM_ID} stage={2} />} title="2단계. 희망하는 주거 환경" labels={LABELS} action={save}
+          heading={
+            <StageHeading n={2} name="지역·생활" desc="살고 싶은 지역과 생활 방식을 알려 주면, 예산과 비교한 지역 시세를 보여 드려요.">
+              <em>어디서</em>, 어떻게 살지 정해요.
+            </StageHeading>
+          }
           result={<RegionPriceCard result={prices} flat />} resultKey={c?.id} resultLabel={resultLabel}
           resultTitle="희망 지역 시세" resultCaption="지역 시세 보기"
           next={{ href: `/plans/${planId}/stage/3`, label: "3단계" }}
           pendingText="저장하고 지역 시세를 불러오는 중이에요…"
         >
-          <p className="-mt-4 text-base text-chb-muted">살고 싶은 지역과 생활 방식을 알려 주면, 예산과 비교한 지역 시세를 보여 드려요.</p>
           {/* 저장되면 새 condition_set으로 입력칸만 다시 마운트해 정규화된 지역명을 보여 준다(폼 상태·팝업은 유지) */}
           <div key={c?.id ?? "new"} className="space-y-8">
             <Section n={1} heading="희망 지역" desc="지도에서 최대 10곳까지 고를 수 있어요. 실거래가는 수도권만 제공해요.">
