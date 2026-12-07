@@ -81,9 +81,8 @@ export default async function Stage1({
           id={FORM_ID} submitLabel={resultLabel ? "다시 계산하기" : "예산 계산하기"} progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
           heading={
             <header className="space-y-3">
-              <p className="inline-flex items-center gap-2 rounded-full border border-chb-accent/30 bg-white/70 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-chb-ink">
-                <span aria-hidden="true" className="size-2 rounded-full bg-chb-accent" />STEP 01 / 05
-              </p>
+              {/* 상단 탭과 겹치지 않게 테두리·배경 없이 말로만 몇 번째 단계인지 알린다 */}
+              <p aria-hidden="true" className="text-sm font-bold text-chb-accent">첫 번째 단계 · 예산 산정</p>
               <h1 className="mb-2 font-display text-[1.875rem] leading-[1.25] font-black tracking-tight text-chb-ink">
                 <span className="sr-only">1단계. </span>내 집 마련, <span className="text-chb-accent">예산</span>부터 시작해요.
               </h1>
