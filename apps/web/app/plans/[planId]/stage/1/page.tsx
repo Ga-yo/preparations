@@ -84,7 +84,7 @@ export default async function Stage1({
               <p className="inline-flex items-center gap-2 rounded-full border border-chb-accent/30 bg-white/70 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-chb-ink">
                 <span aria-hidden="true" className="size-2 rounded-full bg-chb-accent" />STEP 01 / 05
               </p>
-              <h1 className="font-display text-[2.5rem] leading-[1.15] font-black tracking-tight text-chb-ink">
+              <h1 className="font-display text-[2.125rem] leading-[1.2] font-black tracking-tight text-chb-ink">
                 <span className="sr-only">1단계. </span>내 집 마련, <span className="text-chb-accent">예산</span>부터 시작해요.
               </h1>
               <p className="text-base text-chb-muted">구매 계획과 자금 상황을 바탕으로 나에게 맞는 예산을 가늠해 보세요.</p>
