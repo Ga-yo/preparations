@@ -126,7 +126,8 @@ export function StageForm({
     >
       <div className="min-w-0 space-y-6">
         {/* 진행 막대는 입력의 상태라 입력 쪽 위에 붙인다. 처음 입력할 때(계산 전)는 보이지 않는다 */}
-        {progress && panel && <div className="sticky top-[65px] z-10 -mx-1 rounded-2xl border border-chb-line bg-white/95 px-5 py-3 backdrop-blur">{progress}</div>}
+        {/* key: 첫 저장 중에는 fieldset이 disabled라 FormData가 비어 0으로 읽힌다. 풀릴 때 다시 마운트해 다시 센다 */}
+        {progress && panel && <div key={String(waiting)} className="sticky top-[65px] z-10 -mx-1 rounded-2xl border border-chb-line bg-white/95 px-5 py-3 backdrop-blur">{progress}</div>}
         {back}
         <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">{title}</h1>
         {invalid.length > 0 && (

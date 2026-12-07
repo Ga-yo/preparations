@@ -14,7 +14,7 @@ const stat = (sigungu_code: string, median_price: number, deal_count = 10) => ({
   sigungu_code, sigungu_name: `이름${sigungu_code}`, median_price, deal_count, latest_deal_date: "2026-10-30",
 });
 
-function mk(o: { rows?: ReturnType<typeof stat>[]; withProfile?: boolean; saved?: string[]; savedArea?: [number, number]; txAsOf?: string } = {}) {
+function mk(o: { rows?: ReturnType<typeof stat>[]; empty?: string[]; withProfile?: boolean; saved?: string[]; savedArea?: [number, number]; txAsOf?: string } = {}) {
   const calls: Record<string, unknown>[] = [];
   const ctx: ToolContext = {
     planId: "p1", today: "2026-11-04",
@@ -34,6 +34,7 @@ function mk(o: { rows?: ReturnType<typeof stat>[]; withProfile?: boolean; saved?
       {
         region_price_stats: (args) => {
           calls.push(args);
+          if (o.empty?.includes(String(args.sigungu_prefix))) return [];
           return o.rows ?? [stat(String(args.sigungu_prefix).padEnd(5, "0"), 500_000_000)];
         },
       },
@@ -125,4 +126,13 @@ test("인자와 저장값을 합친 범위가 뒤집히면 area_range_invalid", 
   const { ctx, calls } = mk({ savedArea: [59, 85] });
   expect((await getRegionPrices.run({ region_name: "강남구", area_min: 100 }, ctx)).data).toEqual({ error: "area_range_invalid" });
   expect(calls).toEqual([]);
+});
+
+// Regression: ISSUE-008 — 고른 시군구 중 희망 면적 거래가 없는 곳이 결과에서 말없이 빠지고 '고른 지역 모두 예산 초과'로 보이던 문제
+// Found by /qa on 2026-12-06
+test("저장된 지역 중 거래가 없는 시군구는 no_trade_regions에 이름으로 담는다", async () => {
+  const { ctx } = mk({ saved: ["1168000000", "1114000000"], empty: ["11140"] });
+  const d = (await getRegionPrices.run({}, ctx)).data as { regions: Row[]; no_trade_regions?: string[] };
+  expect(d.regions.map((x) => x.sigungu_code)).toEqual(["11680"]);
+  expect(d.no_trade_regions).toEqual(["서울특별시 중구"]);
 });

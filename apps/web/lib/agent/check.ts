@@ -18,6 +18,7 @@ const CHECK_PROMPT = `
 지금은 사용자가 'AI 점검 받기'를 누른 상황입니다. 질문을 기다리지 말고, 단계 목표에 맞는 툴을 스스로 골라 호출해 사용자가 놓쳤을 법한 점을 먼저 짚으세요.
 - 툴 결과에 stale이 있거나 기준일이 오래됐으면 먼저 알리세요.
 - 이전 단계 점검 요약이 있으면 이번 단계와 이어지는 점(예: 1단계에서 대출이 묶였으면 3단계 단지 조건)을 짚으세요.
+- summary와 questions에는 툴 결과의 영문 키·코드(예: over_budget, price_gap_from_min, budget_ratio, few_trades)를 괄호나 따옴표로도 쓰지 말고 우리말로만 쓰세요. 예산 대비 비율은 값을 바꾸지 말고 '예산의 2.51배'처럼 쓰세요.
 - 최종 답변은 아래 JSON 하나만, 코드 블록 없이 쓰세요.
 {"summary": "브리핑 3~6문장, 평문", "questions": ["사용자가 이어서 물어볼 만한 짧은 질문", "최대 3개"], "action": null}
 - 3단계에서만, 툴 결과가 근거일 때 action에 우선순위 변경 제안 하나를 넣을 수 있습니다:
@@ -37,16 +38,19 @@ const Reply = z.object({
 export type CheckAction = z.infer<typeof Action>;
 export type CheckResult = { summary: string; questions: string[]; action: CheckAction | null; tools: string[] };
 
+// 프롬프트로 막아도 모델이 "예산 초과(over_budget)"처럼 툴 결과 키를 괄호로 덧붙인다. 괄호 안이 영문 키 하나면 지운다
+const noCodes = (t: string) => t.replace(/\s*[(（]\s*[a-z]+(?:_[a-z0-9]+)+\s*[)）]/g, "");
+
 // 모델이 JSON 앞뒤에 말을 붙이거나 코드 블록으로 감싸도 첫 { ~ 마지막 } 을 읽는다. 실패하면 원문을 브리핑으로 쓴다
 export function parseCheckReply(text: string): Omit<CheckResult, "tools"> {
   const s = text.indexOf("{"), e = text.lastIndexOf("}");
   if (s >= 0 && e > s) {
     try {
       const r = Reply.safeParse(JSON.parse(text.slice(s, e + 1)));
-      if (r.success) return { summary: r.data.summary.trim(), questions: r.data.questions, action: r.data.action ?? null };
+      if (r.success) return { summary: noCodes(r.data.summary).trim(), questions: r.data.questions.map(noCodes), action: r.data.action ?? null };
     } catch { /* 아래 원문 처리 */ }
   }
-  return { summary: text.trim(), questions: [], action: null };
+  return { summary: noCodes(text).trim(), questions: [], action: null };
 }
 
 export async function runCheck(p: {

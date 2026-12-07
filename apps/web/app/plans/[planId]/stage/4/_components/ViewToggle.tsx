@@ -33,8 +33,9 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
   return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("invest", "투자지표로 보기")}{btn("list", "리스트로 보기")}</div>;
 }
 
-export function Stage4Views({ planId, total, withinBudget = null, months, list, asOf, loadInvest, loadInvestRows }: {
+export function Stage4Views({ planId, total, withinBudget = null, priced = total, months, list, asOf, loadInvest, loadInvestRows }: {
   planId: string; total: number; withinBudget?: number | null; months: number; list: ReactNode; asOf?: ReactNode;
+  priced?: number; // 시세와 예산을 둘 다 아는 후보 수. 희망 면적 거래가 없는 후보는 예산과 비교할 수 없다
   loadInvest: (favoriteIds: number[]) => Promise<InvestMap | null>; loadInvestRows: (offset: number) => Promise<RankedComplex[]>;
 }) {
   // 서버 렌더는 list, 브라우저에서는 기억한 보기
@@ -62,11 +63,11 @@ export function Stage4Views({ planId, total, withinBudget = null, months, list, 
           : <>필수 조건을 통과한 {n}이에요. 투자지표로 보면 용적률과 연식으로 나눠, 재건축 여유가 큰 순서로 보여 드려요.</>}
       </p>
       {/* 목록 칩만으로는 후보 전체가 예산 밖인지 알 수 없다 */}
-      {withinBudget === 0 ? (
+      {withinBudget === 0 && priced > 0 ? (
         <p className="-mt-2 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
-          후보 {total.toLocaleString("ko-KR")}곳 모두 중위가가 내 예산(지역별 대출 규제 반영)을 넘어요. <Link href={`/plans/${planId}/stage/2`} className="font-semibold underline">2단계</Link>에서 면적을 줄이거나 다른 지역을 더해 보세요.
+          {priced < total ? <>시세를 아는 후보 {priced.toLocaleString("ko-KR")}곳(전체 {total.toLocaleString("ko-KR")}곳)</> : <>후보 {total.toLocaleString("ko-KR")}곳</>} 모두 중위가가 내 예산(지역별 대출 규제 반영)을 넘어요. <Link href={`/plans/${planId}/stage/2`} className="font-semibold underline">2단계</Link>에서 면적을 줄이거나 다른 지역을 더해 보세요.
         </p>
-      ) : withinBudget !== null && (
+      ) : withinBudget !== null && withinBudget > 0 && (
         <p className="-mt-2 text-sm text-chb-muted">그중 중위가가 예산 안인 단지는 <b className="text-chb-ink">{withinBudget.toLocaleString("ko-KR")}곳</b>이에요.</p>
       )}
       {/* 목록이 무한 스크롤이라 아래에 두면 닿지 않는다 */}

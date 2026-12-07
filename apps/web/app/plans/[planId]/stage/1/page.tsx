@@ -110,12 +110,13 @@ export default async function Stage1({
             {/* 갈아타기는 집이 있을 때만 의미가 있다 */}
             <IfOwnsHome formId={FORM_ID} initial={(p?.owned_house_count ?? 0) > 0}>{checkbox("selling_existing_home", "신규 매수 시 처분 예정입니다(갈아타기)", p?.selling_existing_home)}</IfOwnsHome>
             {checkbox("income_is_combined", "연 소득은 부부 합산 소득입니다", p?.income_is_combined)}
-            {/* 체크할 때만 부채 입력칸을 보여 준다. 체크 안 하면 서버가 0으로 저장한다 */}
+            {/* 체크할 때만 부채 입력칸을 보여 준다. 체크 안 하면 서버가 0으로 저장한다.
+                그 0을 다시 채워 두면 체크 후 상환액을 안 넣어도 필수 검사를 통과하므로, 부채가 없으면 빈칸으로 둔다 */}
             <div className="group/debt">
               {checkbox("has_debt", "기존 대출·부채가 있습니다", hasDebt)}
               <div className="hidden gap-6 pt-4 group-has-[input[type=checkbox]:checked]/debt:grid sm:grid-cols-2">
-                {money("existing_debt", "기존 대출·부채 총액", p?.existing_debt)}
-                {money("existing_debt_annual_payment", "기존 대출 연간 원리금 상환액", p?.existing_debt_annual_payment)}
+                {money("existing_debt", "기존 대출·부채 총액", hasDebt ? p?.existing_debt : null)}
+                {money("existing_debt_annual_payment", "기존 대출 연간 원리금 상환액", hasDebt ? p?.existing_debt_annual_payment : null)}
               </div>
             </div>
             </div>

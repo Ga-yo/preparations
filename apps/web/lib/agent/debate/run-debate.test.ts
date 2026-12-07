@@ -100,3 +100,13 @@ describe("runDebate", () => {
     expect(r.tally?.scores).toEqual({ A: 7, B: 3, C: 6 });
   });
 });
+
+// Regression: ISSUE-007 — 요약 재료가 '1위의 아쉬운 점'이라고만 적어, AI가 '예산을 빼고 본 1위'(다른 단지)의 약점으로 썼던 문제
+// Found by /qa on 2026-12-06
+it("요약 재료의 아쉬운 점에는 1위 단지 라벨이 붙는다", async () => {
+  const f = fake();
+  await runDebate({ client: f.client, input: INPUT, onEvent: () => {} });
+  const facts = f.calls.find((c) => c.kind === "summary")!.messages.at(-1)!.content;
+  expect(facts).toContain("1위 A의 아쉬운 점:");
+  expect(facts).not.toContain("1위의 아쉬운 점");
+});

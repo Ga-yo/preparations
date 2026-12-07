@@ -6,7 +6,7 @@ type Row = {
   sigungu_code: string; name: string; median_price: number; deal_count: number;
   latest_deal_date: string; low_sample: boolean; affordable?: boolean; max_budget?: number;
 };
-type Data = { regions: Row[]; criteria: { months: number; area_min: number | null; area_max: number | null } } | { error: string };
+type Data = { regions: Row[]; no_trade_regions?: string[]; criteria: { months: number; area_min: number | null; area_max: number | null } } | { error: string };
 
 const ERRORS: Record<string, string> = {
   region_required: "희망 지역을 저장하면 지역별 시세가 표시됩니다.",
@@ -54,7 +54,10 @@ export function RegionPriceCard({ result, flat = false }: { result: ToolResult; 
               </li>
             ))}
           </ul>
-          {data.regions.length > 0 && data.regions.every((r) => r.affordable === false) && (
+          {!!data.no_trade_regions?.length && (
+            <p className="text-chb-muted">최근 {data.criteria.months}개월 희망 면적 거래가 없어 시세를 보여 드리지 못한 지역: {data.no_trade_regions.join(", ")}</p>
+          )}
+          {data.regions.length > 0 && !data.no_trade_regions?.length && data.regions.every((r) => r.affordable === false) && (
             <p className="rounded-xl bg-amber-50 p-3 text-amber-900">
               고른 지역 모두 중위가가 예산을 넘어요. 희망 면적을 줄이거나 시세가 낮은 지역을 더해 보세요.
             </p>
