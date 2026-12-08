@@ -14,12 +14,11 @@ import { StageHeading } from "../../_components/StageHeading";
 import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
-import { CheckReveal } from "./_components/CheckReveal";
 import { checkConditionsForPlan, parsePrefill, PRIORITY_KEYS, saveStage3Conditions } from "./actions";
 
 const LABELS: Record<string, string> = {
   housing_types: "주택 유형", rooms_min: "방 개수(1~10)", baths_min: "욕실 개수(1~5)",
-  approval_year_min: "연식", household_count_min: "세대수", parking_per_household_min: "세대당 주차(0~5대)",
+  approval_year_min: "연식", household_count_min: "세대수", parking_per_household_min: "세대당 주차(0.5~2대)",
   station_distance_max_m: "지하철역까지 직선거리(0~2,000m, 100m 단위)", elementary_distance_max_m: "초등학교까지 직선거리(0~2,000m, 100m 단위)", floor_area_ratio_max: "용적률",
   ...Object.fromEntries(PRIORITY_KEYS.map((k) => [`priority.${k}`, `${CONDITION_LABELS[k]} 우선순위`])),
   plan: "계획(접근 권한 없음 또는 존재하지 않음)",
@@ -112,13 +111,10 @@ export default async function Stage3({
                 tip={tip("approval_year_min")} ticks={[5, 10, 20, 30, 40].map((at) => ({ at, text: `${at}년` }))} />
               <RangeOrAny name="household_count_min" label="세대수" unit="세대 이상" min={100} max={1000} step={100} atLeast value={c?.household_count_min ?? null}
                 tip={tip("household_count_min")} ticks={[100, 300, 500, 700, 1000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}` }))} />
-              {/* 주차(2단계에서 옮김, 2026-12-08): 체크하면 대수 칸이 나타난다 */}
-              <CheckReveal name="parking_required" text="주차 공간이 필요합니다" defaultChecked={!!c?.parking_required || c?.parking_per_household_min != null}>
-                <div className="sm:w-1/2">
-                  {unitField("parking_per_household_min", "세대당 주차 대수", "대 이상", c?.parking_per_household_min, 0, 5, 0.1)}
-                  <p className="mt-2 text-sm text-chb-muted">비워 두면 세대당 1대 이상인 단지를 먼저 보여 드려요(선호). 숫자를 넣으면 꼭 맞아야 하는 필수 조건이 돼요.</p>
-                </div>
-              </CheckReveal>
+              {/* 주차(2단계에서 옮김, 2026-12-08). 세대당 주차는 0.5·1.2대처럼 소수라 0.1 단위. 예전에 2단계에서 '필요'만 고른 행은 1대로 보여 준다 */}
+              <RangeOrAny name="parking_per_household_min" label="세대당 주차" unit="대 이상" min={0.5} max={2} step={0.1} atLeast
+                value={c?.parking_per_household_min ?? (c?.parking_required ? 1 : null)}
+                ticks={[0.5, 1, 1.5, 2].map((at) => ({ at, text: `${at.toFixed(1)}대` }))} />
             </Section>
             <Section n={3} heading="주택 가치 조건" desc="재건축·재개발 가능성을 볼 때 참고하는 지표예요. 용적률을 정하면 꼭 맞아야 하는 필수 조건으로 후보를 걸러요.">
               <RangeOrAny name="floor_area_ratio_max" label="용적률" unit="% 이하" min={0} max={800} step={100} anyAtMax value={c?.floor_area_ratio_max ?? null} tip={tip("floor_area_ratio_max")}
