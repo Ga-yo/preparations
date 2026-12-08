@@ -6,7 +6,7 @@ describe("stage3Schema", () => {
     expect(stage3Schema.parse({ housing_types: [] })).toEqual({
       housing_types: [], price_min: null, price_max: null,
       rooms_min: null, baths_min: null, floor_pref: null, direction_pref: null,
-      approval_year_min: null, household_count_min: null, parking_per_household_min: null,
+      approval_year_min: null, household_count_min: null, parking_required: false, parking_per_household_min: null,
       floor_area_ratio_max: null, station_distance_max_m: null, elementary_distance_max_m: null,
       redevelopment_interest: false, priorities: {},
     });
@@ -33,8 +33,23 @@ describe("stage3Schema", () => {
     expect(stage3Schema.safeParse({ station_distance_max_m: "500", "priority.station_distance_max": "always" }).success).toBe(false);
   });
   test("숫자 범위: 세대당 주차 소수, 준공 1949 거부", () => {
-    expect(stage3Schema.parse({ parking_per_household_min: "1.2" }).parking_per_household_min).toBe(1.2);
+    expect(stage3Schema.parse({ parking_required: "on", parking_per_household_min: "1.2" }).parking_per_household_min).toBe(1.2);
     expect(stage3Schema.safeParse({ approval_year_min: "1949" }).success).toBe(false);
+  });
+});
+
+describe("주차 조건(2단계에서 옮김)", () => {
+  test("체크를 끄면 칸에 숫자가 남아 있어도 대수는 null", () => {
+    const v = stage3Schema.parse({ parking_per_household_min: "1.5" });
+    expect([v.parking_required, v.parking_per_household_min]).toEqual([false, null]);
+  });
+  test("체크만 하고 대수를 비우면 필요 여부만 저장(필터는 preferences의 1대 이상 선호)", () => {
+    const v = stage3Schema.parse({ parking_required: "on", parking_per_household_min: "" });
+    expect([v.parking_required, v.parking_per_household_min]).toEqual([true, null]);
+  });
+  test("3단계 저장은 주차 값을 덮어쓴다", () => {
+    const row = stage3Row({ id: "x", created_at: "t", parking_required: true, parking_per_household_min: 1.2 }, stage3Schema.parse({}), "p", "u");
+    expect([row.parking_required, row.parking_per_household_min]).toEqual([false, null]);
   });
 });
 

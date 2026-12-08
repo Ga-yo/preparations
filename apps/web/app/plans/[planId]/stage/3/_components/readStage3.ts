@@ -26,6 +26,12 @@ export function readStage3(f: FormData, areaText: string | null): Stage3Snapshot
     const priority = (COMPLEX_KEYS as string[]).includes(k.key) ? "must" : String(f.get(`priority.${k.key}`) ?? "prefer");
     if (k.key === "area") { if (areaText) conds.push({ text: areaText, priority }); continue; }
     const v = num(f.get(k.field ?? k.key));
+    if (k.key === "parking_per_household_min") {
+      // 주차는 체크했을 때만. 대수를 비우면 저장 후 "1대 이상 선호"로 따진다(lib/calc/preferences)
+      if (!f.has("parking_required")) continue;
+      conds.push(v === null ? { text: k.text(1), priority: "prefer" } : { text: k.text(v), priority });
+      continue;
+    }
     if (v !== null) conds.push({ text: k.text(v), priority });
   }
   const rooms = num(f.get("rooms_min")), baths = num(f.get("baths_min"));

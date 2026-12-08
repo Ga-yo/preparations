@@ -20,7 +20,7 @@ describe("stage2Schema", () => {
   test("빈 폼은 전부 null/false/[]", () => {
     expect(stage2Schema.parse({ sigungu_codes: [] })).toEqual({
       sigungu_codes: [], dong_names: [], commute_region_name: null, commute_minutes_max: null,
-      uses_transit: false, parking_required: false, school_importance: null, infra_importance: null,
+      uses_transit: false, school_importance: null, infra_importance: null,
       household_size: null, area_min: null, area_max: null,
     });
   });

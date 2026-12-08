@@ -34,6 +34,7 @@ export const stage3Schema = z
     baths_min: num(1, 5),
     approval_year_min: num(1950, 2030),
     household_count_min: num(1, 10000),
+    parking_required: check,
     parking_per_household_min: num(0, 5, false),
     floor_area_ratio_max: num(0, 2000, false),
     station_distance_max_m: dist,
@@ -53,6 +54,8 @@ export const stage3Schema = z
       if (val && isSet) priorities[key] = String(val); // 값이 없는 조건의 우선순위는 의미가 없다
     }
     // 지운 입력(2026-12-02): stage3Row가 예전 행의 값을 복사하지 않게 null로 덮는다(DB 칸은 남아 있다)
+    // 주차 체크를 끄면 칸에 남은 대수는 버린다(숨겨진 칸 값이 필터가 되지 않게)
+    if (!v.parking_required) out.parking_per_household_min = null;
     return { ...(out as Omit<typeof v, `priority.${string}`>), price_min: null, price_max: null, floor_pref: null, direction_pref: null, priorities };
   });
 export type Stage3Values = z.output<typeof stage3Schema>;
