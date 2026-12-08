@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -121,17 +120,12 @@ export default async function Report({ params }: { params: Promise<{ planId: str
               <TipCards tips={p.checklist} />
             </Section>
 
-            <Section n={5} heading="AI 해설" desc="5단계 AI 점검 결과예요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
-              {latest?.narrative ? (
+            {/* 예전에 받은 5단계 AI 점검이 있을 때만(점검 버튼은 2026-12-08 삭제) */}
+            {latest?.narrative && (
+              <Section n={5} heading="AI 해설" desc="5단계 AI 점검 결과예요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
                 <p className="whitespace-pre-line rounded-2xl bg-chb-soft2 p-5 text-sm leading-relaxed text-chb-ink">{aiText(latest.narrative)}</p>
-              ) : (
-                <p className="text-chb-muted">
-                  리포트를 만들 때의 입력으로 받은 5단계 AI 점검이 없습니다.{" "}
-                  <Link href={`/plans/${planId}/stage/5`} className="font-semibold text-chb-accent hover:underline print:hidden">5단계에서 AI 점검 받기</Link>
-                  <span className="print:hidden"> 후 리포트를 다시 만들면 여기에 담깁니다.</span>
-                </p>
-              )}
-            </Section>
+              </Section>
+            )}
 
             <footer className="space-y-1 text-xs text-chb-muted">
               {p.notices.filter((n) => REPORT_NOTICES[n]).map((n) => <p key={n}>{REPORT_NOTICES[n]}</p>)}

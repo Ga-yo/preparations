@@ -63,9 +63,9 @@ export function StageForm({
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const check = () => setDirty(snapshot.current !== null && serialize(new FormData(form)) !== snapshot.current);
+    const check = () => setDirty(snapshot.current !== null && serialize(formValues(form)) !== snapshot.current);
     const later = () => setTimeout(check, 0);
-    const t = setTimeout(() => { snapshot.current ??= serialize(new FormData(form)); check(); }, 0);
+    const t = setTimeout(() => { snapshot.current ??= serialize(formValues(form)); check(); }, 0);
     const events = ["input", "change", "click"] as const;
     events.forEach((e) => form.addEventListener(e, later));
     return () => { clearTimeout(t); events.forEach((e) => form.removeEventListener(e, later)); };
@@ -127,8 +127,7 @@ export function StageForm({
     >
       <div className="min-w-0 space-y-6">
         {/* 진행 막대는 입력의 상태라 입력 쪽 위에 붙인다. 처음 입력할 때(계산 전)는 보이지 않는다 */}
-        {/* key: 첫 저장 중에는 fieldset이 disabled라 FormData가 비어 0으로 읽힌다. 풀릴 때 다시 마운트해 다시 센다 */}
-        {progress && panel && <div key={String(waiting)} className="sticky top-[65px] z-10 -mx-1 rounded-2xl border border-chb-line bg-white/95 px-5 py-3 backdrop-blur">{progress}</div>}
+        {progress && panel && <div className="sticky top-[65px] z-10 -mx-1 rounded-2xl border border-chb-line bg-white/95 px-5 py-3 backdrop-blur">{progress}</div>}
         {back}
         {heading ?? <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">{title}</h1>}
         {invalid.length > 0 && (
@@ -234,6 +233,14 @@ export function StageForm({
 }
 
 // 결과 패널 머리·계산 버튼 옆의 AI 상담 버튼. 창은 ChatPanel이 연다
+
+// 저장하는 동안은 fieldset이 disabled라 new FormData(form)이 비어 나온다(진행 0/4, '입력이 바뀌었어요' 오표시).
+// 복제본은 지금 입력값을 그대로 가져가므로, 복제본의 disabled를 풀고 읽는다
+export function formValues(form: HTMLFormElement): FormData {
+  const copy = form.cloneNode(true) as HTMLFormElement;
+  copy.querySelectorAll("fieldset[disabled]").forEach((f) => f.removeAttribute("disabled"));
+  return new FormData(copy);
+}
 
 const serialize = (f: FormData) => JSON.stringify([...f.entries()].map(([k, v]) => [k, String(v)]));
 
