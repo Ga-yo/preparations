@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { claimChip, formatMetric, isBest } from "./copy";
+import { askChips, claimChip, formatMetric, isBest } from "./copy";
 
 it("formatMetric: 지표마다 사람이 읽는 값", () => {
   expect(formatMetric("nearest_station_m", 350)).toBe("350m");
@@ -35,4 +35,11 @@ it("isBest: 값이 모두 같으면 아무도 가장 유리가 아니다", () =>
   expect(isBest(v, ["A", "B"], "station_lines", "A")).toBe(false);
   expect(isBest(v, ["A", "B"], "total_needed", "A")).toBe(true);
   expect(isBest(v, ["A", "B"], "total_needed", "B")).toBe(false);
+});
+
+it("askChips: 1위·예산 전문가 선택·비교 단지 이름을 질문에 넣는다", () => {
+  const q = askChips(["마곡엠밸리4단지", "마곡중앙하이츠"], "마곡엠밸리4단지", "마곡중앙하이츠");
+  expect(q[0]).toBe("마곡엠밸리4단지의 아쉬운 점을 더 알려 주세요 (비교 단지: 마곡엠밸리4단지, 마곡중앙하이츠)");
+  expect(q[1]).toContain("왜 마곡중앙하이츠을(를) 골랐나요?");
+  expect(askChips(["가"], "가", null)[1]).toContain("예산 기준으로는");
 });

@@ -33,7 +33,8 @@ export function StageProgress({ formId, stage, areaText = null }: { formId: stri
     const update = () => {
       if (stage === 3) {
         const s = readStage3(formValues(form), areaText);
-        setP({ filled: s.conds.length, total: STAGE3_TOTAL, must: s.conds.filter((c) => c.priority === "must").length });
+        // 면적은 2단계 값이라 여기서 채울 수 없다: 2단계에 없으면 전체에서 뺀다(그대로 두면 다 넣어도 막대가 안 찬다)
+        setP({ filled: s.conds.length, total: STAGE3_TOTAL - (areaText ? 0 : 1), must: s.conds.filter((c) => c.priority === "must").length });
       } else setP((stage === 1 ? stage1 : stage2)(formValues(form)));
     };
     // 첫 값은 폼 기본값에서 읽는다(외부 DOM 읽기라 렌더 중에 할 수 없어 다음 틱에 반영)
@@ -44,7 +45,7 @@ export function StageProgress({ formId, stage, areaText = null }: { formId: stri
   }, [formId, stage, areaText]);
 
   const filled = p?.filled ?? 0, total = p?.total ?? (stage === 1 ? 4 : stage === 2 ? 7 : STAGE3_TOTAL);
-  const label = stage === 3 ? `조건 ${filled}개 입력${p?.must ? ` · 필수 ${p.must}개` : ""}` : `입력 진행 ${filled}/${total}`;
+  const label = stage === 3 ? `조건 ${filled}/${total}개 입력${p?.must ? ` · 필수 ${p.must}개` : ""}` : `입력 진행 ${filled}/${total}`;
   return (
     <div>
       <p className="flex items-baseline justify-between gap-2 text-sm">

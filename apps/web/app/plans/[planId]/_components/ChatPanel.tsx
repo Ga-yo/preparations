@@ -14,6 +14,8 @@ export function ChatPanel({ planId, initial }: {
   const suggestions = initial.suggestions;
   // 화면 구석에 떠 있는 상담 창. 닫아도 숨기기만 해서 대화가 남는다
   const [open, setOpen] = useState(false);
+  // 5단계 토론에서 물으면 그 비교 단지를 함께 보낸다(AI 상담이 다른 관심 단지를 비교하지 않게)
+  const [complexIds, setComplexIds] = useState<number[] | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -34,7 +36,10 @@ export function ChatPanel({ planId, initial }: {
 
   // 5단계 토론의 "더 궁금한 점" 칩이 질문을 넘긴다: 상담 창을 열고 입력란에 채운다(보내기는 사용자가 누른다)
   useEffect(() => {
-    const ask = (e: Event) => { setMessage((e as CustomEvent<string>).detail); setOpen(true); };
+    const ask = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string; complexIds: number[] }>).detail;
+      setMessage(d.text); setComplexIds(d.complexIds); setOpen(true);
+    };
     // 결과 패널 머리의 AI 상담 버튼(StageForm)은 창만 연다
     const openChat = () => setOpen(true);
     window.addEventListener("chb:ask", ask);
@@ -57,7 +62,7 @@ export function ChatPanel({ planId, initial }: {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ plan_id: planId, message: q }),
+        body: JSON.stringify({ plan_id: planId, message: q, ...(complexIds && complexIds.length >= 2 && { complex_ids: complexIds.slice(0, 4) }) }),
       });
       if (res.ok) a = ((await res.json()) as { reply: string }).reply;
       else if (res.status === 429) a = "오늘 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.";

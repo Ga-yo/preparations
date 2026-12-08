@@ -70,13 +70,23 @@ export function rankSlice(values: DebateValues, labels: Label[], metric: MetricK
   return { rank, gap: scale > 0 && (max - min) / scale >= 0.2 ? "큰 차이" : "작은 차이" };
 }
 
-export const BANNED = ["학군", "호재", "전망", "오를", "상승할", "떨어질", "수익률", "투자 수익"];
+// 숫자는 코드만 만든다(원칙 1): AI가 지어낸 값(350m, 5억, 세 곳)이 든 문장은 버린다.
+// 값이 아닌 숫자는 먼저 지우고 본다: 단지 이름(○○4단지), 노선 이름(7호선), 순위(1순위·1위), 비교 단지 수("두 곳 중")
+const NOT_VALUES = [/\d+\s*단지/g, /\d+\s*호선/g, /[1-4]\s*(?:순위|위)/g, /(?:^|\s)(?:두|세|네)\s*(?:곳|단지)\s*중/g];
 const DIGIT = /[0-9０-９]/;
 const KOREAN_NUMBER = /(?:[일이삼사오육칠팔구십백천만억]+)\s*(?:원|명|곳|분|년|퍼센트|미터|평|층|세대|개|노선|정거장)/;
 // 고유어 수("세 곳", "두 노선"). 앞에 띄어쓰기를 요구해 "세대당"·"한눈에" 같은 낱말은 거르지 않는다
 const NATIVE_NUMBER = /(?:^|\s)(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:곳|개|명|노선|정거장|분|층|번|가지)/;
-export const hasNumber = (text: string): boolean => DIGIT.test(text) || KOREAN_NUMBER.test(text) || NATIVE_NUMBER.test(text);
-const hasBanned = (text: string) => BANNED.some((w) => text.includes(w));
+export const hasNumber = (text: string): boolean => {
+  const t = NOT_VALUES.reduce((s, re) => s.replace(re, " "), text);
+  return DIGIT.test(t) || KOREAN_NUMBER.test(t) || NATIVE_NUMBER.test(t);
+};
+// 데이터에 없는 것(학군 수준, 개발 호재, 앞으로의 시세·조망)을 말하는 문장은 버린다.
+// BANNED는 늘 버린다. SOFT는 "학군 정보는 없지만", "오를지는 알 수 없어요"처럼 모른다고 밝히는 문장이면 둔다
+export const BANNED = ["호재", "수익률", "투자 수익"];
+const SOFT = ["학군", "전망", "오를", "상승할", "떨어질"];
+const SAYS_UNKNOWN = /(?:정보|자료|데이터)[은는이가]?\s*없|알\s*수\s*없|모르|모릅/;
+const hasBanned = (text: string) => BANNED.some((w) => text.includes(w)) || (SOFT.some((w) => text.includes(w)) && !SAYS_UNKNOWN.test(text));
 export const cleanSentence = (text: string): string => (hasNumber(text) || hasBanned(text) ? "" : text);
 
 export interface Claim { complex: string; metric: string; direction: string; says: string }

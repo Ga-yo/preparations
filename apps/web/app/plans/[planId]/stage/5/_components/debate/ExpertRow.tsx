@@ -74,7 +74,8 @@ function Thread({ expert, rebuttal, experts, input }: { expert: ExpertId; rebutt
       </div>
       <div className="ml-auto max-w-[80%] space-y-1 text-right">
         <p className="text-xs text-chb-muted">{PANEL[expert].name} 전문가</p>
-        <p className="rounded-2xl rounded-tr-sm bg-chb-accent px-4 py-3 text-left text-sm text-white">{cleanSentence(rebuttal.says) || "(숫자나 금지어가 있어 문장을 지웠어요)"}</p>
+        {/* AI 문장에 숫자·금지어가 있으면 지운다(숫자는 코드만). 그때는 말풍선 없이 코드가 만든 칩만 보인다 */}
+        {cleanSentence(rebuttal.says) && <p className="rounded-2xl rounded-tr-sm bg-chb-accent px-4 py-3 text-left text-sm text-white">{cleanSentence(rebuttal.says)}</p>}
         <Chip text={claimChip(rebuttal, input.values, input.labels)} />
       </div>
     </div>
@@ -124,7 +125,7 @@ export function ExpertRow({ expert, input, outcome, experts, rebuttal, open, onT
                   {outcome.claims.map((c, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm">
                       {input.labels.includes(c.complex as Label) ? <Badge label={c.complex as Label} /> : <span className="w-5" />}
-                      <span className="flex-1 text-chb-ink">{cleanSentence(c.says) || "(숫자나 금지어가 있어 문장을 지웠어요)"}</span>
+                      <span className="flex-1 text-chb-ink">{cleanSentence(c.says)}</span>
                       <Chip text={claimChip(c, input.values, input.labels)} />
                     </li>
                   ))}

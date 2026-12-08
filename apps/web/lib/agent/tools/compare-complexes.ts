@@ -16,7 +16,7 @@ export const compareComplexesTool = defineTool({
   async run(args, ctx: ToolContext): Promise<ToolResult> {
     const l = await loadConditionContext(ctx);
     if ("error" in l) return { data: { error: l.error }, as_of: {} };
-    return compareWith(l, args.complex_ids ?? await favoriteIds(ctx), ctx);
+    return compareWith(l, args.complex_ids ?? ctx.complexIds ?? await favoriteIds(ctx), ctx);
   },
 });
 
