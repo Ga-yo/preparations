@@ -149,8 +149,8 @@ export function StageForm({
       </div>
       {panel && (
         <aside id={`${id}-result`} aria-label={resultTitle} data-asof-host=""
-          className={`hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex ${waiting ? "" : "lg:h-[calc(100dvh-105px-1.5rem)]"}`}>
-          {/* 계산하는 동안은 안내 한 줄만 있으니 화면 높이를 채우지 않는다 */}
+          className={`hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex lg:max-h-[calc(100dvh-105px-1.5rem)]`}>
+          {/* 높이는 내용만큼, 화면보다 길면 화면 높이에서 멈추고 가운데만 스크롤 */}
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-chb-line px-6 pt-4 pb-3">
             <div className="min-w-0">
               <h2 className="font-display text-lg font-bold tracking-tight">{resultTitle}</h2>
