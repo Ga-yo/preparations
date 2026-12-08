@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { formValues } from "./StageForm";
 import { readStage3, STAGE3_KEYS } from "../stage/3/_components/readStage3";
 
 type Progress = { filled: number; total: number };
@@ -31,9 +32,9 @@ export function StageProgress({ formId, stage, areaText = null }: { formId: stri
     if (!form) return;
     const update = () => {
       if (stage === 3) {
-        const s = readStage3(form, areaText);
+        const s = readStage3(formValues(form), areaText);
         setP({ filled: s.conds.length, total: STAGE3_TOTAL, must: s.conds.filter((c) => c.priority === "must").length });
-      } else setP((stage === 1 ? stage1 : stage2)(new FormData(form)));
+      } else setP((stage === 1 ? stage1 : stage2)(formValues(form)));
     };
     // 첫 값은 폼 기본값에서 읽는다(외부 DOM 읽기라 렌더 중에 할 수 없어 다음 틱에 반영)
     const t = setTimeout(update, 0);

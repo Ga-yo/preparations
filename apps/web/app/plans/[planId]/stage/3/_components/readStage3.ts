@@ -20,8 +20,7 @@ const num = (v: FormDataEntryValue | null) => {
   return s ? Number(s) : null;
 };
 // areaText: 2단계에서 정한 면적(없으면 null). 값이 있는 조건만 센다(저장할 때도 값 없는 조건의 우선순위는 버린다)
-export function readStage3(form: HTMLFormElement, areaText: string | null): Stage3Snapshot {
-  const f = new FormData(form);
+export function readStage3(f: FormData, areaText: string | null): Stage3Snapshot {
   const conds: Cond[] = [];
   for (const k of STAGE3_KEYS) {
     const priority = (COMPLEX_KEYS as string[]).includes(k.key) ? "must" : String(f.get(`priority.${k.key}`) ?? "prefer");

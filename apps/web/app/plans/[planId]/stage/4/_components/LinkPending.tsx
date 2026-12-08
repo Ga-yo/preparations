@@ -11,3 +11,13 @@ export function LinkPending() {
     </span>
   ) : null;
 }
+
+// 떠 있는 큰 버튼(→ 원)의 화살표 자리. 다음 화면을 받는 동안 스피너로 바뀐다(Link 안에서만 쓴다)
+export function PendingArrow({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <span className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">
+      {pending ? <><span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /><span role="status" className="sr-only">{label}</span></> : <span aria-hidden="true">→</span>}
+    </span>
+  );
+}
