@@ -97,7 +97,9 @@ export function UnitInput({ id, unit, defaultValue, min, max, step = 1 }: {
 }) {
   return (
     <div className="relative">
-      <input id={id} name={id} type="number" min={min} max={max} step={step} defaultValue={defaultValue ?? ""} className={`${inputClass} pr-12 text-right tabular-nums`} />
+      {/* 브라우저 숫자 화살표(스핀 버튼)는 단위 글자와 겹쳐서 숨긴다. 키보드 ↑↓와 직접 입력은 그대로 된다. 긴 단위(대 이상)는 오른쪽 여백을 넓힌다 */}
+      <input id={id} name={id} type="number" min={min} max={max} step={step} defaultValue={defaultValue ?? ""}
+        className={`${inputClass} ${unit.length > 2 ? "pr-20" : "pr-12"} text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} />
       <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-chb-muted">{unit}</span>
     </div>
   );
