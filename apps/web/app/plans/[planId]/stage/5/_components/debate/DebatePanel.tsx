@@ -66,7 +66,7 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
   const picked = result ? Object.keys(result.experts).length : 0;
   const step = !result ? 0 : !done && picked < 5 ? 1 : !done ? 2 : 3;
   const ask = (q: string) => {
-    window.dispatchEvent(new CustomEvent("chb:ask", { detail: q }));
+    window.dispatchEvent(new CustomEvent("chb:ask", { detail: { text: q, complexIds: ids } }));
   };
 
   return (

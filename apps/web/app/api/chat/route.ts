@@ -3,7 +3,8 @@ import { z } from "zod";
 import { kstToday, LLM_BASE_URL, runAgent } from "@/lib/agent/orchestrator";
 import { createClient } from "@/lib/supabase/server";
 
-const Body = z.object({ plan_id: z.uuid(), message: z.string().min(1).max(2000) });
+// complex_ids: 5단계 토론에서 물으면 화면이 비교 중인 단지. 없으면 에이전트가 저장한 관심 단지를 비교한다
+const Body = z.object({ plan_id: z.uuid(), message: z.string().min(1).max(2000), complex_ids: z.array(z.number().int().positive()).min(2).max(4).optional() });
 const HISTORY_LIMIT = 20;
 // Gemini 무료 요금제 한도는 프로젝트 전체가 나눠 쓰므로 익명 사용자 한 명이 한도를 소진하지 못하게 막는다
 export const DAILY_CHAT_LIMIT = 30;
@@ -11,7 +12,7 @@ export const DAILY_CHAT_LIMIT = 30;
 export async function POST(req: Request) {
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return Response.json({ error: "invalid_body" }, { status: 400 });
-  const { plan_id, message } = body.data;
+  const { plan_id, message, complex_ids } = body.data;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -47,7 +48,8 @@ export async function POST(req: Request) {
       client,
       stage: plan.current_stage,
       history: [...history, { role: "user", content: message }],
-      ctx: { supabase, planId: plan_id, today: kstToday() },
+      ctx: { supabase, planId: plan_id, today: kstToday(), ...(complex_ids && { complexIds: complex_ids }) },
+      ...(complex_ids && { systemExtra: "\n\n사용자는 5단계에서 질문에 적힌 단지들을 비교하고 있습니다. compare_complexes를 complex_ids 없이 부르면 바로 그 단지들을 비교합니다. 다른 단지를 검색하지 마세요." }),
     });
   } catch (e) {
     // 무료 요금제 분당·하루 한도 초과: 장애와 구분해 사용자에게 잠시 후 재시도를 안내한다

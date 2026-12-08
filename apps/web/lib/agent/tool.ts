@@ -3,7 +3,8 @@ import type { Database } from "@repo/db-types";
 import type OpenAI from "openai";
 import { z } from "zod";
 
-export type ToolContext = { supabase: SupabaseClient<Database>; planId: string; today: string };
+// complexIds: 5단계 화면이 지금 비교 중인 단지(토론의 '더 궁금한 점'). 있으면 compare_complexes가 관심 단지 대신 이 단지를 비교한다
+export type ToolContext = { supabase: SupabaseClient<Database>; planId: string; today: string; complexIds?: number[] };
 export type ToolResult = {
   data: unknown;
   as_of: Record<string, string>;

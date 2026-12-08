@@ -129,3 +129,10 @@ test("complex_ids를 비우면 이 계획의 관심 단지(최대 4곳)를 비�
   const d = (await compareComplexesTool.run({}, ctx)).data as Data;
   expect(items(d).map((i) => i.complex_id)).toEqual([1, 2]);
 });
+
+test("5단계 화면이 넘긴 비교 단지(ctx.complexIds)가 있으면 관심 단지 대신 그 단지를 비교한다", async () => {
+  const fav = (complex_id: number) => ({ complex_id, is_favorite: true, "condition_sets.plan_id": "p1" });
+  const { ctx } = mk({ rows: [complex(1), complex(2, 1200), complex(3)], tables: { candidates: [fav(1), fav(2)] } });
+  const d = (await compareComplexesTool.run({}, { ...ctx, complexIds: [2, 3] })).data as Data;
+  expect(items(d).map((i) => i.complex_id)).toEqual([2, 3]);
+});
