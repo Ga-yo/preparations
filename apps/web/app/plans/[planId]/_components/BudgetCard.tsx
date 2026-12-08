@@ -132,6 +132,8 @@ const loanText = (n: number) => (n > 0 ? <>대출 <span className="whitespace-no
 function BudgetHeadline({ data, income }: { data: Budget; income?: number | null }) {
   const basis = [income ? `연소득 ${formatWon(income)}` : null, `구매에 쓸 수 있는 내 돈 ${formatWon(data.ownFunds)}`].filter(Boolean).join(", ");
   const same = data.maxRatePrice === data.minRatePrice;
+  // 안정·최대 두 칸: 반투명 패널 위에서도 경계가 보이게 흰 바탕 + 연한 초록 테두리 + 옅은 그림자
+  const tile = "rounded-2xl border border-chb-accent/25 bg-white p-4 shadow-[0_6px_18px_-12px_rgba(20,50,36,0.3)]";
   return (
     <div>
       <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-chb-ink">
@@ -143,12 +145,12 @@ function BudgetHeadline({ data, income }: { data: Budget; income?: number | null
       </p>
       {!same && (
         <dl className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-chb-soft2 p-4">
+          <div className={tile}>
             <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">안정 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">높은 금리 기준</span></dt>
             <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.maxRatePrice)}</dd>
             <dd className="text-xs text-chb-muted">{loanText(data.maxRateLoan)}</dd>
           </div>
-          <div className="rounded-2xl bg-chb-soft2 p-4">
+          <div className={tile}>
             <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold text-chb-ink">최대 <span className="text-xs font-normal whitespace-nowrap text-chb-muted">낮은 금리 기준</span></dt>
             <dd className="mt-1 font-display text-lg font-extrabold whitespace-nowrap text-chb-ink">{formatWon(data.minRatePrice)}</dd>
             <dd className="text-xs text-chb-muted">
