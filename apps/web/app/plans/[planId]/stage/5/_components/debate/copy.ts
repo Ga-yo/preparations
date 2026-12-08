@@ -17,7 +17,15 @@ export const WEIGHT_SOURCE: Record<ExpertId, string> = {
   living: "2단계 편의시설 중요도", invest: "1단계 구매 목적 · 정비사업 관심",
 };
 export const STEPS = ["① 전문가마다 1순위를 하나씩 골라요. 반박을 들어도 바꾸지 않아요.", "② 다른 전문가의 선택을 자기 분야 데이터로 반박해요", "③ 주장을 실제 데이터와 맞춰 보고, 틀린 주장은 빼고 점수를 매겨요"];
-export const ASK_CHIPS = ["1위 단지의 아쉬운 점을 더 알려 주세요", "예산 전문가가 왜 그 단지를 골랐나요?", "조건을 바꾸면 순위가 어떻게 달라지나요?"];
+// AI 상담은 토론 결과를 모른다: "1위 단지"처럼 쓰면 후보 검색 1위로 읽는다. 질문에 단지 이름을 넣어 보낸다
+export function askChips(names: string[], winner: string, budgetPick: string | null): string[] {
+  const among = `(비교 단지: ${names.join(", ")})`;
+  return [
+    `${winner}의 아쉬운 점을 더 알려 주세요 ${among}`,
+    budgetPick ? `예산 전문가가 왜 ${budgetPick}을(를) 골랐나요? ${among}` : `예산 기준으로는 어느 단지가 나은가요? ${among}`,
+    `조건을 바꾸면 순위가 어떻게 달라지나요? ${among}`,
+  ];
+}
 
 const pct = (v: number) => `${Math.abs(Math.round(v * 100))}%`;
 const dist = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`);

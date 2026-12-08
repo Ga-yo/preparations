@@ -7,7 +7,7 @@ import type { DebateResult } from "@/lib/agent/debate/run-debate";
 import { PANEL } from "@/lib/agent/debate/panel";
 import { EXPERTS, type ExpertId } from "@/lib/calc/debate";
 import { AiLoader } from "../../../../_components/AiLoader";
-import { ASK_CHIPS, ERROR_COPY, LEGEND, remainingCopy, STEPS, WEIGHT_SOURCE } from "./copy";
+import { askChips, ERROR_COPY, LEGEND, remainingCopy, STEPS, WEIGHT_SOURCE } from "./copy";
 import { Dots, ExpertRow } from "./ExpertRow";
 import { applyEvent, readNdjson, type StreamLine } from "./stream";
 import { VerdictCard } from "./VerdictCard";
@@ -112,8 +112,8 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
               {running && (
                 <div className="flex flex-wrap items-center gap-2 rounded-full border border-chb-line bg-white p-2 text-sm">
                   {["고르기", "반박", "확인하고 점수 매기기"].map((s, i) => (
-                    <span key={s} className={`rounded-full px-3 py-1.5 font-semibold ${step === i + 1 ? "bg-chb-accent text-white" : "bg-chb-soft text-chb-muted"}`}>
-                      {i + 1} {s}{i === 0 && step === 1 ? ` · ${picked}/5` : ""}
+                    <span key={s} aria-current={step === i + 1 ? "step" : undefined} className={`rounded-full px-3 py-1.5 font-semibold ${step === i + 1 ? "bg-chb-accent text-white" : "bg-chb-soft text-chb-muted"}`}>
+                      <span className={step === i + 1 ? "chb-shimmer" : ""}>{i + 1} {s}{i === 0 && step === 1 ? ` · ${picked}/5` : ""}</span>
                     </span>
                   ))}
                   <button type="button" onClick={() => abort.current?.abort()} className="ml-auto px-3 text-chb-muted hover:text-chb-ink">토론 멈추기</button>
@@ -138,7 +138,8 @@ export function DebatePanel({ planId, input, saved, used, products = false }: {
                 <div className="space-y-3 rounded-3xl bg-chb-soft p-5">
                   <h3 className="font-bold text-chb-ink">더 궁금한 점 물어보기</h3>
                   <div className="flex flex-wrap gap-2">
-                    {ASK_CHIPS.map((q) => <button key={q} type="button" onClick={() => ask(q)} className="rounded-full bg-white px-3 py-1.5 text-sm text-chb-ink hover:bg-chb-soft2">{q}</button>)}
+                    {askChips(input.labels.map((l) => input.names[l]), input.names[result.tally!.ranking[0]],
+                      result.experts.budget?.pick ? input.names[result.experts.budget.pick] : null).map((q) => <button key={q} type="button" onClick={() => ask(q)} className="rounded-full bg-white px-3 py-1.5 text-sm text-chb-ink hover:bg-chb-soft2">{q}</button>)}
                   </div>
                   <p className="text-xs text-chb-muted">AI 상담에서 이어서 물어볼 수 있어요. 순위를 바꾸려면 우선순위를 고치고 다시 토론해 주세요.</p>
                 </div>
