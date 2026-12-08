@@ -112,7 +112,7 @@ export default async function Stage3({
               <RangeOrAny name="household_count_min" label="세대수" unit="세대 이상" min={100} max={1000} step={100} atLeast value={c?.household_count_min ?? null}
                 tip={tip("household_count_min")} ticks={[100, 300, 500, 700, 1000].map((at) => ({ at, text: `${at.toLocaleString("ko-KR")}` }))} />
               {/* 주차(2단계에서 옮김, 2026-12-08). 세대당 주차는 0.5·1.2대처럼 소수라 0.1 단위. 예전에 2단계에서 '필요'만 고른 행은 1대로 보여 준다 */}
-              <RangeOrAny name="parking_per_household_min" label="세대당 주차" unit="대 이상" min={0.5} max={2} step={0.1} atLeast
+              <RangeOrAny name="parking_per_household_min" label="세대당 주차" unit="대 이상" min={0.5} max={2} step={0.1} atLeast tip={tip("parking_per_household_min")}
                 value={c?.parking_per_household_min ?? (c?.parking_required ? 1 : null)}
                 ticks={[0.5, 1, 1.5, 2].map((at) => ({ at, text: `${at.toFixed(1)}대` }))} />
             </Section>
