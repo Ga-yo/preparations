@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { ToolResult } from "@/lib/agent/tool";
 import { AssistantPanel } from "../../_components/AssistantPanel";
+import { PendingArrow } from "../4/_components/LinkPending";
 import { byMonthly, type ProductPayment } from "../../_components/products";
 import { getBudgetForPlan } from "../1/actions";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
@@ -79,7 +80,7 @@ export default async function Stage5({
         <span className="block text-xs text-white/70">확인 서류와 구매 절차까지 담아요</span>
         <span className="block text-lg font-bold">구매 검토 리포트 만들기</span>
       </span>
-      <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">→</span>
+      <PendingArrow label="리포트를 여는 중" />
     </Link>
   );
   const tablePanel = data && !("error" in data) && (

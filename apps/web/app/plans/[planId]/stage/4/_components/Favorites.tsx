@@ -62,7 +62,9 @@ function CompareButton({ n }: { n: number }) {
         <span className="block text-xs text-white/70">관심 단지 {n}개</span>
         <span className="block text-lg font-bold">{n < 2 ? "1개 더 고르면 비교할 수 있어요" : pending ? "5단계 여는 중…" : "5단계에서 비교하기"}</span>
       </span>
-      <span aria-hidden="true" className={`grid size-11 place-items-center rounded-full bg-white/15 text-lg ${pending ? "animate-pulse" : ""}`}>→</span>
+      <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-lg">
+        {pending ? <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : "→"}
+      </span>
     </button>
   );
 }

@@ -58,7 +58,7 @@ export function ConditionCheckCard({ result, flat = false }: { result: ToolResul
         <p className="text-chb-muted">{ERRORS[data.error] ?? "조건을 점검하지 못했습니다."}</p>
       ) : (
         <div className="space-y-3 text-sm">
-          {data.conflicts.length ? (
+          {data.conflicts.length > 0 && (
             <ul className="space-y-2">
               {data.conflicts.map((c) => (
                 <li key={c.code} role="alert" className="flex gap-2 rounded-2xl bg-red-50 p-4 text-red-900">
@@ -66,7 +66,7 @@ export function ConditionCheckCard({ result, flat = false }: { result: ToolResul
                 </li>
               ))}
             </ul>
-          ) : <p className="rounded-2xl border border-chb-line bg-white p-4 font-semibold text-chb-accent">✓ 필수 조건 사이에 충돌이 없습니다.</p>}
+          )}
           {/* 필수 조건이 아무것도 거르지 않으면 두 수가 같아 한 칸으로 합친다 */}
           <dl className={`grid gap-3 ${data.counts.total === data.counts.must ? "" : "grid-cols-2"}`}>
             {data.counts.total !== data.counts.must && (

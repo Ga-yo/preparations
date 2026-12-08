@@ -28,6 +28,7 @@ body {
 }
 
 /* AI 로더(AiLoader): 글자가 차례로 밝아지는 물결 */
+@keyframes chb-line-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes chb-wave { 0%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
 
 /* AI 구슬(AiLoader): 채비 초록 톤. 흐릿한 빛 덩어리들이 크게 출렁이며 모양을 바꾸고, 전체가 소용돌이친다.
