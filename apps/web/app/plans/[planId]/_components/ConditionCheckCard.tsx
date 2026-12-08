@@ -66,16 +66,16 @@ export function ConditionCheckCard({ result, flat = false }: { result: ToolResul
                 </li>
               ))}
             </ul>
-          ) : <p className="rounded-2xl bg-chb-soft2 p-4 font-semibold text-chb-accent">✓ 필수 조건 사이에 충돌이 없습니다.</p>}
+          ) : <p className="rounded-2xl border border-chb-accent/25 bg-white p-4 shadow-[0_6px_18px_-12px_rgba(20,50,36,0.3)] font-semibold text-chb-accent">✓ 필수 조건 사이에 충돌이 없습니다.</p>}
           {/* 필수 조건이 아무것도 거르지 않으면 두 수가 같아 한 칸으로 합친다 */}
           <dl className={`grid gap-3 ${data.counts.total === data.counts.must ? "" : "grid-cols-2"}`}>
             {data.counts.total !== data.counts.must && (
-              <div className="rounded-2xl bg-chb-soft2 p-4">
+              <div className="rounded-2xl border border-chb-accent/25 bg-white p-4 shadow-[0_6px_18px_-12px_rgba(20,50,36,0.3)]">
                 <dt className="text-chb-muted">희망 지역 단지</dt>
                 <dd className="mt-1 font-display text-xl font-black">{data.counts.total.toLocaleString("ko-KR")}곳</dd>
               </div>
             )}
-            <div className="rounded-2xl bg-chb-soft2 p-4">
+            <div className="rounded-2xl border border-chb-accent/25 bg-white p-4 shadow-[0_6px_18px_-12px_rgba(20,50,36,0.3)]">
               <dt className="text-chb-muted">{data.counts.total === data.counts.must ? "희망 지역 단지 · 모두 필수 조건 충족" : "필수 조건 충족"}</dt>
               <dd className="mt-1 font-display text-xl font-black text-chb-accent">{data.counts.must.toLocaleString("ko-KR")}곳</dd>
             </div>
