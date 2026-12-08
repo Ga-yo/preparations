@@ -36,7 +36,7 @@ export function RegionPriceCard({ result, flat = false }: { result: ToolResult; 
           <p className="text-chb-muted">지역별 아파트 매매 실거래가 중위가예요.</p>
           <ul className="space-y-2">
             {data.regions.map((r) => (
-              <li key={r.sigungu_code} className="flex items-center justify-between gap-3 rounded-2xl border border-chb-line p-4">
+              <li key={r.sigungu_code} className="flex items-center justify-between gap-3 rounded-2xl border border-chb-line bg-white p-4">
                 <div className="min-w-0">
                   <p className="font-semibold">{r.name}</p>
                   <p className="text-chb-muted">거래 {r.deal_count}건{r.low_sample && " · 표본 적음"}</p>

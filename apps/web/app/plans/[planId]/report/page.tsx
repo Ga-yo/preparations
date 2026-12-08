@@ -45,13 +45,13 @@ export default async function Report({ params }: { params: Promise<{ planId: str
   const compare = p?.compare?.data as CompareData | { error: string } | undefined;
   const c = p?.conditions;
   const fact = (k: string, v: React.ReactNode) => (
-    <div className="rounded-xl bg-chb-soft2 px-4 py-3">
+    <div className="rounded-xl border border-chb-line bg-white px-4 py-3">
       <dt className="text-xs text-chb-muted">{k}</dt>
       <dd className="mt-0.5 font-semibold text-chb-ink">{v}</dd>
     </div>
   );
   return (
-    <div className="flex-1 bg-chb-soft2 pb-16 print:bg-white print:pb-0">
+    <div className="chb-stage-bg flex-1 pb-16 print:pb-0">
       <div className="print:hidden"><StageTabs planId={planId} current="report" /></div>
       <main className="mx-auto w-full max-w-5xl space-y-8 px-6 py-10 print:max-w-none print:space-y-6 print:p-0">
         <header className="rounded-3xl border border-chb-line bg-white p-6 sm:p-8">
@@ -123,7 +123,7 @@ export default async function Report({ params }: { params: Promise<{ planId: str
             {/* 예전에 받은 5단계 AI 점검이 있을 때만(점검 버튼은 2026-12-08 삭제) */}
             {latest?.narrative && (
               <Section n={5} heading="AI 해설" desc="5단계 AI 점검 결과예요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
-                <p className="whitespace-pre-line rounded-2xl bg-chb-soft2 p-5 text-sm leading-relaxed text-chb-ink">{aiText(latest.narrative)}</p>
+                <p className="whitespace-pre-line rounded-2xl border border-chb-line bg-white p-5 text-sm leading-relaxed text-chb-ink">{aiText(latest.narrative)}</p>
               </Section>
             )}
 

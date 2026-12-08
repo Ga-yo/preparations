@@ -132,7 +132,7 @@ export default async function Stage5({
             ) : (
               data.debate ? (
                 // 토론과 표는 같은 데이터를 다른 방식으로 보여 준다: 쌓지 않고 탭으로 하나씩
-                <DetailTabs label="비교 방식" tabClassName="h-12 px-5 text-base" panelClassName="space-y-4 pt-6" tabs={[
+                <DetailTabs label="비교 방식" pill tabClassName="h-11 px-5 text-base" panelClassName="space-y-4 pt-6" tabs={[
                   { key: "debate", label: "AI 전문가 토론", content: <>
                     <DebatePanel key={ids.join(",")} planId={planId} input={data.debate} saved={savedDebate} used={used} products={products.length > 0} />
                     <span data-show-after={BAR_MARKER} aria-hidden="true" className="block" />

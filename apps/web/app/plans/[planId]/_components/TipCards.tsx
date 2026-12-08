@@ -6,7 +6,7 @@ export function TipCards({ tips, empty = "안내를 불러오지 못했습니다
   return (
     <div className="space-y-3">
       {tips.map((t) => (
-        <div key={t.slug ?? t.title} className="rounded-2xl bg-chb-soft2 p-5 text-sm leading-relaxed text-chb-ink print:break-inside-avoid">
+        <div key={t.slug ?? t.title} className="rounded-2xl border border-chb-line bg-white p-5 text-sm leading-relaxed text-chb-ink print:break-inside-avoid">
           <p className="mb-2 font-bold">{t.title}</p>
           <p className="whitespace-pre-line">{t.body}</p>
           {t.caution && <p className="mt-3 font-medium text-chb-accent">알아두기: {t.caution}</p>}
