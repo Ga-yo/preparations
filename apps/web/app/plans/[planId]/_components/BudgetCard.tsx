@@ -132,8 +132,8 @@ const loanText = (n: number) => (n > 0 ? <>대출 <span className="whitespace-no
 function BudgetHeadline({ data, income }: { data: Budget; income?: number | null }) {
   const basis = [income ? `연소득 ${formatWon(income)}` : null, `구매에 쓸 수 있는 내 돈 ${formatWon(data.ownFunds)}`].filter(Boolean).join(", ");
   const same = data.maxRatePrice === data.minRatePrice;
-  // 안정·최대 두 칸: 반투명 패널 위에서도 경계가 보이게 흰 바탕 + 연한 초록 테두리 + 옅은 그림자
-  const tile = "rounded-2xl border border-chb-accent/25 bg-white p-4 shadow-[0_6px_18px_-12px_rgba(20,50,36,0.3)]";
+  // 안정·최대 두 칸: 반투명 패널 위에서도 경계가 보이게 흰 바탕 + 입력칸과 같은 옅은 테두리
+  const tile = "rounded-2xl border border-chb-line bg-white p-4";
   return (
     <div>
       <h2 className="font-display text-2xl leading-tight font-extrabold tracking-tight text-chb-ink">
