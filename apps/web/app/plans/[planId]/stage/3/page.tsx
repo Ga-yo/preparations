@@ -10,6 +10,7 @@ import { CheckCard, labelClass, PrioritySwitch, Section, ToggleChips, UnitInput 
 import { RangeOrAny } from "../../_components/RangeOrAny";
 import { CONDITION_LABELS, ConditionCheckCard } from "../../_components/ConditionCheckCard";
 import { StageForm } from "../../_components/StageForm";
+import { StageHeading } from "../../_components/StageHeading";
 import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
@@ -75,17 +76,21 @@ export default async function Stage3({
   const tipPicks = stageTipPicks(planId, 3).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
   return (
     <TipPicks value={tipPicks}>
-    <div className="flex-1 bg-chb-soft2 pb-28">
+    <div className="chb-stage-bg flex-1 pb-28">
       <StageTabs planId={planId} current={3} />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm
           id={FORM_ID} submitLabel="저장하고 조건 점검" progress={<StageProgress key={`${c?.id ?? "new"}-${prefill?.key ?? ""}`} formId={FORM_ID} stage={3} areaText={areaText} />} title="3단계. 주택 선택 기준" labels={LABELS} action={save}
+          heading={
+            <StageHeading n={3} name="주택 조건" desc="조건마다 필수·선호·상관없음을 고르세요. 필수 조건끼리 부딪히면 점검 결과에서 알려 드려요.">
+              원하는 집의 <em>조건</em>을 정해요.
+            </StageHeading>
+          }
           result={<ConditionCheckCard result={check} flat />} resultKey={c?.id} resultLabel={resultLabel}
           resultTitle="조건 점검 결과" resultCaption="조건 점검 보기"
           next={{ href: `/plans/${planId}/stage/4`, label: "4단계" }}
           pendingText="저장하고 조건을 점검하는 중이에요…"
         >
-          <p className="-mt-4 text-base text-chb-muted">조건마다 필수·선호·상관없음을 고르세요. 필수 조건끼리 부딪히면 점검 결과에서 알려 드려요.</p>
           {prefill && (
             <p role="status" className="rounded-2xl bg-amber-50 p-4 text-amber-900">
               AI 점검 제안으로 「{CONDITION_LABELS[prefill.key]}」 우선순위를 「{({ must: "필수", prefer: "선호", ignore: "상관없음" } as const)[prefill.value]}」으로 미리 골라 두었어요. 저장해야 반영됩니다.

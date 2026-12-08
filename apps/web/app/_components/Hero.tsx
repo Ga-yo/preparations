@@ -63,7 +63,9 @@ export function Hero({ start }: { start: () => Promise<void> }) {
           <span className="chb-brand"><i aria-hidden="true" />채비</span>
           <h1 className="chb-title">첫 집,<br />혼자 판단하지<br />않도록</h1>
           <p className="chb-lede">
-            채비는 내 자금과 소득으로 살 수 있는 예산부터 대출 한도, <span className="chb-nowrap">취득세·중개보수</span>, 실거래가까지 계산해 주는 AI 길잡이예요.
+            {/* 넓은 화면에서는 문장 단위로 세 줄로 끊고, 좁은 화면에서는 자연스럽게 흐르게 한다(chb-br) */}
+            채비는 내 자금과 소득으로 살 수 있는 예산부터 대출 한도,<br className="chb-br" />{" "}
+            <span className="chb-nowrap">취득세·중개보수</span>, 실거래가까지 계산해 주는 AI 길잡이예요.<br className="chb-br" />{" "}
             집을 사기 전 무엇을 준비하고 확인해야 하는지 단계별로 함께 채비해요.
           </p>
           <form action={start} className="chb-ctas">

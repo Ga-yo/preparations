@@ -10,6 +10,7 @@ import { CheckCard, ChoiceCards, inputClass, labelClass, Section } from "../../_
 import { formatEokShort } from "../../_components/format";
 import { MoneyInput } from "../../_components/MoneyInput";
 import { StageForm } from "../../_components/StageForm";
+import { StageHeading } from "../../_components/StageHeading";
 import { StageProgress } from "../../_components/StageProgress";
 import { StageTabs } from "../../_components/StageTabs";
 import { TipPanel, TipPicks } from "../../_components/TipPanel";
@@ -74,17 +75,21 @@ export default async function Stage1({
   const tipPicks = stageTipPicks(planId, 1).catch((e): null => (console.error("tip picks failed", e), null)); // 기다리지 않는다: TIP만 나중에 나타난다
   return (
     <TipPicks value={tipPicks}>
-    <div className="flex-1 bg-chb-soft2 pb-28">
+    <div className="chb-stage-bg flex-1 pb-28">
       <StageTabs planId={planId} current={1} />
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <StageForm
           id={FORM_ID} submitLabel={resultLabel ? "다시 계산하기" : "예산 계산하기"} progress={<StageProgress formId={FORM_ID} stage={1} />} title="1단계. 나의 구매 상황" labels={LABELS} action={save}
+          heading={
+            <StageHeading n={1} name="예산 산정" desc="구매 계획과 자금 상황을 바탕으로 나에게 맞는 예산을 가늠해 보세요.">
+              내 집 마련, <em>예산</em>부터 시작해요.
+            </StageHeading>
+          }
           wide result={<BudgetCard result={budget} flat income={p?.annual_income} />} resultKey={p?.updated_at} resultLabel={resultLabel}
           next={{ href: `/plans/${planId}/stage/2`, label: "2단계" }}
           pendingText="저장하고 예산을 계산하는 중이에요…"
           resultTitle="예산 계산 결과" resultCaption="내 예산 보기"
         >
-          <p className="-mt-4 text-base text-chb-muted">입력한 내용으로 무리 없는 예산을 계산하고, 받을 수 있는 대출을 찾아 드려요.</p>
           <Section n={1} heading="주택 구매 목적" desc="목적과 시기에 따라 맞는 대출과 준비 일정이 달라져요.">
             <ChoiceCards name="purpose" legend="구매 목적" value={p?.purpose} cols="sm:grid-cols-3" tip={tip("purpose")} options={[
               ["live", "실거주", "직접 거주할 편한 집을 찾고 있어요"],

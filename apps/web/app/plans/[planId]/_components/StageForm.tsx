@@ -18,10 +18,11 @@ const subscribeDesktop = (cb: () => void) => {
 
 export function StageForm({
   id, title, back, labels, action, children, result, resultKey, resultLabel, next, pendingText = "저장하는 중이에요…",
-  resultTitle = "결과", resultCaption = "결과 보기", wide = false, progress, submitLabel = "저장하기",
+  resultTitle = "결과", resultCaption = "결과 보기", wide = false, progress, submitLabel = "저장하기", heading,
 }: {
   id?: string;
   title: string;
+  heading?: React.ReactNode; // 넘기면 기본 제목(h1 title) 대신 이 머리말을 쓴다(단계 안내 문장형 제목)
   back?: React.ReactNode;
   labels: Record<string, string>;
   action: (form: FormData) => Promise<string[]>;
@@ -129,7 +130,7 @@ export function StageForm({
         {/* key: 첫 저장 중에는 fieldset이 disabled라 FormData가 비어 0으로 읽힌다. 풀릴 때 다시 마운트해 다시 센다 */}
         {progress && panel && <div key={String(waiting)} className="sticky top-[65px] z-10 -mx-1 rounded-2xl border border-chb-line bg-white/95 px-5 py-3 backdrop-blur">{progress}</div>}
         {back}
-        <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">{title}</h1>
+        {heading ?? <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">{title}</h1>}
         {invalid.length > 0 && (
           <p ref={alertRef} role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">
             입력값을 확인해 주세요: {invalid.map((k) => labels[k] ?? k).join(", ")}

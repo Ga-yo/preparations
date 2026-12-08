@@ -109,3 +109,15 @@ body {
 
 /* 1~3단계 넓은 화면에서는 AI 상담 버튼이 결과 패널 머리·계산 바 안에 있어, 겹치던 떠 있는 버튼을 숨긴다(StageForm) */
 @media (min-width: 64rem) { html[data-stage-form] .chb-ai-toggle { display: none; } }
+
+/* 1~5단계 화면 바탕: 위는 세이지 초록, 아래로 갈수록 거의 흰색. 바탕은 화면에 고정돼 스크롤해도 같은 결이 보인다 */
+.chb-stage-bg { background: linear-gradient(180deg, #d5e4da 0%, #e7efea 38%, #f5f8f6 100%) fixed; }
+/* 그 위의 둥근 흰 카드(rounded-3xl bg-white)는 반투명 유리처럼 바탕이 은은하게 비친다.
+   입력칸(rounded-xl)은 순백 그대로라 카드 위에서 또렷하고, 팝업(dialog) 안은 읽기 쉽게 불투명으로 둔다 */
+.chb-stage-bg .rounded-3xl.bg-white:not(dialog, dialog *) {
+  background-color: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border-color: rgb(20 32 26 / 0.12);
+  box-shadow: 0 12px 32px -20px rgba(20, 50, 36, 0.28);
+}

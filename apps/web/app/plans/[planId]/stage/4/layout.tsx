@@ -9,6 +9,7 @@ import { AssistantPanel } from "../../_components/AssistantPanel";
 import { stageBlindspots, stageTipPicks } from "../../_components/assistant";
 import { TipPicks } from "../../_components/TipPanel";
 import { StageTabs } from "../../_components/StageTabs";
+import { StageHeading } from "../../_components/StageHeading";
 import { DATASETS, ERRORS, NOTICES } from "../../_components/ConditionCheckCard";
 import { favoriteComplexIds, investMapForPlan, searchForPlan, setFavorite } from "./actions";
 import { enterStage5 } from "../5/actions";
@@ -86,13 +87,13 @@ export default async function Stage4Layout({ children, params }: { children: Rea
   return (
     <TipPicks value={tipPicks}>
     <FavoritesProvider initial={favorites} save={save}>
-      <div className="flex-1 bg-chb-soft2 pb-28">
+      <div className="chb-stage-bg flex-1 pb-28">
         <ScrollTopOnEnter />
         <StageTabs planId={planId} current={4} />
         <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-6 py-10 text-[15px] lg:grid-cols-[minmax(0,1fr)_440px]">
           <section className="min-w-0 space-y-4" aria-label="후보 단지">
-            <div className="flex items-center justify-between gap-3">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-chb-ink">4단계. 후보 단지</h1>
+            <div className="flex items-end justify-between gap-3">
+              <StageHeading n={4} name="후보 탐색">나에게 맞는 <em>단지</em>를 찾아요.</StageHeading>
               <HideFloatingAi />
               <AiButton className="hidden px-3.5 py-2 text-sm lg:flex" />
             </div>

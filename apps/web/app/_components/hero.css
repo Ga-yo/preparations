@@ -47,13 +47,16 @@
   margin: clamp(16px, 3vh, 28px) 0 0;
   font-family: var(--hx-display);
   font-weight: 900;
-  font-size: clamp(44px, min(6vw, 10.5vh), 88px);
-  line-height: 1.06;
-  letter-spacing: -0.055em;
+  font-size: clamp(34px, min(4.4vw, 7.6vh), 64px);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.chb-lede { margin: clamp(16px, 3vh, 28px) 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.75; color: var(--hx-muted); max-width: 30em; }
+.chb-lede { margin: clamp(16px, 3vh, 28px) 0 0; font-size: clamp(14px, calc(1.3vw - 2px), 17px); line-height: 1.75; color: var(--hx-muted); max-width: 30em; }
 .chb-nowrap { white-space: nowrap; }
+/* 안내 문구 줄바꿈: 넓은 화면(두 단 배치)에서만 지정한 위치에서 끊는다. 그때는 줄 폭 제한을 풀어 한 줄이 중간에 꺾이지 않게 */
+.chb-br { display: none; }
+@media (min-width: 901px) { .chb-br { display: inline; } .chb-lede { max-width: none; } }
 .chb-ctas { margin-top: clamp(24px, 4.5vh, 40px); }
 .chb-btn {
   display: inline-flex; align-items: center; gap: 10px;
