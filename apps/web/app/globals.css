@@ -121,3 +121,10 @@ body {
   border-color: rgb(20 32 26 / 0.12);
   box-shadow: 0 12px 32px -20px rgba(20, 50, 36, 0.28);
 }
+/* 인쇄(구매 검토 리포트)는 바탕 그라데이션·반투명 없이 흰 종이 그대로 */
+@media print {
+  .chb-stage-bg { background: #fff; }
+  .chb-stage-bg .rounded-3xl.bg-white:not(dialog, dialog *) {
+    background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+}
