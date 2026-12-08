@@ -30,7 +30,7 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
       {text}
     </button>
   );
-  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("invest", "투자지표로 보기")}{btn("list", "리스트로 보기")}</div>;
+  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("list", "리스트로 보기")}{btn("invest", "투자지표로 보기")}</div>;
 }
 
 export function Stage4Views({ planId, total, withinBudget = null, priced = total, months, list, asOf, loadInvest, loadInvestRows }: {

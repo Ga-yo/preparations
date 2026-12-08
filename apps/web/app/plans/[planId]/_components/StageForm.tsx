@@ -71,6 +71,15 @@ export function StageForm({
     return () => { clearTimeout(t); events.forEach((e) => form.removeEventListener(e, later)); };
   }, []);
 
+  // 저장하면 서버가 값을 다듬어 돌려줄 수 있다(예: 광화문역 → 광화문(세종문화회관)역). 새 결과(resultKey)가 오면 폼이 저장값으로
+  // 다시 그려지므로 그 값을 '마지막 계산 입력'으로 다시 잡는다. 저장 중에는 입력이 잠겨 있어 사용자가 바꾼 값을 덮지 않는다
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || snapshot.current === null) return;
+    const t = setTimeout(() => { snapshot.current = serialize(formValues(form)); setDirty(false); }, 0);
+    return () => clearTimeout(t);
+  }, [resultKey]);
+
   // 넓은 화면에서 AI 상담 버튼은 결과 패널 머리(계산 후)나 계산 버튼 옆(계산 전)에 있다
   useHideFloatingAi();
 
