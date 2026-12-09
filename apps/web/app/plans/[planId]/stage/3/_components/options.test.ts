@@ -15,3 +15,10 @@ test("sliderStart(atLeast): 예전 '이상' 값은 내림, 최소보다 작으�
   expect(sliderStart(50, 100, 1000, 100, true)).toEqual({ v: 100, any: true });
   expect(sliderStart(3000, 100, 1000, 100, true)).toEqual({ v: 1000, any: false });
 });
+
+test("sliderStart: 소수 단계(세대당 주차 0.1대)에서 부동소수 오차 없이 맞춘다", () => {
+  expect(sliderStart(1.2, 0.5, 2, 0.1, true)).toEqual({ v: 1.2, any: false });
+  expect(sliderStart(1.25, 0.5, 2, 0.1, true)).toEqual({ v: 1.2, any: false });
+  expect(sliderStart(0.7, 0.5, 2, 0.1, true)).toEqual({ v: 0.7, any: false });
+  expect(sliderStart(0.3, 0.5, 2, 0.1, true)).toEqual({ v: 0.5, any: true });
+});

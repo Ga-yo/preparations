@@ -121,7 +121,6 @@ export default async function Stage2({
                 {unitField("area_min", "희망 전용면적 최소", "㎡", c?.area_min, 10, 300, 0.01)}
                 {unitField("area_max", "최대", "㎡", c?.area_max, 10, 300, 0.01)}
               </div>
-              <CheckCard name="parking_required" text="주차 공간이 필요합니다" defaultChecked={!!c?.parking_required} tip={tip("parking_required")} />
             </Section>
           </div>
         </StageForm>

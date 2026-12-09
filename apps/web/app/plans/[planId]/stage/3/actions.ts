@@ -53,7 +53,8 @@ export const stage3Schema = z
       if (val && isSet) priorities[key] = String(val); // 값이 없는 조건의 우선순위는 의미가 없다
     }
     // 지운 입력(2026-12-02): stage3Row가 예전 행의 값을 복사하지 않게 null로 덮는다(DB 칸은 남아 있다)
-    return { ...(out as Omit<typeof v, `priority.${string}`>), price_min: null, price_max: null, floor_pref: null, direction_pref: null, priorities };
+    // 주차 필요 여부는 세대당 주차 슬라이더가 정한다(상관없음이면 둘 다 비운다). 2단계 체크박스는 2026-12-08 옮겼다
+    return { ...(out as Omit<typeof v, `priority.${string}`>), parking_required: v.parking_per_household_min !== null, price_min: null, price_max: null, floor_pref: null, direction_pref: null, priorities };
   });
 export type Stage3Values = z.output<typeof stage3Schema>;
 

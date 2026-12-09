@@ -28,7 +28,7 @@ export const stage2Schema = z
     commute_region_name: text(50),
     commute_minutes_max: num(10, 180),
     uses_transit: check,
-    parking_required: check,
+    // 주차 필요 여부는 3단계 단지 조건으로 옮겼다(2026-12-08). 빼 두면 2단계 저장이 이전 값을 그대로 복사한다
     school_importance: num(1, 5),
     infra_importance: num(1, 5),
     household_size: num(1, 20),
