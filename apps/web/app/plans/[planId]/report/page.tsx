@@ -6,6 +6,7 @@ import type { ReportPayload } from "@/lib/report/assemble";
 import { BudgetCard } from "../_components/BudgetCard";
 import { DATASETS, NOTICES } from "../_components/ConditionCheckCard";
 import { CompareTable, type CompareData } from "../stage/5/_components/CompareTable";
+import { MakeButton } from "./_components/MakeButton";
 import { createReport } from "./actions";
 import { PrintButton } from "./_components/PrintButton";
 import { Section } from "../_components/Field";
@@ -62,7 +63,7 @@ export default async function Report({ params }: { params: Promise<{ planId: str
             </div>
             <div className="flex flex-wrap items-center gap-2 print:hidden">
               <form action={make}>
-                <button type="submit" className="rounded-full bg-chb-accent px-5 py-2.5 text-sm font-bold text-white transition hover:bg-chb-accent/90">{p ? "다시 만들기" : "리포트 만들기"}</button>
+                <MakeButton again={!!p} />
               </form>
               {p && <PrintButton />}
             </div>
@@ -74,7 +75,7 @@ export default async function Report({ params }: { params: Promise<{ planId: str
         {!p ? (
           <>
             <p className="rounded-3xl border border-chb-line bg-white p-6 text-center text-chb-muted">
-              아직 만든 리포트가 없습니다. &lsquo;리포트 만들기&rsquo;를 누르면 희망 조건·예산·관심 단지 비교가 함께 담겨요.<br />
+              아직 만든 리포트가 없습니다. &lsquo;리포트 만들기&rsquo;를 누르면 희망 조건·예산·관심 단지 비교와 AI 해설이 함께 담겨요.<br />
               그 전에 계약 전 확인할 것과 구매 절차는 아래에서 바로 볼 수 있어요.
             </p>
             <Section n={1} heading="구매 전에 확인할 것" desc="계약금을 내기 전에 서류와 실제 대출 한도를 확인해요.">
@@ -120,12 +121,13 @@ export default async function Report({ params }: { params: Promise<{ planId: str
               <TipCards tips={p.checklist} />
             </Section>
 
-            {/* 예전에 받은 5단계 AI 점검이 있을 때만(점검 버튼은 2026-12-08 삭제) */}
-            {latest?.narrative && (
-              <Section n={5} heading="AI 해설" desc="5단계 AI 점검 결과예요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
+            <Section n={5} heading="AI 해설" desc="위 결과를 AI가 풀어 쓴 해설이에요. 숫자는 위 표가 기준이며, AI 해설은 참고용입니다.">
+              {latest?.narrative ? (
                 <p className="whitespace-pre-line rounded-2xl border border-chb-line bg-white p-5 text-sm leading-relaxed text-chb-ink">{aiText(latest.narrative)}</p>
-              </Section>
-            )}
+              ) : (
+                <p className="text-chb-muted">AI 해설을 만들지 못했어요. 잠시 후 리포트를 다시 만들면 담깁니다.</p>
+              )}
+            </Section>
 
             <footer className="space-y-1 text-xs text-chb-muted">
               {p.notices.filter((n) => REPORT_NOTICES[n]).map((n) => <p key={n}>{REPORT_NOTICES[n]}</p>)}

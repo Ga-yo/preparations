@@ -55,12 +55,6 @@ async function latestCheck(supabase: Db, planId: string, stage: number) {
   return data;
 }
 
-// 리포트(M7-D7): 지금 입력과 같은 입력으로 만든 5단계 점검 요약만 해설로 쓴다
-export async function freshCheckSummary(supabase: Db, planId: string, stage: number): Promise<string | null> {
-  const [inputs, row] = await Promise.all([planInputs(supabase, planId), latestCheck(supabase, planId, stage)]);
-  return row && row.input_hash === inputs.hash ? row.summary : null;
-}
-
 // 단계 페이지를 열 때 AI가 보여 줄 TIP을 고른다. null이면 화면은 TIP을 모두 보여 준다.
 // 입력이 같으면 저장해 둔 결과를 쓰고(날짜는 해시에서 뺀다), 새로 부를 때만 채팅과 같은 하루 한도를 쓴다
 export async function stageTipPicks(planId: string, stage: number): Promise<TipPick[] | null> {

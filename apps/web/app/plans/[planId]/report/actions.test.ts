@@ -3,6 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 const PLAN = "11111111-1111-4111-8111-111111111111";
 let inserts: { table: string; row: Record<string, unknown> }[];
 let favorites: { complex_id: number; name: string }[];
+let used = 1;
 const compareForPlan = vi.fn(async () => ({ data: { items: [] }, as_of: { "transactions:apartment": "2026-11-13" } }));
 
 const rows: Record<string, unknown[]> = {
@@ -19,7 +20,7 @@ const query = (table: string) => {
   return q;
 };
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ from: query, auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) } }),
+  createClient: async () => ({ from: query, rpc: async () => ({ data: used, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) } }),
 }));
 vi.mock("../stage/1/actions", () => ({ getBudgetForPlan: async () => ({ data: { ownFunds: 1 }, as_of: { loan_rules: "2025-07-01" } }) }));
 vi.mock("../stage/4/actions", () => ({ favoriteComplexIds: async () => favorites }));
@@ -27,13 +28,13 @@ vi.mock("../stage/5/actions", async (orig) => ({ ...(await orig<typeof import(".
 
 const budgetsByRegion = vi.fn(async (): Promise<unknown> => null);
 vi.mock("@/lib/agent/tools/get-budget", () => ({ budgetsByRegion }));
+const writeNarrative = vi.fn(async (): Promise<string | null> => "해설");
+vi.mock("@/lib/agent/report-narrative", () => ({ writeNarrative }));
 
-const freshCheckSummary = vi.fn(async (): Promise<string | null> => null);
-vi.mock("../_components/assistant", () => ({ freshCheckSummary }));
 
 const { createReport } = await import("./actions");
 
-beforeEach(() => { inserts = []; compareForPlan.mockClear(); freshCheckSummary.mockClear(); });
+beforeEach(() => { inserts = []; used = 1; compareForPlan.mockClear(); writeNarrative.mockClear(); vi.stubEnv("GEMINI_API_KEY", "test-key"); });
 
 test("saves snapshot with compare for two favorites", async () => {
   favorites = [{ complex_id: 1, name: "a" }, { complex_id: 2, name: "b" }];
@@ -61,14 +62,6 @@ test("rejects invalid plan id before any write", async () => {
   expect(inserts).toHaveLength(0);
 });
 
-
-test("현재 입력의 5단계 AI 점검이 있으면 해설로 담는다", async () => {
-  favorites = [];
-  freshCheckSummary.mockResolvedValueOnce("5단계 점검 요약");
-  await createReport(PLAN);
-  expect(freshCheckSummary).toHaveBeenCalledWith(expect.anything(), PLAN, 5);
-  expect(inserts[0].row.narrative).toBe("5단계 점검 요약");
-});
 
 test("지역을 저장했으면 지역 기준 예산을 담고 지역 미지정 예산은 쓰지 않는다", async () => {
   favorites = [];
@@ -100,4 +93,19 @@ test("정비구역 안 관심 단지가 있으면 정비구역 안내까지 담�
     await createReport(PLAN);
     expect((inserts[1].row.payload as { checklist: { title: string }[] }).checklist.map((t) => t.title)).toEqual(["t"]);
   } finally { rows.tips = saved; }
+});
+
+test("AI 해설을 함께 담고, 한도 초과·실패·키 없음이면 해설만 비운다", async () => {
+  favorites = [];
+  await createReport(PLAN);
+  expect(inserts[0].row.narrative).toBe("해설");
+  used = 999;
+  await createReport(PLAN);
+  writeNarrative.mockRejectedValueOnce(new Error("timeout"));
+  used = 1;
+  await createReport(PLAN);
+  vi.stubEnv("GEMINI_API_KEY", "");
+  await createReport(PLAN);
+  expect(inserts.map((i) => i.row.narrative)).toEqual(["해설", null, null, null]);
+  expect(writeNarrative).toHaveBeenCalledTimes(2);
 });
