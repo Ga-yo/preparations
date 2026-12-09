@@ -28,6 +28,14 @@ body {
 }
 
 /* AI 로더(AiLoader): 글자가 차례로 밝아지는 물결 */
+/* 진행 중인 단계 글자 위로 빛이 지나간다(5단계 토론 진행 표시). 초록 바탕 위 흰 글자용 */
+.chb-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.55) 40%, #fff 50%, rgba(255,255,255,.55) 60%, rgba(255,255,255,.55) 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: chb-shimmer 1.6s linear infinite;
+}
+@keyframes chb-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .chb-shimmer { animation: none; color: #fff; background: none; } }
 @keyframes chb-line-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes chb-wave { 0%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
 

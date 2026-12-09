@@ -72,11 +72,6 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
     cell: (r) => { const l = labelOf.get(r.complex_id); return l ? formatMetric(key, d!.values[l]?.[key]) : "-"; },
   });
   const pick = (k: string, o: Partial<Line> = {}) => ({ ...lines.find((x) => x.key === k)!, group: undefined, ...o });
-  const shopsTotal = (r: ComplexRow) => {
-    const v = labelOf.get(r.complex_id) ? d!.values[labelOf.get(r.complex_id)!] : undefined;
-    const xs = (["grocery", "daily", "medical", "food", "service"] as const).map((k) => v?.[k]);
-    return xs.every((x) => x == null) ? "데이터 없음" : `${xs.reduce<number>((a, x) => a + (x ?? 0), 0).toLocaleString("ko-KR")}곳`;
-  };
   if (d) lines.splice(0, lines.length,
     pick("price", { group: "가격·조건" }), pick("gap"), pick("fit"), pick("met"),
     pick("ratio", { group: "예산" }), pick("costs"), dm("total_needed", "총 필요 금액"), { ...dm("monthly_payment", `월 상환액(30년 · 상품 평균${d.rate.avg === null ? "" : ` 연 ${d.rate.avg.toFixed(1)}%`})`), extra: products ? <LoanProductsButton /> : undefined,
@@ -86,7 +81,9 @@ export function CompareTable({ planId, data, tips, commute, nearest, products = 
     ...(commute ? [pick("commute", { group: "교통" }), pick("station")] : [pick("station", { group: "교통" })]),
     dm("station_daily_riders", "역 하루 승하차"), dm("station_lines", "환승 노선"), dm("bus_stops_500m", "500m 안 버스 정류장"),
     pick("school", { group: "교육" }), ...(nearest ? [pick("middle"), pick("high")] : []), dm("academies_500m", "500m 안 입시·교과학원"),
-    { key: "living", group: "생활", title: "500m 안 생활 시설", cell: shopsTotal }, pick("park"), pick("parking"),
+    // 생활 시설은 합계 대신 유형별로(업종 코드: docs/designs/stage5-ai-debate.md 생활 표)
+    dm("grocery", "500m 안 슈퍼·식료품점", "생활"), dm("daily", "500m 안 편의점·세탁소·생활용품"), dm("medical", "500m 안 병원·의원·약국"),
+    dm("food", "500m 안 음식점·카페"), dm("service", "500m 안 미용실·헬스장"), pick("park"), pick("parking"),
     // 연식은 오래될수록 '유리'(재건축 관점)라 실거주에게는 거꾸로 읽힌다: 실거주면 배지를 뺀다
     { ...dm("age_years", "연식", "투자"), ...(d.purpose === "live" && { best: () => false }) }, dm("quadrant", "투자 사분면"), dm("floor_area_ratio", "용적률"), pick("land"), pick("redev"), pick("risks"),
   );

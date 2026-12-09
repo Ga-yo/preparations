@@ -71,6 +71,15 @@ export function StageForm({
     return () => { clearTimeout(t); events.forEach((e) => form.removeEventListener(e, later)); };
   }, []);
 
+  // 저장하면 서버가 값을 다듬어 돌려줄 수 있다(예: 광화문역 → 광화문(세종문화회관)역). 새 결과(resultKey)가 오면 폼이 저장값으로
+  // 다시 그려지므로 그 값을 '마지막 계산 입력'으로 다시 잡는다. 저장 중에는 입력이 잠겨 있어 사용자가 바꾼 값을 덮지 않는다
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || snapshot.current === null) return;
+    const t = setTimeout(() => { snapshot.current = serialize(formValues(form)); setDirty(false); }, 0);
+    return () => clearTimeout(t);
+  }, [resultKey]);
+
   // 넓은 화면에서 AI 상담 버튼은 결과 패널 머리(계산 후)나 계산 버튼 옆(계산 전)에 있다
   useHideFloatingAi();
 
@@ -149,8 +158,8 @@ export function StageForm({
       </div>
       {panel && (
         <aside id={`${id}-result`} aria-label={resultTitle} data-asof-host=""
-          className={`hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex ${waiting ? "" : "lg:h-[calc(100dvh-105px-1.5rem)]"}`}>
-          {/* 계산하는 동안은 안내 한 줄만 있으니 화면 높이를 채우지 않는다 */}
+          className={`hidden flex-col overflow-hidden rounded-3xl border border-chb-line bg-white lg:sticky lg:top-[105px] lg:flex lg:max-h-[calc(100dvh-105px-1.5rem)]`}>
+          {/* 높이는 내용만큼, 화면보다 길면 화면 높이에서 멈추고 가운데만 스크롤 */}
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-chb-line px-6 pt-4 pb-3">
             <div className="min-w-0">
               <h2 className="font-display text-lg font-bold tracking-tight">{resultTitle}</h2>

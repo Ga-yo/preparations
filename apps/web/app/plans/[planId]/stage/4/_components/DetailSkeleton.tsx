@@ -29,12 +29,12 @@ export function DetailSkeleton() {
           </div>
         </div>
         {/* 새 줄은 아래에 붙고 지난 줄은 위로 밀리며 흐려진다 */}
-        <div className="mt-5 h-40 rounded-2xl bg-chb-ink px-4 py-3">
+        <div className="mt-5 h-40 rounded-2xl bg-chb-soft2 px-4 py-3">
         <ol className="flex h-full flex-col justify-end overflow-hidden text-[13px] leading-6 tabular-nums [mask-image:linear-gradient(to_bottom,transparent,#000_50%)]">
           {STEPS.slice(0, i + 1).map((s, k) => (
             <li key={s} className="flex items-center gap-2 motion-safe:animate-[chb-line-in_.35s_ease-out]">
-              {k < i ? <span className="w-3 text-center text-[#7fc8a4]">✓</span> : <span className="mx-0.5 size-2 rounded-full bg-[#7fc8a4] motion-safe:animate-pulse" />}
-              <span className={k < i ? "text-white/50" : "text-white"}>{s}</span>
+              {k < i ? <span className="w-3 text-center text-chb-accent">✓</span> : <span className="mx-0.5 size-2 rounded-full bg-chb-accent motion-safe:animate-pulse" />}
+              <span className={k < i ? "text-chb-muted" : "font-semibold text-chb-ink"}>{s}</span>
             </li>
           ))}
         </ol>

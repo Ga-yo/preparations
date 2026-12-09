@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { RankedComplex } from "@/lib/calc/fit";
 import type { InvestMap } from "../actions";
+import { AiLoader } from "../../../_components/AiLoader";
 import { useFavorites } from "./Favorites";
 import { InvestView } from "./InvestView";
 
@@ -30,7 +31,7 @@ export function ViewToggle({ view, onChange }: { view: View; onChange: (v: View)
       {text}
     </button>
   );
-  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("invest", "투자지표로 보기")}{btn("list", "리스트로 보기")}</div>;
+  return <div role="group" aria-label="후보 보기 방식" className="inline-flex gap-1 rounded-full bg-chb-soft p-1">{btn("list", "리스트로 보기")}{btn("invest", "투자지표로 보기")}</div>;
 }
 
 export function Stage4Views({ planId, total, withinBudget = null, priced = total, months, list, asOf, loadInvest, loadInvestRows }: {
@@ -74,7 +75,7 @@ export function Stage4Views({ planId, total, withinBudget = null, priced = total
       <p className="-mt-2 text-xs text-chb-muted">중위가는 최근 {months}개월 이 단지 아파트 매매 실거래가(희망 면적, 해제 신고·직거래 제외) 기준입니다.{asOf}</p>
       <ViewToggle view={view} onChange={change} />
       {view === "list" ? list
-        : invest === null ? <p className="rounded-3xl border border-chb-line bg-white p-6 text-chb-muted" aria-live="polite">투자 관점 지도를 그리는 중이에요…</p>
+        : invest === null ? <div className="rounded-3xl border border-chb-line bg-white p-6"><AiLoader size="lg" text="투자 관점 지도를 그리고 있어요" hint="용적률과 연식으로 후보를 사분면에 나누는 중이에요." /></div>
         : invest === "error" ? <p role="alert" className="rounded-3xl border border-chb-line bg-white p-6 text-chb-muted">투자 관점 지도를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>
         : <InvestView key={invest.key} planId={planId} data={invest.data} loadRows={loadInvestRows} />}
     </>
