@@ -64,7 +64,7 @@ function Group({ g, planId, labels, selected, loadRows }: {
     }, () => setState("error"));
   };
   return (
-    <section aria-label={GROUP[g.key].title} className="space-y-2">
+    <section id={`invest-group-${g.key}`} aria-label={GROUP[g.key].title} className="scroll-mt-20 space-y-2">
       <h3 className={`flex flex-wrap items-center gap-x-2 font-semibold ${g.key === 2 ? "text-red-600" : "text-chb-ink"}`}>
         {GROUP[g.key].title} {g.count.toLocaleString("ko-KR")}곳
         {more > 0 && next < end && (
@@ -108,13 +108,16 @@ export function InvestView({ planId, data, loadRows }: { planId: string; data: I
         </ul>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {([2, 1, 3, 4] as const).map((q) => (
-            <div key={q} className={`rounded-2xl p-3 ${q === 2 ? "border-2 border-red-500 bg-red-50" : "bg-chb-soft2"}`}>
-              <p className={`flex text-sm font-semibold ${q === 2 ? "text-red-600" : "text-chb-ink"}`}>
+            // 누르면 아래 그 사분면 목록으로 내려간다. 0곳이면 목록이 없어 누를 수 없다
+            <button key={q} type="button" disabled={!counts[q]}
+              onClick={() => document.getElementById(`invest-group-${q}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className={`rounded-2xl p-3 text-left transition enabled:hover:ring-2 enabled:hover:ring-chb-accent disabled:cursor-default ${q === 2 ? "border-2 border-red-500 bg-red-50" : "bg-chb-soft2"}`}>
+              <span className={`flex text-sm font-semibold ${q === 2 ? "text-red-600" : "text-chb-ink"}`}>
                 {GROUP[q].title}{q === 2 && " ⭐"}
-                <span className="ml-auto">{(counts[q] ?? 0).toLocaleString("ko-KR")}곳</span>
-              </p>
-              <p className="mt-1 text-xs text-chb-muted">{GROUP[q].note}</p>
-            </div>
+                <span className="ml-auto">{(counts[q] ?? 0).toLocaleString("ko-KR")}곳{counts[q] ? " ↓" : ""}</span>
+              </span>
+              <span className="mt-1 block text-xs text-chb-muted">{GROUP[q].note}</span>
+            </button>
           ))}
         </div>
       </div>
