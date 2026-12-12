@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --ink: #14201a; --muted: #5a6760; --line: #e1ebe5; --accent: #2e7d5b; --accent-d: #1f5c42;
+    --soft: #e8f4ed; --soft2: #f3faf6; --skin: #f3cfae; --skin2: #e8b98f; --hair: #2b2a28;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    color: var(--ink); word-break: keep-all;
+    background: linear-gradient(180deg, #d5e4da 0%, #e7efea 45%, #f5f8f6 100%);
+    padding: 76px 88px 64px;
+    display: flex; flex-direction: column;
+  }
+  header { display: flex; align-items: flex-end; justify-content: space-between; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: var(--accent); }
+  .eyebrow svg { width: 28px; height: 28px; }
+  h1 { margin-top: 14px; font-size: 64px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.15; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 24px; color: var(--muted); text-align: right; line-height: 1.6; }
+
+  .grid { margin-top: 56px; flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+  .card {
+    position: relative; display: flex; flex-direction: column;
+    background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(20, 32, 26, 0.08); border-radius: 32px;
+    padding: 30px 28px 30px; box-shadow: 0 18px 40px -26px rgba(20, 50, 36, 0.35);
+  }
+  .card.me { background: #fff; border: 3px solid var(--accent); box-shadow: 0 24px 48px -24px rgba(46, 125, 91, 0.55); }
+  .badge {
+    position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 20px; font-weight: 800; padding: 9px 20px; border-radius: 999px; white-space: nowrap;
+  }
+  .art { height: 250px; border-radius: 24px; background: var(--soft2); display: grid; place-items: center; overflow: hidden; }
+  .card.me .art { background: var(--soft); }
+  .art svg { width: 100%; height: 100%; }
+  .num { margin-top: 26px; font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+  h2 { margin-top: 6px; font-size: 32px; font-weight: 900; letter-spacing: -0.03em; }
+  .who { margin-top: 6px; font-size: 19px; color: var(--muted); }
+  .quote { margin-top: 18px; font-size: 22px; line-height: 1.5; font-weight: 600; min-height: 66px; }
+  .feat { margin-top: auto; }
+  .quote::before { content: "“"; color: var(--accent); font-weight: 900; margin-right: 2px; }
+  .quote::after { content: "”"; color: var(--accent); font-weight: 900; margin-left: 2px; }
+  .feat-title { margin-top: 18px; font-size: 16px; font-weight: 800; color: var(--muted); }
+  .chips { margin-top: 10px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 92px; }
+  .chip { font-size: 18px; font-weight: 700; color: var(--accent-d); background: var(--soft); border-radius: 999px; padding: 7px 14px; }
+  .card.me .chip { background: #d9eee2; }
+  footer { margin-top: 30px; font-size: 18px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="eyebrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      채비 · 타깃 사용자
+    </span>
+    <h1>첫 집 앞에서 막막한 <em>다섯 사람</em></h1>
+  </div>
+  <p class="lede">상황은 달라도 고민은 같아요.<br><b style="color:var(--ink)">“나는 얼마짜리 집을, 어디서 살 수 있을까?”</b></p>
+</header>
+
+<section class="grid">
+
+  <!-- 1. 사회초년생 -->
+  <article class="card me">
+    <span class="badge">오늘 시연</span>
+    <div class="art">
+      <svg viewBox="0 0 300 250">
+        <circle cx="150" cy="135" r="92" fill="#cfe7d9"/>
+        <!-- 몸 -->
+        <path d="M78 250c4-52 34-78 72-78s68 26 72 78z" fill="#2e7d5b"/>
+        <path d="M130 176l20 26 20-26" fill="#fff"/>
+        <!-- 사원증 -->
+        <path d="M138 178l12 40 12-40" fill="none" stroke="#173a2b" stroke-width="3"/>
+        <rect x="139" y="214" width="22" height="28" rx="4" fill="#fff" stroke="#173a2b" stroke-width="2.5"/>
+        <rect x="144" y="220" width="12" height="7" rx="2" fill="#9bd2b3"/>
+        <!-- 목·얼굴 -->
+        <rect x="139" y="152" width="22" height="26" rx="8" fill="var(--skin2)"/>
+        <circle cx="150" cy="118" r="40" fill="var(--skin)"/>
+        <!-- 머리 -->
+        <path d="M110 116c-2-32 18-48 42-48 26 0 44 16 40 46-8-14-22-22-40-22-14 0-30 8-42 24z" fill="var(--hair)"/>
+        <circle cx="136" cy="122" r="4" fill="#2b2a28"/><circle cx="164" cy="122" r="4" fill="#2b2a28"/>
+        <path d="M140 138c6 6 14 6 20 0" fill="none" stroke="#b0745a" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="128" cy="134" r="6" fill="#f2a99a" opacity=".5"/><circle cx="172" cy="134" r="6" fill="#f2a99a" opacity=".5"/>
+        <!-- 동전 -->
+        <g transform="translate(222 62)"><circle r="22" fill="#f4c94e"/><circle r="15" fill="none" stroke="#d9a82a" stroke-width="3"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#b9861b">₩</text></g>
+        <g transform="translate(60 80)"><circle r="16" fill="#f4c94e"/><circle r="10" fill="none" stroke="#d9a82a" stroke-width="2.5"/></g>
+      </svg>
+    </div>
+    <p class="num">PERSONA 01</p>
+    <h2>사회초년생</h2>
+    <p class="who">28세 · 입사 3년 차 · 1인 가구</p>
+    <p class="quote">모은 돈은 1억인데, 대출은 얼마나 나올까?</p>
+    <div class="feat"><p class="feat-title">채비에서 쓰는 기능</p>
+    <div class="chips"><span class="chip">예산 범위</span><span class="chip">생애최초 감면</span><span class="chip">정책대출</span></div></div>
+  </article>
+
+  <!-- 2. 신혼부부 -->
+  <article class="card">
+    <div class="art">
+      <svg viewBox="0 0 300 250">
+        <circle cx="150" cy="135" r="92" fill="#dcefe4"/>
+        <!-- 왼쪽 사람 -->
+        <path d="M44 250c3-46 26-68 58-68s55 22 58 68z" fill="#5aa585"/>
+        <rect x="92" y="160" width="20" height="24" rx="8" fill="var(--skin2)"/>
+        <circle cx="102" cy="128" r="35" fill="var(--skin)"/>
+        <path d="M66 140c-6-40 12-58 36-58 26 0 42 18 36 54-6-18-18-28-36-28-16 0-28 10-36 32z" fill="#4a3426"/>
+        <path d="M66 140c-2 20 0 34 6 44l10-38z" fill="#4a3426"/>
+        <circle cx="91" cy="132" r="3.5" fill="#2b2a28"/><circle cx="113" cy="132" r="3.5" fill="#2b2a28"/>
+        <path d="M95 146c5 4 10 4 14 0" fill="none" stroke="#b0745a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 오른쪽 사람 -->
+        <path d="M140 250c3-46 26-68 58-68s55 22 58 68z" fill="#2e7d5b"/>
+        <rect x="188" y="160" width="20" height="24" rx="8" fill="var(--skin2)"/>
+        <circle cx="198" cy="128" r="35" fill="var(--skin)"/>
+        <path d="M163 124c-2-28 14-42 36-42 22 0 38 14 34 40-8-12-20-18-34-18-14 0-26 6-36 20z" fill="var(--hair)"/>
+        <circle cx="187" cy="132" r="3.5" fill="#2b2a28"/><circle cx="209" cy="132" r="3.5" fill="#2b2a28"/>
+        <path d="M191 146c5 4 10 4 14 0" fill="none" stroke="#b0745a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 하트 -->
+        <path d="M150 62c-8-14-30-8-26 8 3 10 26 24 26 24s23-14 26-24c4-16-18-22-26-8z" fill="#ee8f86"/>
+        <!-- 반지 -->
+        <g transform="translate(246 70)"><circle r="12" fill="none" stroke="#f4c94e" stroke-width="5"/><path d="M-6 -14l6-8 6 8z" fill="#9fe3ef"/></g>
+      </svg>
+    </div>
+    <p class="num">PERSONA 02</p>
+    <h2>신혼부부</h2>
+    <p class="who">맞벌이 · 결혼 1년 차 · 무주택</p>
+    <p class="quote">둘이 합치면 얼마까지 살 수 있을까?</p>
+    <div class="feat"><p class="feat-title">채비에서 쓰는 기능</p>
+    <div class="chips"><span class="chip">부부 합산 소득</span><span class="chip">신혼부부 정책대출</span></div></div>
+  </article>
+
+  <!-- 3. 출산 예정 가구 -->
+  <article class="card">
+    <div class="art">
+      <svg viewBox="0 0 300 250">
+        <circle cx="150" cy="135" r="92" fill="#dcefe4"/>
+        <!-- 엄마(아빠) -->
+        <path d="M70 250c4-50 32-74 70-74s66 24 70 74z" fill="#6fb08f"/>
+        <rect x="129" y="152" width="22" height="26" rx="8" fill="var(--skin2)"/>
+        <circle cx="140" cy="118" r="38" fill="var(--skin)"/>
+        <path d="M102 126c-4-38 14-56 40-56 28 0 44 18 38 52-8-16-22-26-38-26-16 0-32 10-40 30z" fill="#3b2c24"/>
+        <circle cx="178" cy="92" r="14" fill="#3b2c24"/>
+        <circle cx="128" cy="122" r="3.5" fill="#2b2a28"/><circle cx="152" cy="122" r="3.5" fill="#2b2a28"/>
+        <path d="M132 137c5 5 11 5 16 0" fill="none" stroke="#b0745a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 안은 아기 -->
+        <ellipse cx="140" cy="214" rx="44" ry="24" fill="#fff"/>
+        <circle cx="118" cy="206" r="17" fill="var(--skin)"/>
+        <path d="M104 202c2-12 12-16 22-12" fill="none" stroke="#3b2c24" stroke-width="4" stroke-linecap="round"/>
+        <path d="M112 210c3 2 6 2 9 0" fill="none" stroke="#2b2a28" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- 학교 -->
+        <g transform="translate(212 50)">
+          <rect x="0" y="22" width="56" height="44" rx="4" fill="#fff" stroke="#2e7d5b" stroke-width="3"/>
+          <path d="M-4 24 28 4l32 20" fill="#fff" stroke="#2e7d5b" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="22" y="44" width="12" height="22" fill="#2e7d5b"/>
+          <circle cx="28" cy="20" r="5" fill="#f4c94e"/>
+          <path d="M28 4V-12" stroke="#2e7d5b" stroke-width="3"/><path d="M28 -12h14l-4 5 4 5H28" fill="#ee8f86"/>
+        </g>
+      </svg>
+    </div>
+    <p class="num">PERSONA 03</p>
+    <h2>출산 예정 가구</h2>
+    <p class="who">2년 안에 아이 계획 · 무주택</p>
+    <p class="quote">아이가 크기 전에 학교 가까운 집으로 가고 싶어.</p>
+    <div class="feat"><p class="feat-title">채비에서 쓰는 기능</p>
+    <div class="chips"><span class="chip">출산 가구 대출</span><span class="chip">초등학교 거리</span></div></div>
+  </article>
+
+  <!-- 4. 갈아타기 1주택자 -->
+  <article class="card">
+    <div class="art">
+      <svg viewBox="0 0 300 250">
+        <circle cx="150" cy="135" r="92" fill="#dcefe4"/>
+        <!-- 작은 집 → 큰 집 -->
+        <g transform="translate(34 60)">
+          <path d="M0 34 32 8l32 26v38H0z" fill="#fff" stroke="#8aa89a" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="24" y="48" width="16" height="24" fill="#c9d8cf"/>
+        </g>
+        <path d="M112 90h56" stroke="#2e7d5b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
+        <path d="M164 78l14 12-14 12" fill="none" stroke="#2e7d5b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(186 36)">
+          <path d="M0 46 44 10l44 36v52H0z" fill="#fff" stroke="#2e7d5b" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="34" y="66" width="20" height="32" fill="#2e7d5b"/>
+          <rect x="12" y="54" width="14" height="14" fill="#cfe7d9"/><rect x="62" y="54" width="14" height="14" fill="#cfe7d9"/>
+        </g>
+        <!-- 사람 -->
+        <path d="M86 250c4-44 28-64 62-64s58 20 62 64z" fill="#2e7d5b"/>
+        <rect x="138" y="166" width="20" height="24" rx="8" fill="var(--skin2)"/>
+        <circle cx="148" cy="140" r="32" fill="var(--skin)"/>
+        <path d="M116 138c-2-26 12-40 32-40 22 0 36 14 32 38-8-12-18-18-32-18-12 0-24 6-32 20z" fill="#5b5550"/>
+        <circle cx="138" cy="144" r="3.5" fill="#2b2a28"/><circle cx="158" cy="144" r="3.5" fill="#2b2a28"/>
+        <path d="M141 157c5 4 9 4 14 0" fill="none" stroke="#b0745a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 열쇠 -->
+        <g transform="translate(232 196) rotate(-30)"><circle r="11" fill="none" stroke="#f4c94e" stroke-width="6"/><path d="M10 0h26M28 0v9M34 0v7" stroke="#f4c94e" stroke-width="6" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+    <p class="num">PERSONA 04</p>
+    <h2>갈아타기 1주택자</h2>
+    <p class="who">40대 · 집 1채 보유 · 가족 4명</p>
+    <p class="quote">지금 집을 팔고 더 넓은 집으로 옮기고 싶어.</p>
+    <div class="feat"><p class="feat-title">채비에서 쓰는 기능</p>
+    <div class="chips"><span class="chip">처분 예정 반영</span><span class="chip">주택 수·취득세 계산</span></div></div>
+  </article>
+
+  <!-- 5. 재건축 관심 실수요자 -->
+  <article class="card">
+    <div class="art">
+      <svg viewBox="0 0 300 250">
+        <circle cx="150" cy="135" r="92" fill="#dcefe4"/>
+        <!-- 오래된 아파트 -->
+        <g transform="translate(36 62)">
+          <rect x="0" y="0" width="64" height="104" rx="4" fill="#fff" stroke="#8aa89a" stroke-width="3"/>
+          <g fill="#c9d8cf"><rect x="10" y="12" width="14" height="12"/><rect x="40" y="12" width="14" height="12"/><rect x="10" y="36" width="14" height="12"/><rect x="40" y="36" width="14" height="12"/><rect x="10" y="60" width="14" height="12"/><rect x="40" y="60" width="14" height="12"/></g>
+          <text x="32" y="98" text-anchor="middle" font-size="15" font-weight="900" fill="#8aa89a">1988</text>
+        </g>
+        <!-- 크레인 -->
+        <g stroke="#2e7d5b" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M226 196V44"/><path d="M196 52h78"/><path d="M226 44l-30 8M226 44l48 8"/>
+          <path d="M262 52v30"/>
+        </g>
+        <rect x="252" y="82" width="20" height="14" rx="2" fill="#f4c94e"/>
+        <!-- 사람(안전모) -->
+        <path d="M96 250c4-44 28-64 62-64s58 20 62 64z" fill="#4f9a78"/>
+        <rect x="148" y="166" width="20" height="24" rx="8" fill="var(--skin2)"/>
+        <circle cx="158" cy="142" r="32" fill="var(--skin)"/>
+        <path d="M124 132c0-24 14-38 34-38s34 14 34 38z" fill="#f4c94e"/>
+        <rect x="118" y="128" width="80" height="9" rx="4.5" fill="#e3b53c"/>
+        <circle cx="148" cy="150" r="3.5" fill="#2b2a28"/><circle cx="168" cy="150" r="3.5" fill="#2b2a28"/>
+        <path d="M151 162c5 4 9 4 14 0" fill="none" stroke="#b0745a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 돋보기 -->
+        <g transform="translate(108 200)"><circle r="14" fill="#fff" stroke="#173a2b" stroke-width="4"/><path d="M10 10l14 14" stroke="#173a2b" stroke-width="5" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+    <p class="num">PERSONA 05</p>
+    <h2>재건축 관심 실수요자</h2>
+    <p class="who">30대 · 실거주 + 미래 가치</p>
+    <p class="quote">살면서 재건축 가능성도 같이 보고 싶어.</p>
+    <div class="feat"><p class="feat-title">채비에서 쓰는 기능</p>
+    <div class="chips"><span class="chip">투자지표 보기</span><span class="chip">용적률 · 연식</span><span class="chip">정비구역</span></div></div>
+  </article>
+
+</section>
+<footer>다섯 사람 모두 같은 5단계(예산 → 지역 → 단지 조건 → 후보 탐색 → 비교·결정)를 거치고, 입력한 상황에 따라 계산과 추천이 달라져요.</footer>
+</body>
+</html>

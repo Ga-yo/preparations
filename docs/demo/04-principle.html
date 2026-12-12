@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.two{margin:auto 0;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.col{padding:44px 48px;display:flex;flex-direction:column}
+.who{font-size:40px;font-weight:900;letter-spacing:-.03em}
+.code .who{color:var(--accent)}
+.ai .who{color:#3f6fb0}
+ul{margin-top:32px;list-style:none;display:flex;flex-direction:column;gap:26px;flex:1}
+li{font-size:30px;line-height:1.45;padding-left:34px;position:relative}
+li::before{content:"";position:absolute;left:0;top:12px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.ai li::before{background:#6d97d0}
+.s{font-size:21px;color:var(--muted)}
+.proof{margin-top:40px;font-size:21px;font-weight:800;color:var(--accent-d);background:var(--soft);border-radius:16px;padding:14px 20px;align-self:flex-start}
+.ai .proof{color:#2c5288;background:#e6eef9}
+</style></head><body><span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>설계 원칙</span>
+<h1>돈 계산은 <em>AI가 하지 않아요</em></h1>
+<p class="lede">집값은 대부분의 사람에게 가장 큰 지출이에요. AI가 숫자를 지어내지 못하게, 역할을 나눴어요.</p>
+<div class="two">
+  <div class="card col code">
+    <p class="who">코드가 계산</p>
+    <ul>
+      <li>대출 한도 · 취득세 · 중개보수</li><li>적합도 점수 · 순위</li><li>지역명 → 법정동코드 변환</li>
+      <li>대출 규제(LTV·DSR)는 <b>DB 규제 테이블</b>에서<br><span class="s">행마다 시행일과 출처 기록</span></li>
+    </ul>
+    <p class="proof">순수 함수 · 단위 테스트로 검증</p>
+  </div>
+  <div class="card col ai">
+    <p class="who">AI가 설명</p>
+    <ul>
+      <li>코드가 낸 결과 중 중요한 것 골라 풀어 주기</li><li>놓친 점 짚기 · 보여 줄 TIP 고르기</li><li>5단계 전문가 토론 (분야별 5명)</li>
+      <li>토론 주장은 <b>데이터와 대조해 ✓ / ✗</b><br><span class="s">숫자가 들어간 AI 문장은 버려요</span></li>
+    </ul>
+    <p class="proof">이름·연락처는 AI에 보내지 않아요</p>
+  </div>
+</div><span class="page">04</span></body></html>

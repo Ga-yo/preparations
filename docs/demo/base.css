@@ -1,0 +1,15 @@
+:root { --ink:#14201a; --muted:#5a6760; --line:#e1ebe5; --accent:#2e7d5b; --accent-d:#1f5c42; --soft:#e8f4ed; --soft2:#f3faf6; --warn:#b4552f; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { width:1920px; height:1080px; overflow:hidden; font-family:"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif; color:var(--ink); word-break:keep-all;
+  background:linear-gradient(180deg,#d5e4da 0%,#e7efea 45%,#f5f8f6 100%); padding:76px 88px 64px; display:flex; flex-direction:column; }
+.eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:24px; font-weight:800; color:var(--accent); }
+.eyebrow svg { width:28px; height:28px; }
+h1 { margin-top:14px; font-size:64px; font-weight:900; letter-spacing:-0.035em; line-height:1.18; }
+h1 em, .em { font-style:normal; color:var(--accent); }
+.lede { margin-top:18px; font-size:26px; color:var(--muted); line-height:1.6; }
+.card { background:rgba(255,255,255,.78); border:1px solid rgba(20,32,26,.08); border-radius:32px; padding:36px; box-shadow:0 18px 40px -26px rgba(20,50,36,.35); }
+.chip { display:inline-block; font-size:19px; font-weight:700; color:var(--accent-d); background:var(--soft); border-radius:999px; padding:7px 16px; }
+.num { font-size:18px; font-weight:800; color:var(--accent); letter-spacing:.04em; }
+.page { position:absolute; right:88px; bottom:40px; font-size:18px; color:var(--muted); font-weight:700; }
+.ic { width:64px; height:64px; border-radius:20px; background:var(--soft); display:grid; place-items:center; color:var(--accent); }
+.ic svg { width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }

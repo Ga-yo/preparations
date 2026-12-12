@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.grid{margin-top:52px;flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:32px}
+.c1{padding:40px 44px}
+.t{font-size:32px;font-weight:900;letter-spacing:-.03em}
+.c1 .d{margin-top:12px;font-size:22px;line-height:1.6;color:var(--muted)}
+ul{margin-top:26px;list-style:none;display:grid;gap:12px}
+li{font-size:22px;padding:12px 18px;background:var(--soft2);border-radius:14px}
+.side{display:grid;gap:24px}
+.stat{display:flex;align-items:center;gap:32px;padding:28px 36px}
+.big{font-size:64px;font-weight:900;color:var(--accent);letter-spacing:-.03em;min-width:170px}
+.big small{font-size:28px;margin-left:4px}
+.stat .d{font-size:24px;font-weight:800;line-height:1.5}
+.stat .d span{font-size:19px;font-weight:500;color:var(--muted)}
+</style></head><body><span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>데이터와 운영</span>
+<h1>공공데이터로 만들고,<br><em>무료로 운영해요</em></h1>
+<div class="grid">
+  <div class="card c1"><p class="t">매일 새벽 4시 자동 수집</p><p class="d">GitHub Actions가 공공데이터를 모아 DB에 넣고, AI는 이 DB만 조회해요. 화면마다 데이터 기준일을 보여 줘요.</p><ul><li>아파트 매매 실거래가 · 국토교통부</li><li>건축물대장(세대수·연식·용적률·주차) · 건축HUB</li><li>지하철역·승하차 · 국가철도공단·서울교통공사</li><li>초등학교 · 한국교육시설안전원</li><li>공원·버스정류장·상가</li><li>정비사업(재개발·재건축) · 서울 열린데이터광장</li><li>주택담보대출 상품 · 금융감독원</li></ul></div>
+  <div class="side">
+    <div class="card stat"><p class="big">556<small>개</small></p><p class="d">웹 단위 테스트 통과<br><span>+ 수집기 테스트 145개</span></p></div>
+    <div class="card stat"><p class="big">0<small>원</small></p><p class="d">운영 비용<br><span>Vercel · Supabase · Gemini 무료 요금제</span></p></div>
+    <div class="card stat"><p class="big">RLS</p><p class="d">모든 사용자 데이터 표에 행 단위 보안<br><span>로그인 없이 익명으로 사용</span></p></div>
+  </div>
+</div><span class="page">06</span></body></html>
